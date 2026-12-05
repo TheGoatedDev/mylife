@@ -29,6 +29,8 @@ export type GridProps = {
 	onOpen: (block: Block, el: HTMLElement) => void;
 };
 
+/** Optimistic blocks carry a temporary id until the API answers. */
+const isPending = (b: Pick<Block, "id">) => b.id.startsWith("tmp-");
 const spanOf = (b: Block): Span => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) });
 const time = (d: Date) => format(d, "HH:mm");
 
@@ -65,7 +67,8 @@ export function WeekGrid({
 		const { day, min } = hit(e);
 		if (el) {
 			const block = blocks.find((b) => b.id === el.dataset.blockId);
-			if (!block) return;
+			// A block still being saved has no real id yet: moving or editing it would target a missing block.
+			if (!block || isPending(block)) return;
 			const start = differenceInMinutes(new Date(block.startsAt), startOfDay(new Date(block.startsAt)));
 			setDrag(
 				target.closest("[data-resize]")
@@ -180,12 +183,13 @@ export function WeekGrid({
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
 							// Visible text first (WCAG 2.5.3 Label in Name), then the day.
-							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}. Edit`;
+							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}${isPending(b) ? ", saving" : ". Edit"}`;
 							return (
 								<button
 									key={b.id}
 									type="button"
 									data-block-id={b.id}
+									disabled={isPending(b)}
 									aria-label={label}
 									title={`${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}`}
 									onClick={(e) => e.detail === 0 && onOpen(b, e.currentTarget)}
@@ -196,7 +200,7 @@ export function WeekGrid({
 										stacked[j] === "under" && "pr-[calc(56%+4px)]",
 										size === "bar" && "p-0",
 										size === "one" && "flex items-baseline gap-1",
-										b.id.startsWith("tmp-") && "opacity-70",
+										isPending(b) && "cursor-progress opacity-70",
 										warned.has(b.id) && "ring-2 ring-amber ring-inset",
 										drag && drag.mode !== "create" && drag.id === b.id && "z-10 ring-2 ring-cream-100",
 									)}
