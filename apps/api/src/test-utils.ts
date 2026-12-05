@@ -1,6 +1,7 @@
 import { createAuth, createOwner } from "@mylife/auth/server";
 import { createTestDb } from "@mylife/db/testing";
 import { createApp } from "./app";
+import type { Pusher } from "./modules/push/pusher";
 
 export const BASE = "http://localhost:5173";
 
@@ -8,10 +9,15 @@ export const BASE = "http://localhost:5173";
 type TestResponse = Omit<Response, "json"> & { json(): Promise<any> };
 
 /** App on an in-memory DB with signed-in clients for two users (for isolation tests). */
-export async function setupApp() {
+export async function setupApp(opts: { pusher?: Pusher } = {}) {
 	const db = await createTestDb();
 	const auth = createAuth(db, { secret: "test-secret-test-secret-test-secret-123", baseURL: BASE });
-	const app = createApp({ db, auth, config: { icsAllowHttp: true, publicUrl: BASE } });
+	const app = createApp({
+		db,
+		auth,
+		config: { icsAllowHttp: true, publicUrl: BASE },
+		pusher: opts.pusher,
+	});
 	const as = async (email: string) => {
 		await createOwner(auth, { email, password: "correct-horse-battery", name: email });
 		const res = await app.request("/api/auth/sign-in/email", {

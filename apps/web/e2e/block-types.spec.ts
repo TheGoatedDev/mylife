@@ -32,6 +32,11 @@ test("edit a block type's reminder", async ({ page, request }) => {
 	await page.getByLabel("Minutes before").fill("10");
 	await page.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByRole("listitem").filter({ hasText: "Stretch" })).toContainText("10 min before");
+
+	await page.getByRole("button", { name: "Edit Stretch" }).click();
+	await page.getByLabel("Remind me before it starts").click();
+	await page.getByRole("button", { name: "Save" }).click();
+	await expect(page.getByRole("listitem").filter({ hasText: "Stretch" })).toContainText("No reminder");
 });
 
 test("a block type in use can't be deleted", async ({ page, request }) => {

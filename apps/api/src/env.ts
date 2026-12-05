@@ -10,6 +10,10 @@ export const env = createEnv({
 		NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 		/** Allow http:// calendar links (local fixtures in dev and E2E). Never set in production. */
 		ICS_ALLOW_HTTP: z.stringbool().default(false),
+		/** Web Push (VAPID) keys: `pnpm --filter @mylife/api exec web-push generate-vapid-keys`. Push is off without them. */
+		VAPID_PUBLIC_KEY: z.string().optional(),
+		VAPID_PRIVATE_KEY: z.string().optional(),
+		VAPID_SUBJECT: z.string().default("mailto:mylife@localhost"),
 	},
 	runtimeEnv: process.env,
 	emptyStringAsUndefined: true,
