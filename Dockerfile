@@ -6,6 +6,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile && pnpm --filter @mylife/web build
 
 FROM node:24-slim
+LABEL org.opencontainers.image.source=https://github.com/TheGoatedDev/mylife
 # shortcut: the API runs from TypeScript through tsx, so dev dependencies ship too; add a bundle step if size matters.
 WORKDIR /app
 COPY --from=build --chown=node:node /app /app
