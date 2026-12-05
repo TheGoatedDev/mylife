@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/TheGoatedDev/mylife/compare/v1.0.2...v1.1.0) (2026-12-05)
+
+
+### Features
+
+* mcp server so claude can read and plan my week ([2c68ac3](https://github.com/TheGoatedDev/mylife/commit/2c68ac3b9b7d809f2e38ec5c19d6af399bcc9f21))
+
+
+### Bug Fixes
+
+* **db:** keep the api alive when postgres drops idle connections ([14d3b2d](https://github.com/TheGoatedDev/mylife/commit/14d3b2dc3c99a4d42f880462040abf9f289b4ec9))
+* **web:** style switches from the radix data-state attribute ([08bb765](https://github.com/TheGoatedDev/mylife/commit/08bb76552b83b7ca0218c1f48516274231f24197))
+
 ## [1.0.2](https://github.com/TheGoatedDev/mylife/compare/v1.0.1...v1.0.2) (2026-12-05)
 
 
