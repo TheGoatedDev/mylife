@@ -21,6 +21,9 @@ export type GridProps = {
 	busy: Span[];
 	/** Ids of blocks that break a rule: drawn with an amber ring. */
 	warned: Set<string>;
+	/** "Plan week" preview: blocks the plan would add (drawn as dashed ghosts) and ids it would replace. */
+	ghosts?: (Span & { blockTypeId: string; stacked: boolean })[];
+	replaced?: Set<string>;
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
@@ -41,6 +44,8 @@ export function WeekGrid({
 	blocks,
 	busy,
 	warned,
+	ghosts = [],
+	replaced = new Set(),
 	types,
 	placeType,
 	onCreate,
@@ -160,6 +165,35 @@ export function WeekGrid({
 						)}
 						style={{ height: `calc(var(--hour) * ${rows})` }}
 					>
+						{ghosts.map((g) => {
+							const place = placeInDay(g.start, g.end, day, grid);
+							const type = types.get(g.blockTypeId);
+							if (!place) return null;
+							return (
+								<div
+									key={`ghost-${g.blockTypeId}-${g.start.toISOString()}`}
+									className={cn(
+										"pointer-events-none absolute inset-x-0 z-10 overflow-hidden rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs leading-tight text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px] motion-safe:animate-in motion-safe:fade-in",
+										g.stacked && "left-[44%]",
+									)}
+									style={{ top: place.top, height: place.height - 2 }}
+								>
+									{differenceInMinutes(g.end, g.start) < 30 ? (
+										<span className="sr-only">
+											Planned: {type?.name ?? "Block"} {time(g.start)}–{time(g.end)}
+										</span>
+									) : (
+										<>
+											<span className="sr-only">Planned: </span>
+											<strong className="block truncate font-semibold">{type?.name ?? "Block"}</strong>{" "}
+											<span className="block truncate">
+												{time(g.start)}–{time(g.end)}
+											</span>
+										</>
+									)}
+								</div>
+							);
+						})}
 						{busy.map((s) => {
 							const place = placeInDay(s.start, s.end, day, grid);
 							if (!place) return null;
@@ -183,7 +217,7 @@ export function WeekGrid({
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
 							// Visible text first (WCAG 2.5.3 Label in Name), then the day.
-							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}${isPending(b) ? ", saving" : ". Edit"}`;
+							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}${replaced.has(b.id) ? ", replaced by the plan" : ""}${isPending(b) ? ", saving" : ". Edit"}`;
 							return (
 								<button
 									key={b.id}
@@ -202,6 +236,8 @@ export function WeekGrid({
 										size === "one" && "flex items-baseline gap-1",
 										isPending(b) && "cursor-progress opacity-70",
 										warned.has(b.id) && "ring-2 ring-amber ring-inset",
+										replaced.has(b.id) &&
+											"bg-[repeating-linear-gradient(135deg,var(--night-600)_0_2px,var(--night-800)_2px_6px)] text-cream-400 line-through",
 										drag && drag.mode !== "create" && drag.id === b.id && "z-10 ring-2 ring-cream-100",
 									)}
 									style={{ top: place.top, height: place.height - 2 }}

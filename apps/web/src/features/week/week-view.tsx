@@ -1,17 +1,23 @@
 import {
 	type Block,
+	type Plan,
+	useAcceptPlan,
 	useGetSettingsSuspense,
 	useListBlockTypesSuspense,
 	useListBusyEventsSuspense,
 	useListRuleViolationsSuspense,
+	usePreviewPlan,
 } from "@mylife/api-client";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { addDays, addMinutes, format, formatISO, getISOWeek, isSameDay, set } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
+import { CalendarRange, Check, ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { kindStyle } from "@/features/block-types/kind";
+import { problemMessage, problemOf } from "@/lib/problem";
 import { cn } from "@/lib/utils";
 import { BlockEditor, type Editing } from "./block-editor";
 import { plannedHours } from "./grid-math";
@@ -35,6 +41,35 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
 	const { data: violations } = useListRuleViolationsSuspense({ query: weekRange(first) });
 	const warned = new Set(violations.data.flatMap((v) => v.blockIds));
+
+	// "Plan week": a preview is shown over the week until it is accepted or discarded (or the week changes).
+	const queryClient = useQueryClient();
+	const [planState, setPlan] = useState<Plan | null>(null);
+	const plan = planState?.week === iso(first) ? planState : null;
+	const preview = usePreviewPlan();
+	const accept = useAcceptPlan();
+	const runPreview = () =>
+		preview
+			.mutateAsync({ body: { week: iso(first) } })
+			.then(setPlan)
+			.catch((e) => toast.error(problemMessage(e, "Couldn't plan the week.")));
+	const acceptPlan = (p: Plan) =>
+		accept
+			.mutateAsync({ body: { week: p.week, planHash: p.planHash } })
+			.then(async (r) => {
+				setPlan(null);
+				await Promise.all([
+					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/blocks" }] }),
+					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rule-violations" }] }),
+				]);
+				toast.success(`Plan saved: ${r.placed} blocks`);
+			})
+			.catch((e) => {
+				toast.error(problemMessage(e, "Couldn't save the plan."));
+				if (problemOf(e)?.code === "plan_changed") void runPreview();
+			});
+	const replaced = new Set(plan?.removed ?? []);
+	const ghosts = (plan?.proposed ?? []).map((p) => ({ ...p, start: new Date(p.startsAt), end: new Date(p.endsAt) }));
 	const busy = busyList.data
 		.filter((b) => !b.allDay)
 		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) }));
@@ -49,6 +84,14 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const { start, end } = gridRange(settings.awakeHours);
 	const grid = { startHour: start, endHour: end, hourPx: HOUR_PX };
 	const spans = blocks.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) }));
+	const planSpans = plan
+		? [
+				...blocks
+					.filter((b) => !replaced.has(b.id))
+					.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+				...ghosts,
+			]
+		: spans;
 	const awakeOf = (d: Date) =>
 		awakeLength(settings.awakeHours[weekdayKeys[(d.getDay() + 6) % 7] as (typeof weekdayKeys)[number]]);
 
@@ -105,7 +148,45 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						<ChevronRight />
 					</Link>
 				</Button>
+				<Button size="lg" onClick={runPreview} disabled={preview.isPending}>
+					<CalendarRange />
+					{preview.isPending ? "Planning…" : "Plan week"}
+				</Button>
 			</header>
+
+			{plan && (
+				<section aria-label="Plan preview" className="mb-4 grid gap-2">
+					<div
+						role="status"
+						className="flex flex-wrap items-center gap-3 rounded-lg bg-tide-soft px-4 py-2.5 text-cream-100"
+					>
+						<p className="mr-auto">
+							<b className="font-semibold">Preview.</b> {plan.proposed.length} blocks added, {plan.removed.length}{" "}
+							replaced, {plan.unfit.length} didn't fit. Nothing is saved yet.
+						</p>
+						<Button variant="ghost" onClick={() => setPlan(null)}>
+							Discard
+						</Button>
+						<Button onClick={() => acceptPlan(plan)} disabled={accept.isPending}>
+							<Check />
+							{accept.isPending ? "Saving…" : "Accept plan"}
+						</Button>
+					</div>
+					{plan.unfit.length > 0 && (
+						<ul aria-label="Didn't fit" className="grid gap-1.5">
+							{plan.unfit.map((u) => (
+								<li
+									key={u.ruleId + u.message}
+									className="flex items-center gap-2.5 rounded-md bg-amber-soft px-3 py-2 text-sm text-cream-100"
+								>
+									<TriangleAlert className="size-4 shrink-0 text-amber" aria-hidden />
+									{u.message}
+								</li>
+							))}
+						</ul>
+					)}
+				</section>
+			)}
 
 			{violations.data.length > 0 && (
 				<section aria-labelledby="warnings-heading" className="mb-4">
@@ -203,6 +284,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					<div />
 					{days.map((d) => {
 						const planned = plannedHours(spans, d);
+						const proposed = plannedHours(planSpans, d);
+						const delta = proposed - planned;
 						const awake = awakeOf(d);
 						return (
 							<div
@@ -212,7 +295,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 									isSameDay(d, today) && "text-tide",
 								)}
 							>
-								<Moon fraction={planned / awake} label={`${hours(planned)} of ${hours(awake)} awake hours planned`} />
+								<Moon fraction={proposed / awake} label={`${hours(proposed)} of ${hours(awake)} awake hours planned`} />
 								<div>
 									{format(d, "EEE d")}
 									<small
@@ -221,8 +304,18 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 											isSameDay(d, today) && "text-cream-400",
 										)}
 									>
-										{hours(planned)} / {hours(awake)} h
+										{hours(proposed)} / {hours(awake)} h
 									</small>
+									{plan && (
+										<small
+											className={cn(
+												"block min-h-[1.25em] text-2xs font-semibold",
+												delta < 0 ? "text-amber" : "text-tide",
+											)}
+										>
+											{delta ? `${delta > 0 ? "+" : "−"}${hours(Math.abs(delta))}` : ""}
+										</small>
+									)}
 								</div>
 							</div>
 						);
@@ -249,6 +342,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					blocks={blocks}
 					busy={busy}
 					warned={warned}
+					ghosts={ghosts}
+					replaced={replaced}
 					types={types}
 					placeType={placeType}
 					onCreate={(span) => placeType && create(placeType.id, span)}
