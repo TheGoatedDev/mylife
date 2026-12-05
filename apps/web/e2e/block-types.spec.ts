@@ -41,6 +41,6 @@ test("a block type in use can't be deleted", async ({ page, request }) => {
 	});
 	await page.goto("/block-types");
 	await page.getByRole("button", { name: "Delete Reading" }).click();
-	await expect(page.getByText("Delete or change the blocks that use it first.")).toBeVisible();
+	await expect(page.getByText("Delete or change the blocks and rules that use it first.")).toBeVisible();
 	await expect(page.getByRole("listitem").filter({ hasText: "Reading" })).toBeVisible();
 });

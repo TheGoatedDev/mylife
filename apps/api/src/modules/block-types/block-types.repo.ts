@@ -1,6 +1,6 @@
 import type { BlockType, BlockTypeInput, BlockTypePatch } from "@mylife/contracts";
-import { blocks, blockTypes, type Db } from "@mylife/db";
-import { and, asc, eq, ne } from "drizzle-orm";
+import { blocks, blockTypes, type Db, rules } from "@mylife/db";
+import { and, arrayContains, asc, eq, ne } from "drizzle-orm";
 
 type Row = typeof blockTypes.$inferSelect;
 const toApi = ({ userId: _, createdAt, updatedAt, ...rest }: Row): BlockType => ({
@@ -50,7 +50,13 @@ export async function blockTypeInUse(db: Db, userId: string, id: string) {
 		.from(blocks)
 		.where(and(eq(blocks.userId, userId), eq(blocks.blockTypeId, id)))
 		.limit(1);
-	return Boolean(row);
+	// Reads the rules table directly: importing the rules module here would make a module cycle.
+	const [rule] = await db
+		.select({ id: rules.id })
+		.from(rules)
+		.where(and(eq(rules.userId, userId), arrayContains(rules.blockTypeIds, [id])))
+		.limit(1);
+	return Boolean(row || rule);
 }
 
 export async function deleteBlockType(db: Db, userId: string, id: string) {

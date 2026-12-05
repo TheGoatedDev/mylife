@@ -1,7 +1,18 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
-import { blockInputSchema, blockPatchSchema, blockRangeSchema, blockSchema, blockSpanIssue } from "@mylife/contracts";
+import {
+	blockInputSchema,
+	blockPatchSchema,
+	blockRangeSchema,
+	blockSchema,
+	blockSpanIssue,
+	ruleViolationSchema,
+} from "@mylife/contracts";
+import { companionsFor, ruleViolations } from "@mylife/scheduler";
 import { event } from "@mylife/telemetry";
-import { findBlockType } from "@/modules/block-types";
+import { findBlockType, listBlockTypes } from "@/modules/block-types";
+import { listBusy } from "@/modules/calendar-in";
+import { listRules } from "@/modules/rules";
+import { getOrCreateSettings } from "@/modules/settings";
 import { ProblemError, validationHook } from "@/shared/http";
 import { errors, idParam, json, listOf, mergePatch } from "@/shared/openapi";
 import { requireUser } from "@/shared/require-user";
@@ -64,6 +75,21 @@ const deleteRoute = createRoute({
 	responses: { 204: { description: "Deleted" }, 401: errors[401], 404: errors[404] },
 });
 
+const violationsRoute = createRoute({
+	method: "get",
+	path: "/rule-violations",
+	operationId: "listRuleViolations",
+	summary: "Rule warnings for blocks in a range: hard windows, gaps, overlaps without an allowance",
+	tags: ["rules"],
+	middleware,
+	request: { query: blockRangeSchema },
+	responses: {
+		200: { description: "Warnings", ...json(listOf(ruleViolationSchema, "RuleViolationList")) },
+		401: errors[401],
+		422: errors[422],
+	},
+});
+
 const invalid = (path: string, message: string) =>
 	new ProblemError(422, "Validation failed", { code: "validation_failed", errors: [{ path, message }] });
 
@@ -90,6 +116,20 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		const input = c.req.valid("json");
 		const type = await requireBlockType(c.var.db, c.var.user.id, input.blockTypeId);
 		const created = await repo.createBlock(c.var.db, c.var.user.id, input);
+		// Follows/precedes rules add their companion blocks (Workout adds Shower after it).
+		const types = new Map((await listBlockTypes(c.var.db, c.var.user.id)).map((t) => [t.id, t]));
+		const companions = companionsFor(
+			{ blockTypeId: input.blockTypeId, start: new Date(input.startsAt), end: new Date(input.endsAt) },
+			await listRules(c.var.db, c.var.user.id),
+			(id) => types.get(id)?.defaultDurationMin ?? 15,
+		);
+		for (const x of companions)
+			await repo.createBlock(c.var.db, c.var.user.id, {
+				blockTypeId: x.blockTypeId,
+				startsAt: x.start.toISOString(),
+				endsAt: x.end.toISOString(),
+			});
+		event.set({ "app.blocks.companion_count": companions.length });
 		event.set({
 			"app.block.id": created.id,
 			"app.block.source": created.source,
@@ -99,6 +139,38 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		});
 		c.header("Location", `/v1/blocks/${created.id}`);
 		return c.json(created, 201);
+	})
+	.openapi(violationsRoute, async (c) => {
+		event.set({ "app.api.operation_id": "listRuleViolations" });
+		const { from, to } = c.req.valid("query");
+		const userId = c.var.user.id;
+		// Widen by 12 h so gap rules see neighbours just outside the range.
+		const margin = 12 * 3_600_000;
+		const wideFrom = new Date(Date.parse(from) - margin);
+		const wideTo = new Date(Date.parse(to) + margin);
+		const [blocks, busy, rules, types, settings] = await Promise.all([
+			repo.listBlocks(c.var.db, userId, wideFrom, wideTo),
+			listBusy(c.var.db, userId, wideFrom, wideTo),
+			listRules(c.var.db, userId),
+			listBlockTypes(c.var.db, userId),
+			getOrCreateSettings(c.var.db, userId),
+		]);
+		const names = new Map(types.map((t) => [t.id, t.name]));
+		const inRange = new Set(blocks.filter((b) => b.startsAt < to && b.endsAt > from).map((b) => b.id));
+		const data = ruleViolations({
+			blocks: blocks.map((b) => ({
+				id: b.id,
+				blockTypeId: b.blockTypeId,
+				start: new Date(b.startsAt),
+				end: new Date(b.endsAt),
+			})),
+			busy: busy.filter((b) => !b.allDay).map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+			rules,
+			typeName: (id) => names.get(id) ?? "Block",
+			timezone: settings.timezone,
+		}).filter((v) => v.blockIds.some((id) => inRange.has(id)));
+		event.set({ "app.rules.violation_count": data.length });
+		return c.json({ data, nextCursor: null }, 200);
 	})
 	.openapi(updateRoute, async (c) => {
 		event.set({ "app.api.operation_id": "updateBlock" });
