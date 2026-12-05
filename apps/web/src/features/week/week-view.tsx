@@ -1,11 +1,10 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useGetSettingsSuspense } from "@mylife/api-client";
 import { Link } from "@tanstack/react-router";
 import { addDays, format, formatISO, getISOWeek, isSameDay } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Moon } from "./moon";
-import { settingsQuery } from "./settings-query";
 import { awakeLength, gridRange, weekDays, weekdayKeys, weekTitle } from "./week-math";
 
 const iso = (d: Date) => formatISO(d, { representation: "date" });
@@ -13,7 +12,7 @@ const hours = (n: number) =>
 	Number.isInteger(n) ? `${n}` : `${Math.floor(n)}:${String(Math.round((n % 1) * 60)).padStart(2, "0")}`;
 
 export function WeekView({ weekParam, today = new Date() }: { weekParam?: string; today?: Date }) {
-	const { data: settings } = useSuspenseQuery(settingsQuery);
+	const { data: settings } = useGetSettingsSuspense();
 	const days = weekDays(weekParam, today);
 	const first = days[0] as Date;
 	const last = days[6] as Date;

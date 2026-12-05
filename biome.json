@@ -16,7 +16,9 @@
 			"!packages/db/drizzle",
 			"!.plans",
 			"!**/components/ui",
-			"!**/*.md"
+			"!**/*.md",
+			"!packages/api-client/src/gen",
+			"!packages/api-client/openapi.json"
 		]
 	},
 	"formatter": {

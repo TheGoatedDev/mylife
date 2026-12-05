@@ -1,0 +1,91 @@
+{
+	"lockfileVersion": 1,
+	"inputs": {
+		"src/gen": {
+			"hash": "ec62c18a4828b488720248980b92b0a66c00625b7dd991b5fc115232f4384e2c",
+			"sources": ["openapi.json"]
+		}
+	},
+	"files": {
+		"src/gen/.kubb/auth.ts": {
+			"source": "5a9f613ef5bbef0606396a92a0b95daf125e7f5330a01d3652c9cb2b5dd8a1c9",
+			"output": "5c6028d46a485a3879bfb45bb16a3b9ff98b2a7f59e3fa1917542562a0425b34"
+		},
+		"src/gen/.kubb/client.ts": {
+			"source": "d6b76ed769346ba6184cf054b7c5b369e8921341f2ac5f5e911d4343de684dd2",
+			"output": "cf0cf91bd95d0e46ad42ce146c009584b335403e65f013c0eddf9f3e68269017"
+		},
+		"src/gen/.kubb/config.ts": {
+			"source": "14ce1bb74912ec8363ecd2c8c53c91751b59f5408c107e8ad4d3998ec58a5a22",
+			"output": "1aea82dfbc631b2026f0d025f1600ce574b34196d9c6a5e6847dc545385a21d7"
+		},
+		"src/gen/.kubb/core.ts": {
+			"source": "baa877bf0d3ffb2e7646b7ce14cf82dd7c7d0b4a14d763a02da4de51c3f66b2f",
+			"output": "4fcdac2bd09c37ad69bb75e6d717cdedc4462f806f6b7a3d190348f5c318de12"
+		},
+		"src/gen/.kubb/mediaTypes.ts": {
+			"source": "ed4fdd9e186fd29aec0cc3593907b3078ee272ab2e2359fa541353df5b200fb8",
+			"output": "9f8a79be36149d25306b1826e4d63a286120cd01738df97c9de6a7126e45be1c"
+		},
+		"src/gen/.kubb/retry.ts": {
+			"source": "be0328b82225593af47ba7bced5f6689b346cdbd3201187c830df6749fafeee0",
+			"output": "d254e8dd621ac53233cb1c41fa0c1b17cc7276e8756437a4d313cc123ba0f2b4"
+		},
+		"src/gen/.kubb/serializers.ts": {
+			"source": "cadd8471b1434c93978ae30987f3115be4d78b7d33a031cea9a71305b0baf2dd",
+			"output": "5efa7d998d67f19662c72c12fdeff527231133f0cbebdea8050df3de7f1c245e"
+		},
+		"src/gen/.kubb/serializers/path.ts": {
+			"source": "a4b22f7235c3d86fe456a1c22b9c1bb498a550ee365c7485e4ee5edb950b0a86",
+			"output": "ce589bf98bc43a94632bea3f2f43e8db650ffcda2e6e2fa33d6a1415d677a020"
+		},
+		"src/gen/.kubb/serializers/query.ts": {
+			"source": "51854b1abd847bd77f1554ff7015ee6b636ffe03bb0f3629cb715b9caa500d27",
+			"output": "ca92fba814bc63ce7331c5a3cfba01cd987b46c22f70c849d60a710a7d8f859a"
+		},
+		"src/gen/.kubb/standardSchema.ts": {
+			"source": "54dc00c98eff1279aae087236d94e8389737176a3b655d0548ca58f90b20ddda",
+			"output": "ad30140d6ca9f564ef43d83ab2a03b797e3b1b173c403b62bd31a0b180123f95"
+		},
+		"src/gen/.kubb/types.ts": {
+			"source": "891dfeeb58f7be2e71ba890e2fade7cb229a883f655dbede0025312bdd881ba9",
+			"output": "d9307fe692e55bedc7961c48638c99e27f97e72e74e7e40519d0d4cec261c17d"
+		},
+		"src/gen/.kubb/withQueryKey.ts": {
+			"source": "8c67c2d91ab68e12fa4236b3b8e0b40203116b2db59401c6cc7f42f5818dec0f",
+			"output": "c3e6f89d85e9d2a6d3ca00ef1e300f63f3c3da57bda342bf42f255194afe7126"
+		},
+		"src/gen/clients/getSettings.ts": {
+			"source": "cce34ca4807904222d0ec0837ef8644298337748e5b98b0bc9383123324c9962",
+			"output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
+		},
+		"src/gen/clients/index.ts": {
+			"source": "dd7b9b96746e1a7daeea764de095a3612fff2ec25fd60983ee894d3c835a48f6",
+			"output": "5102f3ff4de2099faf3685672e8ae6afce1caabb8fb00448c577d6cfea934639"
+		},
+		"src/gen/hooks/index.ts": {
+			"source": "ec99d35d1009667ae101d189e724729e95d558ead321ca0ea183c807994a7f53",
+			"output": "84d939f2d0092f797a7053c95bf40b73f5661228bcf46b67ec3dc33e61951ce7"
+		},
+		"src/gen/hooks/useGetSettings.ts": {
+			"source": "42520164552561363707a2c6777acf4844fecdde484783d5cee2348755484883",
+			"output": "09770c9399e5e2ba7b03aaed29847f3cdc2c9abdc7d44457dcd589ef6780a89f"
+		},
+		"src/gen/hooks/useGetSettingsSuspense.ts": {
+			"source": "7d84e6f5073b6ca01cbfe0ae1bab0f45b57c3c53ff7343c43f10af99f3281d94",
+			"output": "7e665705ffe9c370070fc7dc1e583165b293122f4df645b0d4805bb1a2f4a411"
+		},
+		"src/gen/types/Problem.ts": {
+			"source": "96612b2ccf9edd7f549af36af79af113e8fb39609f2ccc979651fe0e371cce68",
+			"output": "c06fd448cd8fa2e5b7956bb89af3adbf3f4f7c7789cc27a265d03e2d6b650400"
+		},
+		"src/gen/types/Settings.ts": {
+			"source": "62ba127c466d8722e655b4abc9972e0c8ebf2180a9ac23eadf13b546f282d0e5",
+			"output": "329d1ab97fcc67a2775305191075e2b87cd23b20b0666fac86acafc65abcab5d"
+		},
+		"src/gen/types/index.ts": {
+			"source": "311cbe9ae0762c3fa6e683005359ad49dddb3302528c1961e84d54faf55a808d",
+			"output": "6cea2d43c3342e65e1df41f2f05ac37f74c9fc06941138f4f29ec727ab24ee3c"
+		}
+	}
+}

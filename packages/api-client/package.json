@@ -1,0 +1,23 @@
+{
+	"name": "@mylife/api-client",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"generate": "pnpm --filter @mylife/api openapi:export ../../packages/api-client/openapi.json && kubb generate",
+		"typecheck": "tsc -p ."
+	},
+	"devDependencies": {
+		"@kubb/adapter-oas": "^5.33.0",
+		"@kubb/plugin-fetch": "^6.8.2",
+		"@kubb/plugin-react-query": "^5.14.8",
+		"@kubb/plugin-ts": "^6.0.10",
+		"kubb": "^5.33.0",
+		"typescript": "^7.0.2"
+	},
+	"dependencies": {
+		"@tanstack/react-query": "^5.108.4"
+	}
+}

@@ -12,7 +12,8 @@
 		"format": "biome check --write .",
 		"db:generate": "turbo run db:generate",
 		"db:migrate": "turbo run db:migrate",
-		"prepare": "husky"
+		"prepare": "husky",
+		"generate": "turbo run generate"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,js,json,css}": "biome check --write --no-errors-on-unmatched"

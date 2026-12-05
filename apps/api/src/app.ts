@@ -23,6 +23,8 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.on(["GET", "POST"], "/api/auth/*", (c) => deps.auth.handler(c.req.raw));
 	app.route("/v1", settingsRoutes);
 
-	if (exposeSpec) app.doc("/openapi.json", { openapi: "3.1.0", info: { title: "MyLife API", version: "1" } });
+	if (exposeSpec) app.doc31("/openapi.json", openApiInfo);
 	return app;
 }
+
+export const openApiInfo = { openapi: "3.1.0", info: { title: "MyLife API", version: "1" } };

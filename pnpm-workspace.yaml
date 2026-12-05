@@ -3,3 +3,20 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - "@kubb/adapter-oas@5.33.0"
+  - "@kubb/ast@5.33.0"
+  - "@kubb/cli@5.33.0"
+  - "@kubb/core@5.33.0"
+  - "@kubb/kit@5.33.0"
+  - "@kubb/plugin-client@6.7.9"
+  - "@kubb/plugin-react-query@5.14.8"
+  - "@kubb/plugin-ts@6.0.10"
+  - "@kubb/renderer-jsx@5.33.0"
+  - "@kubb/parser-md@5.33.0"
+  - "@kubb/parser-ts@5.33.0"
+  - "@kubb/plugin-barrel@5.33.0"
+  - "@kubb/plugin-fetch@6.8.2"
+  - "@kubb/studio@5.33.0"
+  - kubb@5.33.0
+  - unplugin-kubb@5.33.0

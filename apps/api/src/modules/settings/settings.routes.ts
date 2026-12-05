@@ -5,7 +5,16 @@ import { requireUser } from "@/shared/require-user";
 import type { AppEnv } from "@/shared/types";
 import { getOrCreateSettings } from "./settings.repo";
 
-const problemSchema = z.object({ type: z.string(), title: z.string(), status: z.number(), code: z.string() });
+const problemSchema = z
+	.object({
+		type: z.string(),
+		title: z.string(),
+		status: z.number(),
+		code: z.string(),
+		detail: z.string().optional(),
+		instance: z.string().optional(),
+	})
+	.openapi("Problem");
 
 const getSettings = createRoute({
 	method: "get",
