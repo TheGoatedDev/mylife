@@ -29,7 +29,11 @@ export function ruleText(p: RuleParams, name: (id: string) => string) {
 			return p.full ? `${n(p.a)} can run inside ${n(p.b)} (fully inside only)` : `${n(p.a)} can overlap ${n(p.b)}`;
 		case "quota": {
 			const amount = p.unit === "blocks" ? `${p.amount} ${p.amount === 1 ? "time" : "times"}` : mins(p.amount);
-			return `Goal: ${n(p.blockTypeId)} ${amount} a ${p.period} (priority ${p.priority})`;
+			return `Goal: ${n(p.blockTypeId)} ${amount} a ${p.period}${p.days ? ` (${daysText(p.days)})` : ""} (priority ${p.priority})`;
 		}
+		case "container":
+			return `${n(p.blockTypeId)} ${p.start}–${p.end}, ${daysText(p.days)}${p.cutBy.length ? `, split by ${p.cutBy.map(n).join(", ")}` : ""}`;
+		case "repeat-inside":
+			return `${n(p.blockTypeId)} repeats inside ${n(p.containerTypeId)}: ${mins(p.lengthMin)} blocks, ${p.gapMin}–${p.gapMaxMin} min breaks${p.capMinPerDay ? `, at most ${mins(p.capMinPerDay)} a day` : ""}`;
 	}
 }

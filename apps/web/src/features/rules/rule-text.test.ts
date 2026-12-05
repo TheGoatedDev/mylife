@@ -39,6 +39,26 @@ describe("ruleText", () => {
 		).toBe("Goal: Project work 10 h a week (priority 2)");
 	});
 
+	it("reads work-day rules", () => {
+		const n = (id: string) => ({ k: "Work", l: "Lunch", pad: "Walking pad" })[id] ?? id;
+		const weekdays = ["mon", "tue", "wed", "thu", "fri"] as ("mon" | "tue" | "wed" | "thu" | "fri")[];
+		expect(
+			ruleText({ type: "container", blockTypeId: "k", days: weekdays, start: "08:00", end: "17:00", cutBy: ["l"] }, n),
+		).toBe("Work 08:00–17:00, Mon–Fri, split by Lunch");
+		expect(
+			ruleText(
+				{ type: "repeat-inside", blockTypeId: "pad", containerTypeId: "k", lengthMin: 60, gapMin: 30, gapMaxMin: 60 },
+				n,
+			),
+		).toBe("Walking pad repeats inside Work: 1 h blocks, 30–60 min breaks");
+		expect(
+			ruleText(
+				{ type: "quota", blockTypeId: "l", amount: 1, unit: "blocks", period: "day", priority: 1, days: weekdays },
+				n,
+			),
+		).toBe("Goal: Lunch 1 time a day (Mon–Fri) (priority 1)");
+	});
+
 	it("names days", () => {
 		expect(daysText(["sat", "sun"])).toBe("Sat, Sun");
 		expect(daysText(["mon", "wed", "fri"])).toBe("Mon, Wed, Fri");

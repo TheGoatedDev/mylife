@@ -82,6 +82,10 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 		"app.solver.stacked_count": proposed.filter((p) => p.stacked).length,
 		"app.solver.horizon_days": 7,
 		"app.solver.goal_count": rules.filter((r) => r.params.type === "quota").length,
+		"app.solver.container_count": rules.filter((r) => r.params.type === "container").length,
+		"app.solver.repeat_placed_count": result.proposed.filter((p) =>
+			rules.some((r) => r.params.type === "repeat-inside" && r.params.blockTypeId === p.blockTypeId),
+		).length,
 	});
 	return { plan, apply: { removeIds: removed, items: result.proposed } };
 }
