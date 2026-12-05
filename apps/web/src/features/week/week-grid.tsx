@@ -19,6 +19,8 @@ export type GridProps = {
 	blocks: Block[];
 	/** Timed busy time from Proton: drawn behind blocks, not interactive. */
 	busy: Span[];
+	/** Ids of blocks that break a rule: drawn with an amber ring. */
+	warned: Set<string>;
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
@@ -30,7 +32,19 @@ export type GridProps = {
 const spanOf = (b: Block): Span => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) });
 const time = (d: Date) => format(d, "HH:mm");
 
-export function WeekGrid({ days, today, grid, blocks, busy, types, placeType, onCreate, onChange, onOpen }: GridProps) {
+export function WeekGrid({
+	days,
+	today,
+	grid,
+	blocks,
+	busy,
+	warned,
+	types,
+	placeType,
+	onCreate,
+	onChange,
+	onOpen,
+}: GridProps) {
 	const cols = useRef<(HTMLElement | null)[]>([]);
 	const [drag, setDrag] = useState<Drag | null>(null);
 	const rows = grid.endHour - grid.startHour;
@@ -166,7 +180,7 @@ export function WeekGrid({ days, today, grid, blocks, busy, types, placeType, on
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
 							// Visible text first (WCAG 2.5.3 Label in Name), then the day.
-							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}. Edit`;
+							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}. Edit`;
 							return (
 								<button
 									key={b.id}
@@ -183,6 +197,7 @@ export function WeekGrid({ days, today, grid, blocks, busy, types, placeType, on
 										size === "bar" && "p-0",
 										size === "one" && "flex items-baseline gap-1",
 										b.id.startsWith("tmp-") && "opacity-70",
+										warned.has(b.id) && "ring-2 ring-amber ring-inset",
 										drag && drag.mode !== "create" && drag.id === b.id && "z-10 ring-2 ring-cream-100",
 									)}
 									style={{ top: place.top, height: place.height - 2 }}

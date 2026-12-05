@@ -1,16 +1,17 @@
 import { useGetCalendarFeed } from "@mylife/api-client";
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { CalendarDays, LayoutGrid, LogOut, Settings } from "lucide-react";
+import { CalendarDays, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { feedStatus } from "@/features/settings/feed-status";
 import { Moon } from "@/features/week/moon";
 import { cn } from "@/lib/utils";
 
-// Only built screens appear in the nav; Rules and Goals arrive in later slices.
+// Only built screens appear in the nav; Goals arrive with the solver (slice 5).
 const nav = [
 	{ to: "/", label: "Week", icon: CalendarDays },
+	{ to: "/rules", label: "Rules", icon: ListChecks },
 	{ to: "/block-types", label: "Block types", icon: LayoutGrid },
 	{ to: "/settings", label: "Settings", icon: Settings },
 ] as const;

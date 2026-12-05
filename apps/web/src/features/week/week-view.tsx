@@ -3,10 +3,11 @@ import {
 	useGetSettingsSuspense,
 	useListBlockTypesSuspense,
 	useListBusyEventsSuspense,
+	useListRuleViolationsSuspense,
 } from "@mylife/api-client";
 import { Link } from "@tanstack/react-router";
 import { addDays, addMinutes, format, formatISO, getISOWeek, isSameDay, set } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -32,6 +33,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const last = days[6] as Date;
 	const { blocks, create, update, remove } = useWeekBlocks(first);
 	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
+	const { data: violations } = useListRuleViolationsSuspense({ query: weekRange(first) });
+	const warned = new Set(violations.data.flatMap((v) => v.blockIds));
 	const busy = busyList.data
 		.filter((b) => !b.allDay)
 		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) }));
@@ -103,6 +106,25 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					</Link>
 				</Button>
 			</header>
+
+			{violations.data.length > 0 && (
+				<section aria-labelledby="warnings-heading" className="mb-4">
+					<h2 id="warnings-heading" className="sr-only">
+						Rule warnings
+					</h2>
+					<ul className="grid gap-1.5">
+						{violations.data.map((v) => (
+							<li
+								key={`${v.ruleType}-${v.blockIds.join("-")}-${v.message}`}
+								className="flex items-center gap-2.5 rounded-md bg-amber-soft px-3 py-2 text-sm text-cream-100"
+							>
+								<TriangleAlert className="size-4 shrink-0 text-amber" aria-hidden />
+								{v.message}
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
 
 			<div className="mb-3 hidden items-center gap-3 md:flex">
 				{placeType ? (
@@ -226,6 +248,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					grid={grid}
 					blocks={blocks}
 					busy={busy}
+					warned={warned}
 					types={types}
 					placeType={placeType}
 					onCreate={(span) => placeType && create(placeType.id, span)}
