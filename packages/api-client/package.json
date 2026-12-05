@@ -6,7 +6,7 @@
 		".": "./src/index.ts"
 	},
 	"scripts": {
-		"generate": "pnpm --filter @mylife/api openapi:export ../../packages/api-client/openapi.json && kubb generate",
+		"generate": "pnpm --filter @mylife/api openapi:export ../../packages/api-client/openapi.json && KUBB_DISABLE_TELEMETRY=1 kubb generate",
 		"typecheck": "tsc -p ."
 	},
 	"devDependencies": {

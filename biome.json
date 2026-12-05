@@ -18,7 +18,8 @@
 			"!**/components/ui",
 			"!**/*.md",
 			"!packages/api-client/src/gen",
-			"!packages/api-client/openapi.json"
+			"!packages/api-client/openapi.json",
+			"!packages/api-client/kubb-lock.json"
 		]
 	},
 	"formatter": {
