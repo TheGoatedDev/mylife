@@ -37,6 +37,9 @@ jobs:
       - name: Lint
         run: pnpm lint
       - name: Typecheck and unit tests
+        env:
+          # Only the base branch is fetched as origin/<base>; tell Turbo where to compare.
+          TURBO_SCM_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
         run: pnpm turbo run typecheck test --affected
       - name: Generated API client matches the code
         run: pnpm generate:check
