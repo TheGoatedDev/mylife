@@ -8,6 +8,13 @@
       "when": 1796498074170,
       "tag": "0000_military_cloak",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796499950379,
+      "tag": "0001_peaceful_may_parker",
+      "breakpoints": true
     }
   ]
 }

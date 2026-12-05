@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "ec62c18a4828b488720248980b92b0a66c00625b7dd991b5fc115232f4384e2c",
+      "hash": "fbdc6493fbacb1f656e8f7abf4626ece8d0b9c2b1fef947d38186b24e9e6a002",
       "sources": [
         "openapi.json"
       ]
@@ -57,17 +57,65 @@
       "source": "8c67c2d91ab68e12fa4236b3b8e0b40203116b2db59401c6cc7f42f5818dec0f",
       "output": "c3e6f89d85e9d2a6d3ca00ef1e300f63f3c3da57bda342bf42f255194afe7126"
     },
+    "src/gen/clients/createBlock.ts": {
+      "source": "fe7e32ce4935bc529059fd74a15bfe9653edf29a2185d8c7a76476eb7655f130",
+      "output": "13b05ced84555d2be93b02258da45c34fba90b09f8b685a23b0dac03648e1c7c"
+    },
+    "src/gen/clients/createBlockType.ts": {
+      "source": "f1ce2629452d113320f74b5d8e1ebb5e39fb0702aa67704b31f2be06e4752649",
+      "output": "d6b798965c15fbde2c59f7e7602de15952eecbee1b54a8129b5c57d3e20ea535"
+    },
+    "src/gen/clients/deleteBlock.ts": {
+      "source": "dfa906564943cb4fe936b6e14d0f82efd79942fa5a1ea7e3c8a5b49982e227cf",
+      "output": "4f01c00efde5b161b78fa48aa6a9dbf092d1bdcf6da3c3f15e7f85b6bdc0311a"
+    },
+    "src/gen/clients/deleteBlockType.ts": {
+      "source": "4de05504ed7c7ab5dd13afb1a083d67fb73d0a8ebafa00b069bd0bdb74cb34ef",
+      "output": "99bb78de3a32606732c89d3223872dc94cbc8bda992fcc84eccb60f2c90de52b"
+    },
     "src/gen/clients/getSettings.ts": {
       "source": "cce34ca4807904222d0ec0837ef8644298337748e5b98b0bc9383123324c9962",
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "dd7b9b96746e1a7daeea764de095a3612fff2ec25fd60983ee894d3c835a48f6",
-      "output": "5102f3ff4de2099faf3685672e8ae6afce1caabb8fb00448c577d6cfea934639"
+      "source": "3dfaa7aa749ec209da77ce718451f24db10290d8425f9d0f5ea7b2b5170feb15",
+      "output": "2d7cd23c185db1391ca4ad15e1a4b946d38fd86bfc4097b7fa2421d0afbdd4cd"
+    },
+    "src/gen/clients/listBlockTypes.ts": {
+      "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
+      "output": "58767ecf68d18c4d1c471ffeb5201e701e9992be46d3c4dd277b9efacb22dac8"
+    },
+    "src/gen/clients/listBlocks.ts": {
+      "source": "8adc59b39d16f6a6575677b8a8d74212bf30719c2d2fcfef591cccd50549b5eb",
+      "output": "71c86bd70eb26a61febbf384394341b10957707a858ecb7ebc534d0084e0c433"
+    },
+    "src/gen/clients/updateBlock.ts": {
+      "source": "40376becc99326185de70ca2db5f60be51e4cc135658830cb5734d2300a204a2",
+      "output": "c1b00e4b41e60fe6ff6ad81ad6f2bf6f56cf1a49ed27e097576781caa18fd434"
+    },
+    "src/gen/clients/updateBlockType.ts": {
+      "source": "c72b01e3f938490e06f7e951a671dde48797480cb6feb848dc3e32f20a6f33b3",
+      "output": "514654cc26fd10f37f1f3c962d16fda7105fc65f1460b16826d8ee1d88eb812d"
     },
     "src/gen/hooks/index.ts": {
-      "source": "ec99d35d1009667ae101d189e724729e95d558ead321ca0ea183c807994a7f53",
-      "output": "84d939f2d0092f797a7053c95bf40b73f5661228bcf46b67ec3dc33e61951ce7"
+      "source": "e6c5639bd801b38fd1ebcf70bc756f6f05439104876479805950ea3cfc2cfb33",
+      "output": "9ab1744363adbd0f7203cf1bafd58911d4cf0fa8989a42b3cc5c4faa587d2870"
+    },
+    "src/gen/hooks/useCreateBlock.ts": {
+      "source": "25066a52b062255e385eb6a72e17932ce51b7e53106a9782a2061df47ca7e696",
+      "output": "21353c2fd70b92dfc83b28694df7400e42c36ecb01ecf62fd6576aa6d6898016"
+    },
+    "src/gen/hooks/useCreateBlockType.ts": {
+      "source": "eb58acc613b647bdc23a8d2aadd667e224fbb5614e3248eab4ec2f37c0ff56a9",
+      "output": "3af8c8b984b174480bc855e35cee47fe314ee91e7efbd2725846afbb2a39f5e5"
+    },
+    "src/gen/hooks/useDeleteBlock.ts": {
+      "source": "d93b69544bf18381c2b7f275f67365631209e36020de9a9f8318187c1e9d5335",
+      "output": "874fa140de5b00c419797d094613168dbb6f10a1bb5723ec688b384c28d56c52"
+    },
+    "src/gen/hooks/useDeleteBlockType.ts": {
+      "source": "7968b4646d89b237b15ccb7eea86a6c2d446ae1e57f409460a439b10239d2699",
+      "output": "3e2c547391d433ddc4c4fdfb4c4751c10aaf7187a25f31bfa8a92ab634268a42"
     },
     "src/gen/hooks/useGetSettings.ts": {
       "source": "42520164552561363707a2c6777acf4844fecdde484783d5cee2348755484883",
@@ -77,17 +125,77 @@
       "source": "7d84e6f5073b6ca01cbfe0ae1bab0f45b57c3c53ff7343c43f10af99f3281d94",
       "output": "7e665705ffe9c370070fc7dc1e583165b293122f4df645b0d4805bb1a2f4a411"
     },
+    "src/gen/hooks/useListBlockTypes.ts": {
+      "source": "f4f152577203583cc2386a48b310d7ef23eb15aa52a04c5b05fa40e157c4dfea",
+      "output": "44b7af40c1ee53cb10719bf0b696ea54537200a5c3688463471382a1b80cf569"
+    },
+    "src/gen/hooks/useListBlockTypesSuspense.ts": {
+      "source": "470244b5ae096eefb7867cdbe0319de59ddb8a06399b73ee51a6ab1fb55184f1",
+      "output": "d2ec9bcaa1648f5474f841a59e89759575775f84ef944d8e66b5c1b0350479ac"
+    },
+    "src/gen/hooks/useListBlocks.ts": {
+      "source": "2e466363147b85900c876432b1f8edc1b6c43f9732a9e7b840e7d5c6c38ddd51",
+      "output": "dfbd4a4191e352d33b0d08247ce0c6cd15e0b51f209d47428c79eb4666aa7ecb"
+    },
+    "src/gen/hooks/useListBlocksSuspense.ts": {
+      "source": "4bb175a2f8620e8929864b2c48e9d5f15e0fbfc2f8b60289c45caa2b9f68cf98",
+      "output": "c5b370f0fe2aab63628ca92eb787b6e62ab9776166734ffa459ff44e86f7b4d6"
+    },
+    "src/gen/hooks/useUpdateBlock.ts": {
+      "source": "9821c9aa29a31b62ad9823c23671d7a1617d43b9bd733d5b05e6450c8827ef2d",
+      "output": "d4def2fd0be61eaed1cb1ba43a4de171788f70b8a5d96b62cf2e12421b4a7d40"
+    },
+    "src/gen/hooks/useUpdateBlockType.ts": {
+      "source": "017d519341929e2b7ffe1051b79abd63f00f0152115392ac80309cb208e1cb32",
+      "output": "6cbf37fc55c2f21f36e8661142e6b00b49384eba1a241b0794995f6505ae4db6"
+    },
+    "src/gen/types/Block.ts": {
+      "source": "e2ca99d683cc78aafc5fa10f1bf3103a1512b2767f8807ad95124e2ba3af7d77",
+      "output": "a91332cbb8bf7918fb2d554244a9d304c6c2b2fe366441dcc3dd82c6e1a4a4ad"
+    },
+    "src/gen/types/BlockInput.ts": {
+      "source": "dcf0266529707ce326cccb92a08f44e96c30ce8057d2adbaf23ac5f136d3b49a",
+      "output": "4d99587c00d0073cbd096c102479316836afc7130b8247e8ff8372e72b56c236"
+    },
+    "src/gen/types/BlockKind.ts": {
+      "source": "5f750e3a0f57ede7967b11d5148a7a681f4ea25c3f76b633f19c515ef8640c84",
+      "output": "161ffd32af11d3a74a4168f6eb54e9740f2fb304d8414fc6c150af9a0bdc1008"
+    },
+    "src/gen/types/BlockList.ts": {
+      "source": "5cb6a41e2eda9919c6681a168e3e6df381398eb45100d260566c3bcd1bca2a2e",
+      "output": "ab8cb28f5327306ef0e78436db21f9e3e21e34b3bb55f79761d123a36ebc9867"
+    },
+    "src/gen/types/BlockPatch.ts": {
+      "source": "9f54b6886a013fb0eff95626f8e45d48111cbb1755bb2dfb9f22c18b4bbd2bb0",
+      "output": "23de004c6bc542a4b0226dbd83289c08afaf72f0da94f520764bfc6b3f962a28"
+    },
+    "src/gen/types/BlockType.ts": {
+      "source": "8033704fcbea01b9f746bceb3a72545b42b78af0ad144d483a53ab91f46eb417",
+      "output": "3b329781de753d2b3d61d06717fb259a7a74a6548a39ccd8e3e411814a4821ab"
+    },
+    "src/gen/types/BlockTypeInput.ts": {
+      "source": "c3bccf87238580102b5c6b0427dcce87fa390ee2c4aeb7f6c041c4cedb643466",
+      "output": "45f6a0e996c663ee561e01cd42ec3ed40fe1bb05713112c42220b919c21ee988"
+    },
+    "src/gen/types/BlockTypeList.ts": {
+      "source": "0b03c8c7b62301358cd6b9cce047c50b290a5e9b4317b1f47e95aaf21f6b4686",
+      "output": "3a0419a44782393350e6e3bf227f2232ad28a9c8027418b3b510dc019126f345"
+    },
+    "src/gen/types/BlockTypePatch.ts": {
+      "source": "365746d03199938bb9372bd42dd1c4368dc719f0cd8fdced449d1a1b9a98e8cd",
+      "output": "17db0cb0893ba5cda197e25303ca39c5ceb422562752c1d66914d3fc1dd5dc2d"
+    },
     "src/gen/types/Problem.ts": {
-      "source": "96612b2ccf9edd7f549af36af79af113e8fb39609f2ccc979651fe0e371cce68",
-      "output": "c06fd448cd8fa2e5b7956bb89af3adbf3f4f7c7789cc27a265d03e2d6b650400"
+      "source": "3ea667557b83c4a7afb353d343ecf79b2126438b5b1ccbc45710070f36e3468a",
+      "output": "5fba9b41e01d67974a7faf7b69430f7d834ef4bf5aa991138f3ae517a7295a56"
     },
     "src/gen/types/Settings.ts": {
       "source": "62ba127c466d8722e655b4abc9972e0c8ebf2180a9ac23eadf13b546f282d0e5",
       "output": "329d1ab97fcc67a2775305191075e2b87cd23b20b0666fac86acafc65abcab5d"
     },
     "src/gen/types/index.ts": {
-      "source": "311cbe9ae0762c3fa6e683005359ad49dddb3302528c1961e84d54faf55a808d",
-      "output": "6cea2d43c3342e65e1df41f2f05ac37f74c9fc06941138f4f29ec727ab24ee3c"
+      "source": "44847c4b498e2ab35578598ef628c6f9e3bb94d180b21ee1a0b35ebe1bdf9a18",
+      "output": "1f3ac84989a6257ccdd45b54e63fae39935285082597b6f38c6bb6f5629e7ac1"
     }
   }
 }

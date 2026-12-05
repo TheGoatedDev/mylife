@@ -26,7 +26,19 @@ export const validationHook: Hook<unknown, AppEnv, string, unknown> = (result, c
 	}
 };
 
+/** Throw from a handler to answer with problem+json; onError renders it. */
+export class ProblemError extends Error {
+	constructor(
+		readonly status: ContentfulStatusCode,
+		readonly title: string,
+		readonly extras: ProblemExtras,
+	) {
+		super(title);
+	}
+}
+
 export const onError: ErrorHandler<AppEnv> = (err, c) => {
+	if (err instanceof ProblemError) return problem(c, err.status, err.title, err.extras);
 	if (err instanceof HTTPException)
 		return problem(c, err.status, err.message || "Request failed", { code: "http_error" });
 	event.fail(err);

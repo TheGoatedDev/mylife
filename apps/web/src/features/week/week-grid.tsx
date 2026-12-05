@@ -1,0 +1,228 @@
+import type { Block, BlockType } from "@mylife/api-client";
+import { differenceInMinutes, format, formatISO, isSameDay, startOfDay } from "date-fns";
+import { Pin } from "lucide-react";
+import { type PointerEvent, useRef, useState } from "react";
+import { kindStyle } from "@/features/block-types/kind";
+import { cn } from "@/lib/utils";
+import { clamp, drawn, type Grid, minuteAt, moved, placeInDay, resized } from "./grid-math";
+import type { Span } from "./use-week-blocks";
+
+type Drag =
+	| { mode: "create"; day: number; from: number; to: number; moved: boolean }
+	| { mode: "move"; id: string; day: number; top: number; offset: number; moved: boolean }
+	| { mode: "resize"; id: string; to: number; moved: boolean };
+
+export type GridProps = {
+	days: Date[];
+	today: Date;
+	grid: Grid;
+	blocks: Block[];
+	types: Map<string, BlockType>;
+	/** Type used when drawing a new block; undefined when the owner has none yet. */
+	placeType?: BlockType;
+	onCreate: (span: Span) => void;
+	onChange: (id: string, span: Span) => void;
+	onOpen: (block: Block, el: HTMLElement) => void;
+};
+
+const spanOf = (b: Block): Span => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) });
+const time = (d: Date) => format(d, "HH:mm");
+
+export function WeekGrid({ days, today, grid, blocks, types, placeType, onCreate, onChange, onOpen }: GridProps) {
+	const cols = useRef<(HTMLElement | null)[]>([]);
+	const [drag, setDrag] = useState<Drag | null>(null);
+	const rows = grid.endHour - grid.startHour;
+
+	/** Day column and minute under the pointer. */
+	const hit = (e: PointerEvent) => {
+		const rects = cols.current.map((c) => c?.getBoundingClientRect());
+		let day = rects.findIndex((r) => r && e.clientX >= r.left && e.clientX < r.right);
+		if (day < 0) day = e.clientX < (rects[0]?.left ?? 0) ? 0 : days.length - 1;
+		const rect = rects[day] as DOMRect;
+		return { day, min: minuteAt(e.clientY - rect.top, grid) };
+	};
+
+	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+		if (e.button !== 0) return;
+		const target = e.target as HTMLElement;
+		const el = target.closest<HTMLElement>("[data-block-id]");
+		const { day, min } = hit(e);
+		if (el) {
+			const block = blocks.find((b) => b.id === el.dataset.blockId);
+			if (!block) return;
+			const start = differenceInMinutes(new Date(block.startsAt), startOfDay(new Date(block.startsAt)));
+			setDrag(
+				target.closest("[data-resize]")
+					? { mode: "resize", id: block.id, to: min, moved: false }
+					: { mode: "move", id: block.id, day, top: start, offset: min - start, moved: false },
+			);
+		} else if (target.closest("[data-day]")) {
+			setDrag({ mode: "create", day, from: min, to: min, moved: false });
+		} else return;
+		e.currentTarget.setPointerCapture(e.pointerId);
+		e.preventDefault();
+	};
+
+	const onPointerMove = (e: PointerEvent) => {
+		if (!drag) return;
+		const { day, min } = hit(e);
+		if (drag.mode === "create" && (min !== drag.to || day !== drag.day))
+			setDrag({ ...drag, to: min, moved: drag.moved || min !== drag.from });
+		if (drag.mode === "move") {
+			const top = clamp(min - drag.offset, grid.startHour * 60, grid.endHour * 60 - 15);
+			if (top !== drag.top || day !== drag.day) setDrag({ ...drag, day, top, moved: true });
+		}
+		if (drag.mode === "resize" && min !== drag.to) setDrag({ ...drag, to: min, moved: true });
+	};
+
+	const onPointerUp = (e: PointerEvent) => {
+		if (!drag) return;
+		setDrag(null);
+		const span = previewSpan(drag);
+		if (drag.mode === "create" && span) onCreate(span);
+		if (drag.mode !== "create") {
+			const block = blocks.find((b) => b.id === drag.id);
+			const el = (e.target as HTMLElement).closest("[data-block-id]");
+			if (!block) return;
+			if (!drag.moved) onOpen(block, (el as HTMLElement | null) ?? (e.currentTarget as HTMLElement));
+			else if (span) onChange(block.id, span);
+		}
+	};
+
+	const previewSpan = (d: Drag): Span | undefined => {
+		const day = days[d.mode === "resize" ? 0 : d.day] as Date;
+		if (d.mode === "create") return placeType && drawn(day, d.from, d.to, placeType.defaultDurationMin);
+		const block = blocks.find((b) => b.id === d.id);
+		if (!block) return;
+		return d.mode === "move" ? moved(spanOf(block), day, d.top) : resized(spanOf(block), d.to);
+	};
+
+	const preview = drag && previewSpan(drag);
+	const shown = blocks.map((b) =>
+		drag && drag.mode !== "create" && drag.id === b.id && preview ? { ...b, span: preview } : { ...b, span: spanOf(b) },
+	);
+
+	return (
+		<div
+			className="grid touch-none select-none grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-x-1.5"
+			onPointerDown={onPointerDown}
+			onPointerMove={onPointerMove}
+			onPointerUp={onPointerUp}
+			onPointerCancel={() => setDrag(null)}
+		>
+			<div className="relative" style={{ height: `calc(var(--hour) * ${rows})` }}>
+				{Array.from({ length: rows }, (_, i) => grid.startHour + i).map((hour) => (
+					<span
+						key={hour}
+						className="absolute right-1.5 -translate-y-[7px] text-2xs text-cream-600"
+						style={{ top: `calc(var(--hour) * ${hour - grid.startHour})` }}
+					>
+						{String(hour).padStart(2, "0")}:00
+					</span>
+				))}
+			</div>
+			{days.map((day, i) => {
+				const inDay = shown
+					.map((b) => ({ b, place: placeInDay(b.span.start, b.span.end, day, grid) }))
+					.filter((x): x is { b: (typeof shown)[number]; place: { top: number; height: number } } => Boolean(x.place))
+					.sort((x, y) => x.b.span.start.getTime() - y.b.span.start.getTime());
+				const stacked = stackLayout(inDay.map((x) => x.b.span));
+				return (
+					<section
+						key={formatISO(day)}
+						ref={(el) => {
+							cols.current[i] = el;
+						}}
+						data-day={i}
+						aria-label={format(day, "EEEE d MMMM")}
+						className={cn(
+							"relative cursor-crosshair bg-[repeating-linear-gradient(to_bottom,var(--night-700)_0_1px,transparent_1px_var(--hour))]",
+							!placeType && "cursor-default",
+						)}
+						style={{ height: `calc(var(--hour) * ${rows})` }}
+					>
+						{inDay.map(({ b, place }, j) => {
+							const type = types.get(b.blockTypeId);
+							const minutes = differenceInMinutes(b.span.end, b.span.start);
+							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
+							const label = `${type?.name ?? "Block"}, ${format(b.span.start, "EEE d")} ${time(b.span.start)} to ${time(b.span.end)}. Edit`;
+							return (
+								<button
+									key={b.id}
+									type="button"
+									data-block-id={b.id}
+									aria-label={label}
+									title={`${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}`}
+									onClick={(e) => e.detail === 0 && onOpen(b, e.currentTarget)}
+									className={cn(
+										"group absolute right-0 left-0 cursor-grab overflow-hidden rounded-sm px-1.5 py-0.5 text-left text-2xs leading-tight active:cursor-grabbing",
+										type ? kindStyle[type.kind].fill : "bg-night-600 text-cream-200",
+										stacked[j] === "stack" && "left-[44%] shadow-[-3px_0_0_var(--background)]",
+										stacked[j] === "under" && "pr-[calc(56%+4px)]",
+										size === "bar" && "p-0",
+										size === "one" && "flex items-baseline gap-1",
+										b.id.startsWith("tmp-") && "opacity-70",
+										drag && drag.mode !== "create" && drag.id === b.id && "z-10 ring-2 ring-cream-100",
+									)}
+									style={{ top: place.top, height: place.height - 2 }}
+								>
+									{size !== "bar" && (
+										<>
+											<strong className={cn("block font-semibold", size === "long" ? "break-words" : "truncate")}>
+												{type?.name ?? "Block"}
+												{b.pinned && <Pin className="ml-1 inline size-2.5 align-[-1px]" aria-hidden />}
+											</strong>
+											<span className={cn("block opacity-85", size === "long" ? "break-words" : "truncate")}>
+												{size === "one" ? time(b.span.start) : `${time(b.span.start)}–${time(b.span.end)}`}
+											</span>
+										</>
+									)}
+									<span data-resize aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" />
+								</button>
+							);
+						})}
+						{drag?.mode === "create" && drag.day === i && preview && placeType && (
+							<CreatePreview span={preview} day={day} grid={grid} type={placeType} />
+						)}
+						{isSameDay(day, today) && (
+							<div
+								className="pointer-events-none absolute -inset-x-1 z-20 h-0.5 bg-amber before:absolute before:-top-[3px] before:-left-[3px] before:size-2 before:rounded-full before:bg-amber"
+								style={{
+									top: ((differenceInMinutes(today, startOfDay(today)) - grid.startHour * 60) / 60) * grid.hourPx,
+								}}
+								aria-hidden
+							/>
+						)}
+					</section>
+				);
+			})}
+		</div>
+	);
+}
+
+function CreatePreview({ span, day, grid, type }: { span: Span; day: Date; grid: Grid; type: BlockType }) {
+	const place = placeInDay(span.start, span.end, day, grid);
+	if (!place) return null;
+	return (
+		<div
+			className="pointer-events-none absolute inset-x-0 rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px]"
+			style={{ top: place.top, height: place.height - 2 }}
+		>
+			<strong className="block truncate font-semibold">{type.name}</strong>
+			{time(span.start)}–{time(span.end)}
+		</div>
+	);
+}
+
+/** A block that starts while an earlier one is still running sits on the right ("stack"); the earlier one makes room ("under"). */
+export function stackLayout(spans: Span[]): ("stack" | "under" | undefined)[] {
+	const out: ("stack" | "under" | undefined)[] = spans.map(() => undefined);
+	spans.forEach((s, i) => {
+		const base = spans.findIndex((o, j) => j < i && out[j] !== "stack" && o.start < s.end && o.end > s.start);
+		if (base >= 0) {
+			out[i] = "stack";
+			out[base] = "under";
+		}
+	});
+	return out;
+}

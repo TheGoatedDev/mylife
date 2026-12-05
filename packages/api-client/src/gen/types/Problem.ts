@@ -10,4 +10,8 @@ export type Problem = {
   code: string;
   detail?: string;
   instance?: string;
+  errors?: {
+    path: string;
+    message: string;
+  }[];
 }

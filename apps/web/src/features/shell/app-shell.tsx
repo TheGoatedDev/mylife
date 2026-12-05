@@ -1,11 +1,15 @@
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { CalendarDays, LogOut } from "lucide-react";
+import { CalendarDays, LayoutGrid, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Moon } from "@/features/week/moon";
 
-// Only built screens appear in the nav; Rules, Block types, Goals and Settings arrive in later slices.
+// Only built screens appear in the nav; Rules, Goals and Settings arrive in later slices.
+const nav = [
+	{ to: "/", label: "Week", icon: CalendarDays },
+	{ to: "/block-types", label: "Block types", icon: LayoutGrid },
+] as const;
 export function AppShell({ children }: { children: ReactNode }) {
 	const { user } = useRouteContext({ from: "/_app" });
 	const navigate = useNavigate();
@@ -24,13 +28,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 					<Moon fraction={0.7} size={22} />
 					MyLife
 				</div>
-				<Link
-					to="/"
-					className="hidden items-center gap-2.5 rounded-md px-3 py-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:flex [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
-				>
-					<CalendarDays className="size-4" />
-					Week
-				</Link>
+				{nav.map(({ to, label, icon: Icon }) => (
+					<Link
+						key={to}
+						to={to}
+						aria-label={label}
+						activeOptions={{ exact: true, includeSearch: false }}
+						className="flex items-center gap-2.5 rounded-md p-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:px-3 [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
+					>
+						<Icon className="size-4" />
+						<span className="hidden md:inline">{label}</span>
+					</Link>
+				))}
 				<div className="md:mt-auto md:grid md:gap-2">
 					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
 					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
