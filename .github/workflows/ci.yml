@@ -64,6 +64,8 @@ jobs:
           base: ${{ runner.temp }}/base-openapi.json
           revision: packages/api-client/openapi.json
           fail-on: ERR
+          # Accepted breaking changes, each listed with its reason. Keep it short; prefer additive changes.
+          err-ignore: .github/oasdiff-err-ignore.txt
 
   # Temporary: E2E runs here until review environments exist (slice 9), then moves to deploy-review.yml.
   e2e:
