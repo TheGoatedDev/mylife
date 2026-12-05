@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyLife · Week</title>
+<style>
+@font-face{font-family:"Figtree";src:url("fonts/figtree-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  /* ground: night chart */
+  --night-950:#071019; --night-900:#091521; --night-850:#0D1B2A; --night-800:#122335; --night-700:#1B2D40; --night-600:#24384D; --night-500:#3A5068;
+  /* ink: almanac cream */
+  --cream-100:#F3EEE1; --cream-200:#E8E1CF; --cream-400:#B9C3CC; --cream-500:#8FA3B5; --cream-600:#8296AA;
+  /* kinds */
+  --tide:#3FB8AF; --tide-ink:#062421; --tide-soft:rgba(63,184,175,.16);
+  --lilac:#A9A3E0; --lilac-ink:#17143A;
+  --amber:#F2A541; --amber-ink:#2E1A02; --amber-soft:rgba(242,165,65,.14);
+  --danger:#F07A6E;
+  /* roles */
+  --bg:var(--night-850); --surface:var(--night-900); --raised:var(--night-800); --line:var(--night-700); --line-strong:var(--night-600);
+  --text:var(--cream-200); --text-strong:var(--cream-100); --text-muted:var(--cream-500); --text-faint:var(--cream-600);
+  --accent:var(--tide); --now:var(--amber); --focus:var(--cream-100);
+  /* type: one step scale, rank by weight and case first */
+  --fs-1:11px; --fs-2:12px; --fs-3:14px; --fs-4:16px; --fs-5:20px; --fs-6:26px;
+  --r-1:4px; --r-2:6px; --r-3:10px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px;
+  --hour:44px;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font:400 var(--fs-3)/1.4 "Figtree",system-ui,sans-serif;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums;min-height:100dvh}
+::selection{background:var(--tide);color:var(--tide-ink)}
+*{scrollbar-color:var(--night-600) transparent;scrollbar-width:thin}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-1)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{display:grid;grid-template-columns:208px 1fr 280px;min-height:100dvh}
+
+/* rail */
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:var(--s-5) var(--s-4);display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:10px;font-size:var(--fs-5);font-weight:700;color:var(--text-strong);margin:0 var(--s-2) var(--s-6)}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px var(--s-3);border-radius:var(--r-2);color:var(--text-muted);text-decoration:none;font-weight:500}
+.nav a:hover{color:var(--text-strong);background:var(--night-850)}
+.nav a[aria-current=page]{background:var(--raised);color:var(--text-strong);font-weight:600}
+.nav a[aria-current=page] svg{color:var(--tide)}
+.rail .feed{margin-top:auto;padding:var(--s-3);border-radius:var(--r-2);background:var(--night-850);font-size:var(--fs-2);color:var(--text-muted);display:grid;gap:2px}
+.feed b{color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--tide)}
+.feed.stale .dot{background:var(--amber)}
+
+/* main */
+main{padding:var(--s-5) var(--s-5) var(--s-6);min-width:0}
+.head{display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-4);flex-wrap:wrap}
+.head h1{font-size:var(--fs-6);font-weight:600;color:var(--text-strong);letter-spacing:-.01em;margin-right:auto}
+.head h1 span{font-size:var(--fs-4);font-weight:400;color:var(--text-muted);margin-left:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r-2);border:1px solid var(--line-strong);background:var(--raised);color:var(--text-strong);font-weight:600;transition:background .2s var(--ease-out),border-color .2s var(--ease-out)}
+.btn:hover{background:var(--night-700);border-color:var(--night-500)}
+.btn.icon{width:36px;padding:0;justify-content:center}
+.btn.primary{background:var(--tide);border-color:var(--tide);color:var(--tide-ink)}
+.btn.primary:hover{background:#56C7BF;border-color:#56C7BF}
+.btn.ghost{background:none;border-color:transparent;color:var(--text-muted)}
+.btn.ghost:hover{color:var(--text-strong);background:var(--raised)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* preview bar */
+.preview{display:none;align-items:center;gap:var(--s-4);padding:10px var(--s-4);margin-bottom:var(--s-4);border-radius:var(--r-3);background:var(--tide-soft);color:var(--text-strong)}
+.preview p{margin-right:auto}.preview p b{font-weight:600}
+.preview .legend{display:flex;gap:var(--s-4);font-size:var(--fs-2);color:var(--cream-400)}
+.preview .legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px}
+.sw.add{border:1.5px dashed var(--tide);background:var(--tide-soft)}
+.sw.cut{background:repeating-linear-gradient(135deg,var(--cream-600) 0 1.5px,transparent 1.5px 4px)}
+[data-mode=preview] .preview{display:flex}
+
+/* week grid */
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:0 6px}
+.dayhead{display:flex;align-items:center;gap:var(--s-2);height:52px;color:var(--cream-400);font-weight:600}
+.dayhead small{display:block;font-size:var(--fs-1);font-weight:400;color:var(--text-muted)}
+.dayhead .m{position:relative;width:30px;height:30px;flex:none}.dayhead .m svg{position:absolute;inset:0}
+.dayhead .m .pv,.dayhead .delta{display:none}
+[data-mode=preview] .dayhead .m .pv{display:block}[data-mode=preview] .dayhead .m .cur{display:none}
+[data-mode=preview] .dayhead .delta{display:block;min-height:1.25em;color:var(--tide);font-weight:600}
+[data-mode=preview] .dayhead .delta.neg{color:var(--amber)}
+.dayhead.today{color:var(--tide)}
+.dayhead.today small{color:var(--cream-400)}
+.col{position:relative;height:calc(var(--hour)*15)}
+.gut .t{position:absolute;right:6px;font-size:var(--fs-1);color:var(--text-faint);transform:translateY(-7px)}
+.lines{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hour));pointer-events:none}
+.gut .lines{display:none}
+.now{position:absolute;left:-3px;right:-3px;height:2px;background:var(--now);z-index:5}
+.now::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--now)}
+.empty{position:absolute;top:calc(var(--hour)*4);left:0;right:0;text-align:center;font-size:var(--fs-2);color:var(--text-faint)}
+
+.b{position:absolute;left:0;right:0;border-radius:var(--r-1);padding:3px 6px;font-size:var(--fs-1);line-height:1.25;overflow:hidden;text-align:left;display:block;transition:filter .2s var(--ease-out),opacity .3s var(--ease-out)}
+.b strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b.long strong{white-space:normal}
+.b strong svg{width:10px;height:10px;vertical-align:-1px;margin-left:3px}
+.b span{display:block;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.b:hover{filter:brightness(1.08)}
+.b.one{padding-top:1px;padding-bottom:0;display:flex;gap:4px;align-items:baseline}.b.one strong{flex:0 1 auto;min-width:0}.b.one span{flex:none}
+.b.bar{padding:0}.b.bar>*{display:none}
+.b.stack.one{display:block}.b.stack.one span{display:none}
+.k-body{background:var(--tide);color:var(--tide-ink)}
+.k-mind{background:var(--lilac);color:var(--lilac-ink)}
+.k-care{background:var(--amber);color:var(--amber-ink)}
+.k-work{background:var(--night-800);color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--line-strong);border-radius:var(--r-1);background-image:radial-gradient(var(--night-700) 1px,transparent 1px);background-size:8px 8px;cursor:default}
+.k-busy{background:repeating-linear-gradient(135deg,var(--night-600) 0 3px,var(--night-700) 3px 7px);color:var(--cream-400);cursor:default}
+.b.under{padding-right:calc(56% + 4px)}
+.b.long span{white-space:normal;overflow-wrap:normal}
+.b.stack{left:44%;padding:2px 4px;line-height:1.15}.b.stack{box-shadow:-3px 0 0 var(--bg)}.b.stack strong{white-space:normal}
+.b.added{display:none;background:var(--tide-soft);color:var(--text-strong);outline:1.5px dashed var(--tide);outline-offset:-1.5px}
+[data-mode=preview] .b.added{display:block;animation:rise .5s var(--ease-out) both}[data-mode=preview] .b.added.one{display:flex}
+[data-mode=preview] .b.cut{background:repeating-linear-gradient(135deg,var(--night-600) 0 2px,var(--night-800) 2px 6px);color:var(--cream-400)}
+[data-mode=preview] .b.cut strong{text-decoration:line-through}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+
+/* placing-rule popover */
+.rule{position:fixed;margin:0;inset:auto;width:260px;padding:var(--s-4);border:1px solid var(--line-strong);border-radius:var(--r-3);background:var(--raised);color:var(--text);box-shadow:0 12px 32px rgba(3,8,14,.55)}
+.rule h3{font-size:var(--fs-4);font-weight:600;color:var(--text-strong)}
+.rule .when{font-size:var(--fs-2);color:var(--text-muted);margin-bottom:var(--s-3)}
+.rule dl{display:grid;gap:2px;margin-bottom:var(--s-3)}.rule dt{font-size:var(--fs-1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.rule dd{font-size:var(--fs-3);color:var(--text-strong)}
+.rule a{color:var(--tide);font-weight:600;font-size:var(--fs-3);text-underline-offset:3px}
+
+/* side panel */
+aside{background:var(--surface);border-left:1px solid var(--line);padding:var(--s-5) var(--s-5);display:flex;flex-direction:column;gap:var(--s-6)}
+aside h2{font-size:var(--fs-2);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:var(--s-3);display:flex;justify-content:space-between}
+aside h2 em{font-style:normal;color:var(--amber)}
+.unfit{display:grid;gap:var(--s-2)}
+.unfit li{list-style:none;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px var(--s-3);border-radius:var(--r-2);background:var(--amber-soft)}
+.unfit li svg{color:var(--amber);grid-row:span 2;margin-top:2px}
+.unfit b{color:var(--text-strong);font-weight:600}
+.unfit span{font-size:var(--fs-2);color:var(--cream-400)}
+.tide{display:grid;gap:var(--s-2)}
+.tide svg{width:100%;height:84px;display:block}
+.tide .axis{display:flex;justify-content:space-between;font-size:var(--fs-1);color:var(--text-faint)}
+.tide p{font-size:var(--fs-2);color:var(--cream-400)}
+.tide p b{color:var(--text-strong);font-weight:600}
+.up{display:grid;gap:2px}
+.up li{list-style:none;display:grid;grid-template-columns:48px 10px 1fr;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.up li:last-child{border:0}
+.up time{color:var(--text-muted);font-size:var(--fs-2)}
+.up .k{width:10px;height:10px;border-radius:50%}
+.up li.on b{color:var(--text-strong)}
+.up b{font-weight:500}
+
+/* phone: today view */
+.today-view,.tabs{display:none}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .rail,aside,main{display:none}
+  .today-view{display:grid;align-content:start;gap:var(--s-5);padding:var(--s-5) var(--s-4) 96px}
+  .tv-head{display:flex;align-items:center;gap:var(--s-3)}
+  .tv-head h1{font-size:var(--fs-5);font-weight:600;color:var(--text-strong)}
+  .tv-head small{display:block;color:var(--text-muted);font-size:var(--fs-2)}
+  .tv-head .btn{margin-left:auto}
+  .nowcard{border-radius:var(--r-3);padding:var(--s-4);background:var(--tide);color:var(--tide-ink);display:grid;gap:4px}
+  .nowcard b{font-size:var(--fs-6);font-weight:700;line-height:1.1}
+  .nowcard .bar{height:4px;border-radius:2px;background:rgba(6,36,33,.25);margin-top:var(--s-2)}
+  .nowcard .bar i{display:block;height:100%;width:58%;border-radius:2px;background:var(--tide-ink)}
+  .nowcard p{font-size:var(--fs-3);display:flex;justify-content:space-between}
+  .today-view h2{font-size:var(--fs-2);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:var(--s-2)}
+  .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);padding:var(--s-2) var(--s-2) calc(var(--s-2) + env(safe-area-inset-bottom))}
+  .tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px;font-size:var(--fs-1);color:var(--text-muted);text-decoration:none;border-radius:var(--r-2)}
+  .tabs a[aria-current=page]{color:var(--tide)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-week" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 16 16"><path d="M3 4h6M3 8h4M3 12h7M11 3l2 2-2 2M12 9v4"/></symbol>
+  <symbol id="i-types" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="2.5"/><rect x="2" y="9" width="5" height="5" rx="1"/><path d="M9 14l2.5-5L14 14z"/></symbol>
+  <symbol id="i-goals" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="4" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><path d="M10 4h4M10 8h4M10 12h2M12.5 10.5l1.5 1.5-1.5 1.5"/></symbol>
+  <symbol id="i-today" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6zM8 8.5V14"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5v.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></symbol>
+</svg>
+
+<div class="rule" id="rule" popover></div>
+<div class="app" id="app" data-mode="week">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><span id="brandmoon"></span>MyLife</div>
+    <div class="nav">
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-week"/></svg>Week</a>
+      <a href="#"><svg class="i"><use href="#i-rules"/></svg>Rules</a>
+      <a href="#"><svg class="i"><use href="#i-types"/></svg>Block types</a>
+      <a href="#"><svg class="i"><use href="#i-goals"/></svg>Goals</a>
+      <a href="#"><svg class="i"><use href="#i-settings"/></svg>Settings</a>
+    </div>
+    <div class="feed stale" title="Proton busy feed">
+      <b><span class="dot"></span>Proton busy</b>
+      <span>Last fetched 3 h ago. Check the share link.</span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="head">
+      <h1>7–13 December<span>Week 50</span></h1>
+      <button class="btn icon" aria-label="Previous week"><svg class="i"><use href="#i-left"/></svg></button>
+      <button class="btn">Today</button>
+      <button class="btn icon" aria-label="Next week"><svg class="i"><use href="#i-right"/></svg></button>
+      <button class="btn primary" id="plan"><svg class="i"><use href="#i-plan"/></svg>Plan week</button>
+    </div>
+
+    <div class="preview" role="status">
+      <p><b>Preview.</b> 4 blocks added, 2 cancelled, 2 didn't fit. Nothing is saved yet.</p>
+      <div class="legend"><span><i class="sw add"></i>Added</span><span><i class="sw cut"></i>Cancelled</span></div>
+      <button class="btn ghost" id="discard">Discard</button>
+      <button class="btn primary" id="accept"><svg class="i"><use href="#i-check"/></svg>Accept plan</button>
+    </div>
+
+    <div class="week" id="week"></div>
+  </main>
+
+  <aside>
+    <section>
+      <h2>Didn't fit <em>2</em></h2>
+      <ul class="unfit">
+        <li><svg class="i"><use href="#i-warn"/></svg><b>Project work</b><span>2 h of 10 h/week left. Free evenings are full.</span></li>
+        <li><svg class="i"><use href="#i-warn"/></svg><b>Lunch · Thu 10</b><span>Busy 12:00–14:00, no 1 h slot starting by 14:00.</span></li>
+      </ul>
+    </section>
+    <section class="tide">
+      <h2>Wed 9 · load</h2>
+      <div class="tidechart"></div>
+      <div class="axis"><span>07</span><span>12</span><span>17</span><span>22</span></div>
+      <p id="tidetext"></p>
+    </section>
+    <section>
+      <h2>Up next</h2>
+      <ul class="up" id="upnext"></ul>
+    </section>
+  </aside>
+
+  <!-- phone -->
+  <div class="today-view" aria-label="Today">
+    <div class="tv-head"><span id="tvmoon"></span><div><h1>Wed 9 December</h1><small id="tvsub"></small></div><button class="btn primary">Plan</button></div>
+    <div class="nowcard" role="status" aria-label="Current block"><b>Walking pad</b><p><span>09:45–10:45 · 25 min left</span><span>Inside Work</span></p><div class="bar"><i></i></div></div>
+    <section><h2>Next</h2><ul class="up" id="upnext-m"></ul></section>
+    <section class="tide"><h2>Load</h2><div class="tidechart"></div><div class="axis"><span>07</span><span>12</span><span>17</span><span>22</span></div>
+    </section>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <a href="#" aria-current="page"><svg class="i"><use href="#i-today"/></svg>Today</a>
+    <a href="#"><svg class="i"><use href="#i-week"/></svg>Week</a>
+    <a href="#"><svg class="i"><use href="#i-rules"/></svg>Rules</a>
+    <a href="#"><svg class="i"><use href="#i-settings"/></svg>Settings</a>
+  </nav>
+</div>
+
+<script>
+// Demonstration data (synthetic): the owner's seed week from the plan.
+const DAYS=["Mon 7","Tue 8","Wed 9","Thu 10","Fri 11","Sat 12","Sun 13"], START=7, END=22, TODAY=2, NOW="10:20", AWAKE=16;
+const h=s=>{const[a,b]=s.split(":");return +a+b/60};
+const RULES={
+  "Work":["Container","Mon–Fri 08:00–17:00"],
+  "Lunch":["Time window","Starts 12:00–14:00, exactly 1 h, splits Work"],
+  "Walking pad":["Repeat inside Work","1 h blocks, 30–60 min gaps, stops for lunch and busy time"],
+  "Workout":["Quota","3 per week, 07:00–20:00 (hard)"],
+  "Shower":["Follows","15 min straight after Workout"],
+  "Project work":["Quota","10 h per week, mornings preferred (soft), outside Work"],
+  "Bike":["Overlap allow-list","May stack on Project work; counts to its quota"],
+  "Stretch":["Quota","2 per week, mornings (soft)"],
+};
+const E=[]; const add=(d,a,b,label,kind,extra={})=>E.push({d,a,b,label,kind,...extra});
+for(let d=0;d<5;d++){
+  add(d,"08:00","12:00","Work","work"); add(d,"13:00","17:00","Work","work");
+  if(d!==3) add(d,"12:00","13:00","Lunch","care");
+  const pads=d===2?[["08:00","09:00"],["09:45","10:45"],["11:15","12:00"],["13:00","14:00"],["14:45","15:45"]]:[["08:00","09:00"],["09:30","10:30"],["11:00","12:00"],["13:00","14:00"],["16:00","17:00"]];
+  pads.forEach(([a,b])=>{ if(d===3&&h(a)>=12&&h(a)<14) return; add(d,a,b,"Walking pad","body",{stack:1}); });
+}
+add(0,"15:00","16:00","Busy","busy"); add(2,"16:00","17:00","Busy","busy"); add(3,"12:00","14:00","Busy","busy");
+[0,2].forEach(d=>{add(d,"17:30","18:30","Workout","body");add(d,"18:30","18:45","Shower","care")});
+add(4,"17:30","18:30","Workout","body",{cut:1}); add(4,"18:30","18:45","Shower","care",{cut:1});
+add(3,"17:30","18:30","Workout","body",{added:1}); add(3,"18:30","18:45","Shower","care",{added:1});
+[0,1,3].forEach(d=>{add(d,"19:00","21:00","Project work","mind");add(d,"19:30","20:30","Bike","body",{stack:1})});
+add(5,"09:00","12:00","Project work","mind",{pinned:1}); add(5,"10:00","11:00","Bike","body",{stack:1});
+add(1,"07:15","07:45","Stretch","body",{added:1}); add(4,"19:00","20:00","Project work","mind",{added:1});
+const KIND={body:"var(--tide)",mind:"var(--lilac)",care:"var(--amber)"};
+
+// Planned time = union of a day's own blocks (Work counts, Proton busy does not), in 15-min steps.
+function slots(d,preview){
+  const on=new Array((END-START)*4).fill(0);
+  E.filter(e=>e.d===d&&e.kind!=="busy"&&(preview?!e.cut:!e.added)).forEach(e=>{
+    for(let i=Math.round((h(e.a)-START)*4);i<Math.round((h(e.b)-START)*4);i++) on[i]+=1;
+  });
+  return on;
+}
+const planned=(d,pv)=>slots(d,pv).filter(Boolean).length/4;
+const fmt=n=>{const H=Math.floor(n),M=Math.round((n-H)*60);return H&&M?`${H} h ${M} m`:H?`${H} h`:`${M} m`};
+const hm=n=>{const H=Math.floor(n),M=Math.round((n-H)*60);return M?`${H}:${String(M).padStart(2,"0")}`:`${H}`}; // compact hours for day heads
+
+function moon(f,size,cls=""){ // waxing moon, lit fraction f
+  const r=size/2, rx=Math.abs(1-2*f)*r, sweep=f>.5?1:0;
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${r}" cy="${r}" r="${r}" fill="var(--night-600)"/>${f>0?`<path d="M${r} 0A${r} ${r} 0 0 1 ${r} ${size}A${rx} ${r} 0 0 ${sweep} ${r} 0Z" fill="var(--cream-200)"/>`:""}</svg>`;
+}
+
+function tide(d){ // load curve from the day's blocks: 1 layer = active, 2 = stacked
+  const raw=slots(d,false), on=raw.map((_,i)=>{let s=0,c=0;for(let j=i-3;j<=i+3;j++)if(raw[j]!=null){s+=raw[j];c++}return s/c}), n=on.length, W=240, H=84, y=v=>H-6-Math.min(v,2)*34;
+  const pts=on.map((v,i)=>[(i+.5)/n*W,y(v)]).filter((_,i)=>i%4===2);
+  let path=`M0 ${y(0)} L${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],mx=(x0+x1)/2;path+=` C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`}
+  path+=` L${W} ${y(0)}`;
+  const nx=(h(NOW)-START)/(END-START)*W;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Load through ${DAYS[d]}: ${fmt(planned(d))} planned"><path d="${path} V${H} H0Z" fill="var(--tide-soft)"/><path d="${path}" fill="none" stroke="var(--tide)" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${nx}" y1="0" x2="${nx}" y2="${H}" stroke="var(--now)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+const W=document.getElementById("week");
+let html=`<div></div>`+DAYS.map((n,d)=>{
+  const p=planned(d,false), q=planned(d,true), dl=q-p;
+  const delta=`<em class="delta${dl<0?" neg":""}">${dl?(dl>0?"+":"−")+hm(Math.abs(dl)):""}</em>`; // empty delta keeps the head baseline
+  return `<div class="dayhead${d===TODAY?" today":""}"><span class="m" role="img" aria-label="${Math.round(p/AWAKE*100)}% of awake time planned">${moon(p/AWAKE,30,"cur")}${moon(q/AWAKE,30,"pv")}</span><div>${n}<small>${hm(p)} / ${AWAKE} h${delta}</small></div></div>`;
+}).join("");
+html+=`<div class="col gut">${Array.from({length:END-START},(_,i)=>`<span class="t" style="top:calc(var(--hour)*${i})">${String(START+i).padStart(2,"0")}:00</span>`).join("")}</div>`;
+DAYS.forEach((n,d)=>{
+  const ev=E.filter(e=>e.d===d);
+  html+=`<section class="col" aria-label="${n}"><div class="lines"></div>`+ev.map((e,i)=>{
+    const top=h(e.a)-START, len=h(e.b)-h(e.a), fixed=["work","busy"].includes(e.kind), tag=fixed?"div":"button";
+    const under=!e.stack&&ev.some(o=>o.stack&&h(o.a)<h(e.b)&&h(o.b)>h(e.a));
+    const size=len<.5?"bar":len<=.75?"one":len>=1.5?"long":"";
+    const cls=["b","k-"+e.kind,e.stack&&"stack",under&&"under",e.added&&"added",e.cut&&"cut",size].filter(Boolean).join(" ");
+    const pin=e.pinned?`<svg class="i" aria-label="Pinned"><use href="#i-pin"/></svg>`:"";
+    const time=size==="one"||e.stack?e.a:`${e.a}–<wbr>${e.b}`;
+    const attrs=fixed?"":` data-i="${E.indexOf(e)}" aria-label="${e.label}, ${e.a} to ${e.b}${e.added?", added in preview":""}${e.cut?", cancelled in preview":""}. Show placing rule"`;
+    return `<${tag} class="${cls}" style="top:calc(var(--hour)*${top});height:calc(var(--hour)*${len} - 2px)"${attrs}><strong>${e.label}${pin}</strong><span>${time}</span></${tag}>`;
+  }).join("")+(d===TODAY?`<div class="now" style="top:calc(var(--hour)*${h(NOW)-START})" aria-label="Now ${NOW}"></div>`:"")
+  +(ev.length===0?`<p class="empty">Free day</p>`:"")+`</section>`;
+});
+W.innerHTML=html;
+
+// block -> its placing rule
+const pop=document.getElementById("rule");
+W.addEventListener("click",ev=>{
+  const b=ev.target.closest("button.b"); if(!b) return;
+  const e=E[+b.dataset.i], [type,detail]=RULES[e.label]||["Manual","Placed by you"];
+  pop.innerHTML=`<h3>${e.label}</h3><p class="when">${DAYS[e.d]} · ${e.a}–${e.b}${e.pinned?" · pinned":""}</p><dl><dt>Placed by</dt><dd>${e.pinned?"You (pinned)":type}</dd><dt>Rule</dt><dd>${detail}</dd></dl><a href="#">Open in Rules</a>`;
+  const r=b.getBoundingClientRect(), x=Math.min(r.right+8,innerWidth-272), y=Math.min(r.top,innerHeight-220);
+  pop.style.left=x+"px"; pop.style.top=Math.max(8,y)+"px";
+  pop.showPopover(); pop.querySelector("a").focus();
+});
+
+const up=E.filter(e=>e.d===TODAY&&h(e.a)>h(NOW)&&!["work","busy"].includes(e.kind)&&!e.added).sort((x,y)=>h(x.a)-h(y.a)).slice(0,5)
+  .map((e,i)=>`<li class="${i===0?"on":""}"><time>${e.a}</time><i class="k" style="background:${KIND[e.kind]}"></i><b>${e.label}</b></li>`).join("");
+document.getElementById("upnext").innerHTML=up; document.getElementById("upnext-m").innerHTML=up;
+document.querySelectorAll(".tidechart").forEach(el=>el.innerHTML=tide(TODAY));
+const pt=planned(TODAY,false);
+document.getElementById("tidetext").innerHTML=`<b>${fmt(pt)}</b> planned of ${AWAKE} h awake.`;
+document.getElementById("tvsub").textContent=`${fmt(pt)} planned of ${AWAKE} h`;
+document.getElementById("brandmoon").innerHTML=moon(.7,22); document.getElementById("tvmoon").innerHTML=moon(pt/AWAKE,32);
+document.querySelector(".tide h2").textContent=`${DAYS[TODAY]} · load`;
+
+const app=document.getElementById("app");
+document.getElementById("plan").onclick=()=>app.dataset.mode="preview";
+document.getElementById("discard").onclick=()=>app.dataset.mode="week";
+document.getElementById("accept").onclick=()=>app.dataset.mode="week";
+if(location.hash==="#preview") app.dataset.mode="preview";
+</script>
+</body>
+</html>
