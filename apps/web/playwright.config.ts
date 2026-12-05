@@ -1,0 +1,64 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// E2E runs against its own database and ports so it never touches dev data or dev servers.
+const DB = process.env.E2E_DATABASE_URL ?? "postgres://mylife:mylife@localhost:5433/mylife_e2e";
+const API_PORT = 3210;
+const WEB = "http://localhost:5180";
+const apiEnv = {
+	DATABASE_URL: DB,
+	BETTER_AUTH_URL: WEB,
+	BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-1234",
+	PORT: String(API_PORT),
+};
+
+export default defineConfig({
+	testDir: "./e2e",
+	globalSetup: "./e2e/global-setup.ts",
+	fullyParallel: false,
+	workers: 1,
+	retries: process.env.CI ? 1 : 0,
+	reporter: process.env.CI ? "github" : "list",
+	use: {
+		baseURL: WEB,
+		timezoneId: "Europe/London",
+		locale: "en-GB",
+		trace: "retain-on-failure",
+		screenshot: "only-on-failure",
+	},
+	projects: [
+		{ name: "setup", testMatch: /auth\.setup\.ts/ },
+		{
+			name: "desktop",
+			use: {
+				...devices["Desktop Chrome"],
+				viewport: { width: 1440, height: 900 },
+				storageState: "e2e/.auth/owner.json",
+			},
+			dependencies: ["setup"],
+			testIgnore: /(auth\.setup|login|phone)\.spec\.ts|auth\.setup\.ts/,
+		},
+		{ name: "anonymous", use: { ...devices["Desktop Chrome"] }, testMatch: /login\.spec\.ts/ },
+		{
+			name: "phone",
+			use: { ...devices["Pixel 7"], storageState: "e2e/.auth/owner.json" },
+			dependencies: ["setup"],
+			testMatch: /phone\.spec\.ts/,
+		},
+	],
+	webServer: [
+		{
+			command: "pnpm --filter @mylife/api start",
+			url: `http://localhost:${API_PORT}/health`,
+			env: apiEnv,
+			reuseExistingServer: false,
+			timeout: 60_000,
+		},
+		{
+			command: "pnpm vite --port 5180 --strictPort",
+			url: WEB,
+			env: { API_URL: `http://localhost:${API_PORT}` },
+			reuseExistingServer: false,
+			timeout: 60_000,
+		},
+	],
+});

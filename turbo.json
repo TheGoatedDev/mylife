@@ -26,6 +26,10 @@
 		"generate": {
 			"inputs": ["$TURBO_ROOT$/apps/api/src/**", "$TURBO_ROOT$/packages/contracts/src/**", "kubb.config.ts"],
 			"outputs": ["openapi.json", "src/gen/**"]
+		},
+		"test:e2e": {
+			"dependsOn": ["^generate"],
+			"cache": false
 		}
 	}
 }

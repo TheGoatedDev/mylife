@@ -14,7 +14,8 @@
 		"db:migrate": "turbo run db:migrate",
 		"prepare": "husky",
 		"generate": "turbo run generate",
-		"generate:check": "turbo run generate && sh scripts/check-generated.sh"
+		"generate:check": "turbo run generate && sh scripts/check-generated.sh",
+		"test:e2e": "turbo run test:e2e"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,js,json,css}": "biome check --write --no-errors-on-unmatched"

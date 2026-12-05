@@ -8,7 +8,8 @@
 		"typecheck": "tsc -p .",
 		"test": "vitest run",
 		"create-owner": "tsx --env-file-if-exists=../../.env src/scripts/create-owner.ts",
-		"openapi:export": "tsx src/scripts/export-openapi.ts"
+		"openapi:export": "tsx src/scripts/export-openapi.ts",
+		"e2e:reset": "tsx src/scripts/e2e-reset.ts"
 	},
 	"devDependencies": {
 		"@opentelemetry/api": "^1.10.0",
