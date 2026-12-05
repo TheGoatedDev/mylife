@@ -43,6 +43,13 @@
       "when": 1796507022515,
       "tag": "0005_third_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796512361706,
+      "tag": "0006_cynical_boom_boom",
+      "breakpoints": true
     }
   ]
 }

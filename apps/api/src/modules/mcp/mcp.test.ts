@@ -1,0 +1,235 @@
+import { createHash, randomBytes } from "node:crypto";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { beforeEach, describe, expect, it } from "vitest";
+import { BASE, setupApp } from "@/test-utils";
+
+type Ctx = Awaited<ReturnType<typeof setupApp>>;
+type User = Ctx["owner"];
+const REDIRECT = "http://127.0.0.1:9999/callback"; // loopback: http allowed
+const b64url = (b: Buffer) => b.toString("base64url");
+
+/** Runs the OAuth flow a real MCP client runs: DCR, authorize (signed in), consent, code → token. */
+async function connect(ctx: Ctx, as: User, scope: string, accept = scope) {
+	const reg = await ctx.app.request("/api/auth/oauth2/register", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			client_name: "Test agent",
+			application_type: "native",
+			redirect_uris: [REDIRECT],
+			token_endpoint_auth_method: "none",
+		}),
+	});
+	expect(reg.status, await reg.clone().text()).toBe(201);
+	const { client_id } = (await reg.json()) as { client_id: string };
+
+	const verifier = b64url(randomBytes(32));
+	const challenge = b64url(createHash("sha256").update(verifier).digest());
+	const q = new URLSearchParams({
+		response_type: "code",
+		client_id,
+		redirect_uri: REDIRECT,
+		scope,
+		state: "s1",
+		code_challenge: challenge,
+		code_challenge_method: "S256",
+		resource: `${BASE}/mcp`,
+	});
+	const authorize = await as.get(`/api/auth/oauth2/authorize?${q}`);
+	const consentUrl = new URL(authorize.headers.get("location") ?? (await authorize.json()).url, BASE);
+	expect(consentUrl.pathname).toBe("/oauth/consent");
+
+	const consent = await as.post("/api/auth/oauth2/consent", {
+		accept: true,
+		scope: accept,
+		oauth_query: consentUrl.search.slice(1),
+	});
+	const back = new URL((await consent.json()).url);
+	const code = back.searchParams.get("code");
+	expect(code, back.toString()).toBeTruthy();
+
+	const token = await ctx.app.request("/api/auth/oauth2/token", {
+		method: "POST",
+		headers: { "Content-Type": "application/x-www-form-urlencoded" },
+		body: new URLSearchParams({
+			grant_type: "authorization_code",
+			code: code as string,
+			redirect_uri: REDIRECT,
+			client_id,
+			code_verifier: verifier,
+			resource: `${BASE}/mcp`,
+		}),
+	});
+	expect(token.status, await token.clone().text()).toBe(200);
+	return { clientId: client_id, accessToken: ((await token.json()) as { access_token: string }).access_token };
+}
+
+/** An MCP client talking to the in-process app with a bearer token. */
+async function mcpClient(ctx: Ctx, accessToken: string) {
+	const client = new Client({ name: "test", version: "1.0.0" });
+	const transport = new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), {
+		fetch: async (url, init) => ctx.app.request(String(url), init as RequestInit),
+		requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },
+	});
+	await client.connect(transport);
+	return client;
+}
+const textOf = (r: unknown) => (r as { content: { text: string }[] }).content.map((c) => c.text).join("\n");
+
+describe("MCP", () => {
+	let ctx: Ctx;
+	beforeEach(async () => {
+		ctx = await setupApp();
+	});
+
+	it("advertises how to authorize", async () => {
+		const res = await ctx.app.request("/mcp", { method: "POST", body: "{}" });
+		expect(res.status).toBe(401);
+		expect(res.headers.get("www-authenticate")).toContain("resource_metadata=");
+		// biome-ignore lint/suspicious/noExplicitAny: metadata asserted field by field
+		const meta: any = await (await ctx.app.request("/.well-known/oauth-protected-resource/mcp")).json();
+		expect(meta.resource).toBe(`${BASE}/mcp`);
+		expect(meta.scopes_supported).toEqual(["mylife:read", "mylife:write"]);
+		const issuer = new URL(meta.authorization_servers[0]);
+		const as = await ctx.app.request(`/.well-known/oauth-authorization-server${issuer.pathname.replace(/\/$/, "")}`);
+		expect(as.status).toBe(200);
+		expect(((await as.json()) as { registration_endpoint: string }).registration_endpoint).toContain(
+			"/oauth2/register",
+		);
+	});
+
+	it("lists only the tools the granted scopes allow", async () => {
+		const read = await mcpClient(
+			ctx,
+			(await connect(ctx, ctx.owner, "mylife:read mylife:write", "mylife:read")).accessToken,
+		);
+		const names = (await read.listTools()).tools.map((t) => t.name);
+		expect(names).toContain("whats_next");
+		expect(names).not.toContain("place_block");
+
+		const write = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		const tools = (await write.listTools()).tools;
+		expect(tools.find((t) => t.name === "delete_rule")?.annotations?.destructiveHint).toBe(true);
+		expect(tools.find((t) => t.name === "get_week")?.annotations?.readOnlyHint).toBe(true);
+	});
+
+	it("places a block with its companion and reads it back as the token's user only", async () => {
+		const workout = (
+			await (
+				await ctx.owner.post("/v1/block-types", {
+					name: "Workout",
+					kind: "body",
+					defaultDurationMin: 60,
+					notify: true,
+					notifyLeadMin: 5,
+				})
+			).json()
+		).id;
+		const shower = (
+			await (
+				await ctx.owner.post("/v1/block-types", {
+					name: "Shower",
+					kind: "care",
+					defaultDurationMin: 15,
+					notify: false,
+					notifyLeadMin: 0,
+				})
+			).json()
+		).id;
+		await ctx.owner.post("/v1/rules", { type: "follows", blockTypeId: workout, followerTypeId: shower, gapMin: 0 });
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+
+		const placed = textOf(
+			await owner.callTool({ name: "place_block", arguments: { type: "workout", date: "2027-03-02", start: "07:00" } }),
+		);
+		expect(placed).toContain("Placed Workout Tue 2027-03-02 07:00–08:00");
+		expect(placed).toContain("Shower Tue 2027-03-02 08:00–08:15");
+
+		const week = textOf(await owner.callTool({ name: "get_week", arguments: { date: "2027-03-04" } }));
+		expect(week).toContain("Week of 2027-03-01");
+		expect(week).toMatch(/07:00–08:00 Workout/);
+
+		const other = await mcpClient(ctx, (await connect(ctx, ctx.other, "mylife:read")).accessToken);
+		expect(textOf(await other.callTool({ name: "get_week", arguments: { date: "2027-03-04" } }))).not.toContain(
+			"Workout",
+		);
+	});
+
+	it("reports API errors as tool errors", async () => {
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		const r = await owner.callTool({
+			name: "place_block",
+			arguments: { type: "Nope", date: "2027-03-02", start: "07:00" },
+		});
+		expect(r.isError).toBe(true);
+		expect(textOf(r)).toContain('No block type "Nope"');
+	});
+
+	it("plans and accepts a week through the planHash", async () => {
+		const bike = (
+			await (
+				await ctx.owner.post("/v1/block-types", {
+					name: "Bike",
+					kind: "body",
+					defaultDurationMin: 60,
+					notify: true,
+					notifyLeadMin: 5,
+				})
+			).json()
+		).id;
+		await ctx.owner.post("/v1/rules", {
+			type: "quota",
+			blockTypeId: bike,
+			amount: 2,
+			unit: "blocks",
+			period: "week",
+			priority: 1,
+		});
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		const preview = textOf(await owner.callTool({ name: "plan_week", arguments: { date: "2027-03-01" } }));
+		const hash = preview.match(/planHash: (\S+)/)?.[1];
+		expect(preview).toContain("2 blocks");
+		const stale = await owner.callTool({ name: "accept_plan", arguments: { date: "2027-03-01", planHash: "stale" } });
+		expect(stale.isError).toBe(true);
+		expect(
+			textOf(await owner.callTool({ name: "accept_plan", arguments: { date: "2027-03-01", planHash: hash } })),
+		).toContain("2 blocks placed");
+	});
+
+	it("adds a rule using block type names", async () => {
+		await ctx.owner.post("/v1/block-types", {
+			name: "Bike",
+			kind: "body",
+			defaultDurationMin: 60,
+			notify: true,
+			notifyLeadMin: 5,
+		});
+		await ctx.owner.post("/v1/block-types", {
+			name: "Project work",
+			kind: "mind",
+			defaultDurationMin: 120,
+			notify: true,
+			notifyLeadMin: 5,
+		});
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		await owner.callTool({
+			name: "add_rule",
+			arguments: { rule: { type: "overlap-allow", a: "Bike", b: "Project work", full: true } },
+		});
+		expect(textOf(await owner.callTool({ name: "list_rules", arguments: {} }))).toContain(
+			'"a":"Bike","b":"Project work"',
+		);
+	});
+
+	it("stops a client once its consent is revoked", async () => {
+		const { clientId, accessToken } = await connect(ctx, ctx.owner, "mylife:read");
+		const before = await mcpClient(ctx, accessToken);
+		expect(textOf(await before.callTool({ name: "whats_next", arguments: {} }))).toContain("Now:");
+		const listed = (await (await ctx.owner.get("/v1/oauth/clients")).json()).data;
+		expect(listed).toEqual([expect.objectContaining({ clientId, name: "Test agent", scopes: ["mylife:read"] })]);
+		expect((await ctx.other.del(`/v1/oauth/clients/${clientId}`)).status).toBe(404);
+		expect((await ctx.owner.del(`/v1/oauth/clients/${clientId}`)).status).toBe(204);
+		await expect(before.callTool({ name: "whats_next", arguments: {} })).rejects.toThrow();
+		expect((await (await ctx.owner.get("/v1/oauth/clients")).json()).data).toEqual([]);
+	});
+});

@@ -4,7 +4,8 @@ import { z } from "zod";
 import { LoginForm } from "@/features/auth/login-form";
 
 export const Route = createFileRoute("/login")({
-	validateSearch: z.object({ redirect: z.string().optional() }),
+	// Loose: an OAuth flow passes its signed query through this page.
+	validateSearch: z.looseObject({ redirect: z.string().optional() }),
 	beforeLoad: async () => {
 		const { data } = await authClient.getSession();
 		if (data) throw redirect({ to: "/" });

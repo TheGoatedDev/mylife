@@ -13,6 +13,7 @@
 		"seed-week": "tsx --env-file-if-exists=../../.env src/scripts/seed-week.ts"
 	},
 	"devDependencies": {
+		"@modelcontextprotocol/client": "^2.4.0",
 		"@opentelemetry/api": "^1.10.0",
 		"@types/node": "^26.6.11",
 		"@types/web-push": "^3.6.4",
@@ -22,6 +23,7 @@
 	"dependencies": {
 		"@hono/node-server": "^2.1.11",
 		"@hono/zod-openapi": "^1.6.4",
+		"@modelcontextprotocol/server": "^2.4.0",
 		"@mylife/auth": "workspace:*",
 		"@mylife/contracts": "workspace:*",
 		"@mylife/db": "workspace:*",

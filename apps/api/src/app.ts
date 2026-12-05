@@ -7,6 +7,8 @@ import { blockTypeRoutes } from "@/modules/block-types";
 import { blockRoutes } from "@/modules/blocks";
 import { calendarInRoutes } from "@/modules/calendar-in";
 import { calendarOutRoutes, icsFeed } from "@/modules/calendar-out";
+import { mountMcp } from "@/modules/mcp";
+import { oauthClientRoutes } from "@/modules/oauth-clients";
 import { planningRoutes } from "@/modules/planning";
 import { pushRoutes } from "@/modules/push";
 import { ruleRoutes } from "@/modules/rules";
@@ -44,6 +46,8 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/v1", ruleRoutes);
 	app.route("/v1", planningRoutes);
 	app.route("/v1", pushRoutes);
+	app.route("/v1", oauthClientRoutes);
+	mountMcp(app, deps);
 
 	if (exposeSpec) app.doc31("/openapi.json", openApiInfo);
 	return app;

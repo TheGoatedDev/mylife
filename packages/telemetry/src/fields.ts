@@ -7,7 +7,7 @@ export interface EventFields {
 	"app.slo.class": "standard" | "slow" | "background";
 	// Identity
 	"user.id": string;
-	"app.auth.method": "session";
+	"app.auth.method": "session" | "mcp";
 	// Client link (untrusted headers; never used for auth)
 	"app.posthog.session_id": string;
 	"app.posthog.distinct_id": string;
@@ -50,6 +50,10 @@ export interface EventFields {
 	"app.push.sent_count": number;
 	"app.push.failed_count": number;
 	"app.push.expired_removed_count": number;
+	// MCP
+	"app.mcp.client_id": string;
+	"app.mcp.scopes": string;
+	"app.mcp.tool": string;
 	// Rules
 	"app.rule.id": string;
 	"app.rule.type":
