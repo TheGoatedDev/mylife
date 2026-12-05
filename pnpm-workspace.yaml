@@ -3,6 +3,8 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  # postinstall only prints version-scheme warnings
+  protobufjs: false
 minimumReleaseAgeExclude:
   - "@kubb/adapter-oas@5.33.0"
   - "@kubb/ast@5.33.0"
