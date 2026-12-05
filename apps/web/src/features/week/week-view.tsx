@@ -1,4 +1,9 @@
-import { type Block, useGetSettingsSuspense, useListBlockTypesSuspense } from "@mylife/api-client";
+import {
+	type Block,
+	useGetSettingsSuspense,
+	useListBlockTypesSuspense,
+	useListBusyEventsSuspense,
+} from "@mylife/api-client";
 import { Link } from "@tanstack/react-router";
 import { addDays, addMinutes, format, formatISO, getISOWeek, isSameDay, set } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -10,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { BlockEditor, type Editing } from "./block-editor";
 import { plannedHours } from "./grid-math";
 import { Moon } from "./moon";
-import { useWeekBlocks } from "./use-week-blocks";
+import { useWeekBlocks, weekRange } from "./use-week-blocks";
 import { WeekGrid } from "./week-grid";
 import { awakeLength, gridRange, weekDays, weekdayKeys, weekTitle } from "./week-math";
 
@@ -26,6 +31,13 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const first = days[0] as Date;
 	const last = days[6] as Date;
 	const { blocks, create, update, remove } = useWeekBlocks(first);
+	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
+	const busy = busyList.data
+		.filter((b) => !b.allDay)
+		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) }));
+	// All-day busy dates are UTC midnights: compare calendar dates, not instants.
+	const allDayBusy = (d: Date) =>
+		busyList.data.some((b) => b.allDay && b.startsAt.slice(0, 10) <= iso(d) && iso(d) < b.endsAt.slice(0, 10));
 	const types = new Map(typeList.data.map((t) => [t.id, t]));
 	const [placeTypeId, setPlaceTypeId] = useState<string>();
 	const placeType = types.get(placeTypeId ?? "") ?? typeList.data[0];
@@ -59,6 +71,12 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 
 	const todayBlocks = blocks
 		.filter((b) => isSameDay(new Date(b.startsAt), today))
+		.map((b) => ({ id: b.id, startsAt: b.startsAt, type: types.get(b.blockTypeId) }))
+		.concat(
+			busy
+				.filter((b) => isSameDay(b.start, today))
+				.map((b) => ({ id: `busy-${b.start.toISOString()}`, startsAt: b.start.toISOString(), type: undefined })),
+		)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	const todayPlanned = plannedHours(spans, today);
 
@@ -131,10 +149,11 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						</p>
 					</div>
 				</div>
+				{allDayBusy(today) && <p className="text-sm text-cream-400">Busy all day (Proton)</p>}
 				{todayBlocks.length ? (
 					<ul className="grid">
 						{todayBlocks.map((b) => {
-							const t = types.get(b.blockTypeId);
+							const t = b.type;
 							return (
 								<li
 									key={b.id}
@@ -145,7 +164,9 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 										className={cn("size-2.5 rounded-full", t ? kindStyle[t.kind].swatch : "bg-night-600")}
 										aria-hidden
 									/>
-									<span className="font-medium text-cream-100">{t?.name ?? "Block"}</span>
+									<span className={cn("font-medium", t ? "text-cream-100" : "text-cream-400")}>
+										{t?.name ?? "Busy"}
+									</span>
 								</li>
 							);
 						})}
@@ -185,11 +206,26 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						);
 					})}
 				</div>
+				{days.some(allDayBusy) && (
+					<div className="mb-1 grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-x-1.5">
+						<span className="self-center text-right text-2xs text-cream-600">all day</span>
+						{days.map((d) => (
+							<div key={iso(d)} className="h-5">
+								{allDayBusy(d) && (
+									<p className="h-full rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 text-2xs leading-5 font-semibold text-cream-400">
+										Busy all day<span className="sr-only">, {format(d, "EEEE d MMMM")}</span>
+									</p>
+								)}
+							</div>
+						))}
+					</div>
+				)}
 				<WeekGrid
 					days={days}
 					today={today}
 					grid={grid}
 					blocks={blocks}
+					busy={busy}
 					types={types}
 					placeType={placeType}
 					onCreate={(span) => placeType && create(placeType.id, span)}

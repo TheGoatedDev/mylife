@@ -1,14 +1,18 @@
+import { useGetCalendarFeed } from "@mylife/api-client";
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { CalendarDays, LayoutGrid, LogOut } from "lucide-react";
+import { CalendarDays, LayoutGrid, LogOut, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { feedStatus } from "@/features/settings/feed-status";
 import { Moon } from "@/features/week/moon";
+import { cn } from "@/lib/utils";
 
-// Only built screens appear in the nav; Rules, Goals and Settings arrive in later slices.
+// Only built screens appear in the nav; Rules and Goals arrive in later slices.
 const nav = [
 	{ to: "/", label: "Week", icon: CalendarDays },
 	{ to: "/block-types", label: "Block types", icon: LayoutGrid },
+	{ to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 export function AppShell({ children }: { children: ReactNode }) {
 	const { user } = useRouteContext({ from: "/_app" });
@@ -40,7 +44,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 						<span className="hidden md:inline">{label}</span>
 					</Link>
 				))}
-				<div className="md:mt-auto md:grid md:gap-2">
+				<FeedCard />
+				<div className="md:grid md:gap-2">
 					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
 					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
 						<LogOut />
@@ -50,5 +55,30 @@ export function AppShell({ children }: { children: ReactNode }) {
 			</nav>
 			<main className="flex min-w-0 flex-1">{children}</main>
 		</div>
+	);
+}
+
+/** Proton feed health in the rail; amber when it needs attention (DESIGN.md: feed card). */
+function FeedCard() {
+	const { data: feed } = useGetCalendarFeed();
+	if (!feed) return null;
+	const status = feedStatus(feed);
+	return (
+		<Link
+			to="/settings"
+			className="mt-auto mb-4 hidden gap-0.5 rounded-md bg-night-850 p-3 text-xs text-muted-foreground hover:text-cream-100 md:grid"
+		>
+			<span className="flex items-center gap-1.5 font-semibold text-cream-200">
+				<span
+					className={cn(
+						"size-[7px] rounded-full",
+						status.tone === "ok" ? "bg-tide" : status.tone === "warn" ? "bg-amber" : "bg-night-500",
+					)}
+					aria-hidden
+				/>
+				Proton busy
+			</span>
+			{feed.configured ? status.text : "Connect your calendar"}
+		</Link>
 	);
 }

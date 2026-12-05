@@ -1,6 +1,6 @@
 import { getSettingsSuspenseQueryOptions, listBlockTypesSuspenseQueryOptions } from "@mylife/api-client";
 import { createFileRoute } from "@tanstack/react-router";
-import { weekBlocksQuery } from "@/features/week/use-week-blocks";
+import { weekBlocksQuery, weekBusyQuery } from "@/features/week/use-week-blocks";
 import { weekDays } from "@/features/week/week-math";
 import { weekSearchSchema } from "@/features/week/week-search";
 import { WeekView } from "@/features/week/week-view";
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_app/")({
 			context.queryClient.ensureQueryData(getSettingsSuspenseQueryOptions()),
 			context.queryClient.ensureQueryData(listBlockTypesSuspenseQueryOptions()),
 			context.queryClient.ensureQueryData(weekBlocksQuery(weekDays(deps.week, new Date())[0] as Date)),
+			context.queryClient.ensureQueryData(weekBusyQuery(weekDays(deps.week, new Date())[0] as Date)),
 		]),
 	component: WeekPage,
 });
