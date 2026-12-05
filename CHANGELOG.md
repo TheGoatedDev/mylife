@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/TheGoatedDev/mylife/compare/v1.0.1...v1.0.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci:** start coolify deploys with post and stop when none starts ([c8a7d9c](https://github.com/TheGoatedDev/mylife/commit/c8a7d9c93d1ed669bbc74ca5e3d1ee66ce0179f3))
+
 ## [1.0.1](https://github.com/TheGoatedDev/mylife/compare/v1.0.0...v1.0.1) (2026-12-05)
 
 
