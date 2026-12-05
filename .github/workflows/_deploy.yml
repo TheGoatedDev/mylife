@@ -81,7 +81,9 @@ jobs:
           api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
           api -X PATCH "$COOLIFY_URL/api/v1/applications/$APP" \
             -d "{\"docker_registry_image_name\":\"$IMAGE\",\"docker_registry_image_tag\":\"$SHA\"}"; echo
-          deployment=$(api "$COOLIFY_URL/api/v1/deploy?uuid=$APP&force=false" | jq -r '.deployments[0].deployment_uuid')
+          set -o pipefail
+          deployment=$(api -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$APP&force=false" | jq -r '.deployments[0].deployment_uuid // empty')
+          [ -n "$deployment" ] || { echo "::error::Coolify returned no deployment"; exit 1; }
           echo "Coolify deployment $deployment"
           for _ in $(seq 1 120); do
             status=$(api "$COOLIFY_URL/api/v1/deployments/$deployment" | jq -r .status)
