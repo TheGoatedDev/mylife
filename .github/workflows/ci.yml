@@ -5,6 +5,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     # main has no required checks yet; when it does, swap this for a dorny/paths-filter step.
     paths-ignore: ["**/*.md", "docs/**"]
+  # Push to main warms the Turbo cache that every PR can restore (PR caches are not shared between PRs).
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +20,7 @@ concurrency:
 
 jobs:
   ci:
-    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
@@ -40,7 +44,8 @@ jobs:
         env:
           # Only the base branch is fetched as origin/<base>; tell Turbo where to compare.
           TURBO_SCM_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
-        run: pnpm turbo run typecheck test --affected
+        # PRs check only affected packages; main runs everything so the cache it saves is complete.
+        run: pnpm turbo run typecheck test ${{ github.event_name == 'pull_request' && '--affected' || '' }}
       - name: Generated API client matches the code
         run: pnpm generate:check
       - name: Spec from the base branch
@@ -62,7 +67,7 @@ jobs:
 
   # Temporary: E2E runs here until review environments exist (slice 9), then moves to deploy-review.yml.
   e2e:
-    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     services:
@@ -87,6 +92,13 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-e2e-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-e2e-${{ runner.os }}-
+            turbo-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - name: Playwright version
         id: pw
