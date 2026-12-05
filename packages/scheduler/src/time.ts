@@ -2,9 +2,12 @@ import type { weekdays } from "@mylife/contracts";
 
 export type Weekday = (typeof weekdays)[number];
 
-function parts(d: Date, timezone: string) {
-	return Object.fromEntries(
-		new Intl.DateTimeFormat("en-CA", {
+// Building an Intl.DateTimeFormat is slow and the solver asks thousands of times per plan: one per timezone.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(timezone: string) {
+	let f = formatters.get(timezone);
+	if (!f) {
+		f = new Intl.DateTimeFormat("en-CA", {
 			timeZone: timezone,
 			year: "numeric",
 			month: "2-digit",
@@ -13,7 +16,15 @@ function parts(d: Date, timezone: string) {
 			hour: "2-digit",
 			minute: "2-digit",
 			hourCycle: "h23",
-		})
+		});
+		formatters.set(timezone, f);
+	}
+	return f;
+}
+
+function parts(d: Date, timezone: string) {
+	return Object.fromEntries(
+		formatter(timezone)
 			.formatToParts(d)
 			.map((p) => [p.type, p.value]),
 	) as Record<string, string>;
