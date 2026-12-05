@@ -2,6 +2,7 @@ import {
 	type Block,
 	type BlockList,
 	listBlocksSuspenseQueryOptions,
+	listBusyEventsSuspenseQueryOptions,
 	useCreateBlock,
 	useDeleteBlock,
 	useListBlocksSuspense,
@@ -17,6 +18,7 @@ export const weekRange = (monday: Date) => {
 	return { from: from.toISOString(), to: addDays(from, 7).toISOString() };
 };
 export const weekBlocksQuery = (monday: Date) => listBlocksSuspenseQueryOptions({ query: weekRange(monday) });
+export const weekBusyQuery = (monday: Date) => listBusyEventsSuspenseQueryOptions({ query: weekRange(monday) });
 
 export type Span = { start: Date; end: Date };
 

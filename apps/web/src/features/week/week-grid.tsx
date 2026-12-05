@@ -17,6 +17,8 @@ export type GridProps = {
 	today: Date;
 	grid: Grid;
 	blocks: Block[];
+	/** Timed busy time from Proton: drawn behind blocks, not interactive. */
+	busy: Span[];
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
@@ -28,7 +30,7 @@ export type GridProps = {
 const spanOf = (b: Block): Span => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) });
 const time = (d: Date) => format(d, "HH:mm");
 
-export function WeekGrid({ days, today, grid, blocks, types, placeType, onCreate, onChange, onOpen }: GridProps) {
+export function WeekGrid({ days, today, grid, blocks, busy, types, placeType, onCreate, onChange, onOpen }: GridProps) {
 	const cols = useRef<(HTMLElement | null)[]>([]);
 	const [drag, setDrag] = useState<Drag | null>(null);
 	const rows = grid.endHour - grid.startHour;
@@ -141,6 +143,24 @@ export function WeekGrid({ days, today, grid, blocks, types, placeType, onCreate
 						)}
 						style={{ height: `calc(var(--hour) * ${rows})` }}
 					>
+						{busy.map((s) => {
+							const place = placeInDay(s.start, s.end, day, grid);
+							if (!place) return null;
+							const short = differenceInMinutes(s.end, s.start) <= 45;
+							return (
+								<div
+									key={`busy-${s.start.toISOString()}`}
+									className={cn(
+										"pointer-events-none absolute inset-x-0 overflow-hidden rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 py-0.5 text-2xs leading-tight text-cream-400",
+										short && "flex items-baseline gap-1 pt-px pb-0",
+									)}
+									style={{ top: place.top, height: place.height - 2 }}
+								>
+									<strong className="block font-semibold">Busy</strong>{" "}
+									<span className="block truncate">{short ? time(s.start) : `${time(s.start)}–${time(s.end)}`}</span>
+								</div>
+							);
+						})}
 						{inDay.map(({ b, place }, j) => {
 							const type = types.get(b.blockTypeId);
 							const minutes = differenceInMinutes(b.span.end, b.span.start);

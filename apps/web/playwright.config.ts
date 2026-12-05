@@ -9,6 +9,7 @@ const apiEnv = {
 	BETTER_AUTH_URL: WEB,
 	BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-1234",
 	PORT: String(API_PORT),
+	ICS_ALLOW_HTTP: "true", // the feed fixture is served over http on 127.0.0.1
 };
 
 export default defineConfig({
@@ -23,6 +24,8 @@ export default defineConfig({
 		timezoneId: "Europe/London",
 		locale: "en-GB",
 		trace: "retain-on-failure",
+		// Settled styles for axe (no mid-transition contrast) and covers the reduced-motion path.
+		contextOptions: { reducedMotion: "reduce" },
 		screenshot: "only-on-failure",
 	},
 	projects: [
