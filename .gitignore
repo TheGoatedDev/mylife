@@ -4,3 +4,11 @@
 .impeccable/build/
 .impeccable/config.local.json
 .DS_Store
+node_modules/
+dist/
+.turbo/
+.env
+.env.local
+*.tsbuildinfo
+apps/web/src/routeTree.gen.ts
+coverage/

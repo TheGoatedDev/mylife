@@ -1,0 +1,32 @@
+import type { Hook } from "@hono/zod-openapi";
+import type { Context, ErrorHandler } from "hono";
+import { HTTPException } from "hono/http-exception";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import type { AppEnv } from "./types";
+
+type ProblemExtras = { code: string; detail?: string; errors?: { path: string; message: string }[] };
+
+// RFC 9457 problem+json; `instance` is the request id.
+export function problem(c: Context<AppEnv>, status: ContentfulStatusCode, title: string, extras: ProblemExtras) {
+	return c.body(
+		JSON.stringify({ type: "about:blank", title, status, instance: c.get("requestId"), ...extras }),
+		status,
+		{ "Content-Type": "application/problem+json" },
+	);
+}
+
+export const validationHook: Hook<unknown, AppEnv, string, unknown> = (result, c) => {
+	if (!result.success) {
+		return problem(c, 422, "Validation failed", {
+			code: "validation_failed",
+			errors: result.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+		});
+	}
+};
+
+export const onError: ErrorHandler<AppEnv> = (err, c) => {
+	if (err instanceof HTTPException)
+		return problem(c, err.status, err.message || "Request failed", { code: "http_error" });
+	console.error(err);
+	return problem(c, 500, "Internal server error", { code: "internal_error" });
+};

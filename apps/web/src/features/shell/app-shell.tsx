@@ -1,0 +1,45 @@
+import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { CalendarDays, LogOut } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Moon } from "@/features/week/moon";
+import { authClient } from "@/lib/auth-client";
+
+// Only built screens appear in the nav; Rules, Block types, Goals and Settings arrive in later slices.
+export function AppShell({ children }: { children: ReactNode }) {
+	const { user } = useRouteContext({ from: "/_app" });
+	const navigate = useNavigate();
+	async function signOut() {
+		await authClient.signOut();
+		await navigate({ to: "/login", search: {} });
+	}
+
+	return (
+		<div className="flex min-h-dvh flex-col md:flex-row">
+			<nav
+				aria-label="Main"
+				className="flex items-center gap-1 border-b bg-card px-4 py-3 md:w-52 md:flex-col md:items-stretch md:border-r md:border-b-0 md:px-4 md:py-6"
+			>
+				<div className="mr-auto flex items-center gap-2.5 text-lg font-bold text-cream-100 md:mr-0 md:mb-8 md:px-2">
+					<Moon fraction={0.7} size={22} />
+					MyLife
+				</div>
+				<Link
+					to="/"
+					className="hidden items-center gap-2.5 rounded-md px-3 py-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:flex [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
+				>
+					<CalendarDays className="size-4" />
+					Week
+				</Link>
+				<div className="md:mt-auto md:grid md:gap-2">
+					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
+					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
+						<LogOut />
+						Sign out
+					</Button>
+				</div>
+			</nav>
+			<main className="flex min-w-0 flex-1">{children}</main>
+		</div>
+	);
+}

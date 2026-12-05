@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@font-face {
+	font-family: "Figtree";
+	src: url("/fonts/figtree-latin.woff2") format("woff2");
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+/* Tokens from DESIGN.md (Moon & Tide). Dark only, by owner preference. */
+:root {
+	color-scheme: dark;
+	--night-950: #071019;
+	--night-900: #091521;
+	--night-850: #0d1b2a;
+	--night-800: #122335;
+	--night-700: #1b2d40;
+	--night-600: #24384d;
+	--night-500: #3a5068;
+	--cream-100: #f3eee1;
+	--cream-200: #e8e1cf;
+	--cream-400: #b9c3cc;
+	--cream-500: #8fa3b5;
+	--cream-600: #8296aa;
+	--tide: #3fb8af;
+	--tide-ink: #062421;
+	--tide-soft: rgba(63, 184, 175, 0.16);
+	--lilac: #a9a3e0;
+	--lilac-ink: #17143a;
+	--amber: #f2a541;
+	--amber-ink: #2e1a02;
+	--amber-soft: rgba(242, 165, 65, 0.14);
+	--danger: #f07a6e;
+	--hour: 44px;
+
+	/* shadcn roles */
+	--background: var(--night-850);
+	--foreground: var(--cream-200);
+	--card: var(--night-900);
+	--card-foreground: var(--cream-200);
+	--popover: var(--night-800);
+	--popover-foreground: var(--cream-200);
+	--primary: var(--tide);
+	--primary-foreground: var(--tide-ink);
+	--secondary: var(--night-800);
+	--secondary-foreground: var(--cream-100);
+	--muted: var(--night-800);
+	--muted-foreground: var(--cream-500);
+	--accent: var(--night-700);
+	--accent-foreground: var(--cream-100);
+	--destructive: var(--danger);
+	--border: var(--night-700);
+	--input: var(--night-600);
+	--ring: var(--cream-100);
+	--radius: 6px;
+}
+
+@theme inline {
+	--font-sans: "Figtree", system-ui, sans-serif;
+	--text-2xs: 11px;
+	--text-xs: 12px;
+	--text-sm: 14px;
+	--text-base: 16px;
+	--text-lg: 20px;
+	--text-xl: 26px;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-night-950: var(--night-950);
+	--color-night-900: var(--night-900);
+	--color-night-850: var(--night-850);
+	--color-night-800: var(--night-800);
+	--color-night-700: var(--night-700);
+	--color-night-600: var(--night-600);
+	--color-night-500: var(--night-500);
+	--color-cream-100: var(--cream-100);
+	--color-cream-200: var(--cream-200);
+	--color-cream-400: var(--cream-400);
+	--color-cream-500: var(--cream-500);
+	--color-cream-600: var(--cream-600);
+	--color-tide: var(--tide);
+	--color-tide-ink: var(--tide-ink);
+	--color-tide-soft: var(--tide-soft);
+	--color-lilac: var(--lilac);
+	--color-amber: var(--amber);
+	--color-amber-soft: var(--amber-soft);
+	--radius-sm: 4px;
+	--radius-md: 6px;
+	--radius-lg: 10px;
+}
+
+@layer base {
+	* {
+		@apply border-border;
+		scrollbar-color: var(--night-600) transparent;
+		scrollbar-width: thin;
+	}
+	html,
+	body {
+		background: var(--background);
+		color: var(--foreground);
+		font-family: var(--font-sans);
+		font-variant-numeric: tabular-nums;
+	}
+	::selection {
+		background: var(--tide);
+		color: var(--tide-ink);
+	}
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			/* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat component styles */
+			animation: none !important;
+			/* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat component styles */
+			transition: none !important;
+		}
+	}
+}
