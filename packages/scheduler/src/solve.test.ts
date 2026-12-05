@@ -108,6 +108,13 @@ describe("solve", () => {
 		expect(fmt(solve(base({ awake, fixed, rules: [quota("q", "b", 1)] })))).toEqual(["b 01-04T09:00"]);
 	});
 
+	it("stacks fully inside an allowed partner rather than partly overlapping it", () => {
+		const fixed = [{ id: "pin", blockTypeId: "p", ...span(4, "09:00", "11:00") }];
+		const awake = { ...all("00:00", "00:00"), mon: { start: "07:00", end: "12:00" } } as SolveInput["awake"];
+		const allow = rule("o", { type: "overlap-allow", a: "p", b: "b" });
+		expect(fmt(solve(base({ awake, fixed, rules: [quota("q", "b", 1), allow] })))).toEqual(["b 01-04T09:00 stacked"]);
+	});
+
 	it("plans around busy time and counts pinned blocks toward goals", () => {
 		const busy = [span(4, "07:00", "08:00")];
 		const fixed = [{ id: "pin", blockTypeId: "w", ...span(5, "12:00", "13:00") }];

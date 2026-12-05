@@ -78,7 +78,8 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 		for (const other of [...placed, ...extra]) {
 			if (overlaps(item, other)) {
 				if (!allowed(item.blockTypeId, other.blockTypeId)) return { ok: false, stacked: false };
-				stacked = true;
+				// Stacking means doing both at once: only full containment counts (a partial overlap is allowed, not preferred).
+				if (other.start <= item.start && item.end <= other.end) stacked = true;
 			}
 			for (const p of params)
 				if (

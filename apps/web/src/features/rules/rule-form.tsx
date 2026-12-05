@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 
 type Kind = RuleParams["type"];
 const kinds: { kind: Kind; label: string; hint: string }[] = [
+	{ kind: "quota", label: "Goal", hint: "How much of a block type “Plan week” should fit in." },
 	{ kind: "follows", label: "Follows", hint: "Placing one block adds another right after it." },
 	{ kind: "precedes", label: "Comes before", hint: "Placing one block adds another right before it." },
 	{ kind: "gap", label: "Keep apart", hint: "Two block types need time between them." },
@@ -26,6 +27,10 @@ type Draft = {
 	start: string;
 	end: string;
 	hard: boolean;
+	amount: number;
+	unit: "blocks" | "minutes";
+	period: "week" | "day";
+	priority: number;
 };
 
 const toParams = (d: Draft): unknown => {
@@ -40,6 +45,8 @@ const toParams = (d: Draft): unknown => {
 			return { type: d.type, blockTypeId: d.a, days: d.days, start: d.start, end: d.end, hard: d.hard };
 		case "overlap-allow":
 			return { type: d.type, a: d.a, b: d.b };
+		case "quota":
+			return { type: d.type, blockTypeId: d.a, amount: d.amount, unit: d.unit, period: d.period, priority: d.priority };
 	}
 };
 
@@ -49,6 +56,7 @@ const labels: Record<Kind, { a: string; b?: string; gap?: string }> = {
 	gap: { a: "Keep", b: "Away from", gap: "At least (minutes)" },
 	window: { a: "Block type" },
 	"overlap-allow": { a: "Let", b: "Overlap" },
+	quota: { a: "Block type" },
 };
 
 export function RuleForm({
@@ -71,6 +79,10 @@ export function RuleForm({
 		start: "09:00",
 		end: "17:00",
 		hard: true,
+		amount: 3,
+		unit: "blocks",
+		period: "week",
+		priority: 1,
 	});
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [saving, setSaving] = useState(false);
@@ -161,6 +173,64 @@ export function RuleForm({
 					</Field>
 				)}
 			</div>
+
+			{d.type === "quota" && (
+				<div className="grid gap-4 sm:grid-cols-3">
+					<Field data-invalid={Boolean(errors.amount)}>
+						<FieldLabel htmlFor="rule-amount">{d.unit === "blocks" ? "Times" : "Minutes"}</FieldLabel>
+						<Input
+							id="rule-amount"
+							type="number"
+							inputMode="numeric"
+							min={1}
+							step={d.unit === "blocks" ? 1 : 15}
+							value={Number.isNaN(d.amount) ? "" : d.amount}
+							onChange={(e) => set({ amount: e.target.valueAsNumber })}
+							aria-invalid={Boolean(errors.amount)}
+						/>
+						{errors.amount && <FieldError>{errors.amount}</FieldError>}
+					</Field>
+					<Field>
+						<FieldLabel htmlFor="rule-unit">Count</FieldLabel>
+						<Select value={d.unit} onValueChange={(unit) => set({ unit: unit as Draft["unit"] })}>
+							<SelectTrigger id="rule-unit" className="w-full">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="blocks">Blocks</SelectItem>
+								<SelectItem value="minutes">Minutes</SelectItem>
+							</SelectContent>
+						</Select>
+					</Field>
+					<Field>
+						<FieldLabel htmlFor="rule-period">Per</FieldLabel>
+						<Select value={d.period} onValueChange={(period) => set({ period: period as Draft["period"] })}>
+							<SelectTrigger id="rule-period" className="w-full">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="week">Week</SelectItem>
+								<SelectItem value="day">Day</SelectItem>
+							</SelectContent>
+						</Select>
+					</Field>
+					<Field data-invalid={Boolean(errors.priority)}>
+						<FieldLabel htmlFor="rule-priority">Priority</FieldLabel>
+						<Input
+							id="rule-priority"
+							type="number"
+							inputMode="numeric"
+							min={1}
+							max={99}
+							value={Number.isNaN(d.priority) ? "" : d.priority}
+							onChange={(e) => set({ priority: e.target.valueAsNumber })}
+							aria-invalid={Boolean(errors.priority)}
+						/>
+						<FieldDescription>1 fills first.</FieldDescription>
+						{errors.priority && <FieldError>{errors.priority}</FieldError>}
+					</Field>
+				</div>
+			)}
 
 			{d.type === "window" && (
 				<div className="grid gap-4">

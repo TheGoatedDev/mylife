@@ -27,5 +27,9 @@ export function ruleText(p: RuleParams, name: (id: string) => string) {
 			return `${n(p.blockTypeId)} ${p.hard ? "only" : "preferably"} ${p.start}–${p.end}, ${daysText(p.days)}`;
 		case "overlap-allow":
 			return `${n(p.a)} can overlap ${n(p.b)}`;
+		case "quota": {
+			const amount = p.unit === "blocks" ? `${p.amount} ${p.amount === 1 ? "time" : "times"}` : mins(p.amount);
+			return `Goal: ${n(p.blockTypeId)} ${amount} a ${p.period} (priority ${p.priority})`;
+		}
 	}
 }
