@@ -1,5 +1,9 @@
 # oasdiff breaking-change exceptions. One line per accepted change, with the reason in the PR.
-# 2026-12: quota rule type (slice 5). Only our generated client reads /v1/rules; nothing is deployed yet.
-GET /v1/rules added `subschema #5` to the `data/items/params` response property `oneOf` list for the response status `200`
-POST /v1/rules added `subschema #5` to the `params` response property `oneOf` list for the response status `201`
-PUT /v1/rules/{id} added `subschema #5` to the `params` response property `oneOf` list for the response status `200`
+# 2026-12 (slice 5): quota rule type, optional `full` on overlap-allow, and rule-type schemas named
+# (FollowsRule, ..., so later diffs match union members by name, not position).
+# Only the generated client in this repo reads /v1/rules; nothing is deployed yet.
+GET /v1/rules added `#/components/schemas/QuotaRule, #/components/schemas/OverlapAllowRule` to the `data/items/params` response property `oneOf` list for the response status `200`
+POST /v1/rules removed `subschema #5` from the request body `oneOf` list
+POST /v1/rules added `#/components/schemas/QuotaRule, #/components/schemas/OverlapAllowRule` to the `params` response property `oneOf` list for the response status `201`
+PUT /v1/rules/{id} removed `subschema #5` from the request body `oneOf` list
+PUT /v1/rules/{id} added `#/components/schemas/QuotaRule, #/components/schemas/OverlapAllowRule` to the `params` response property `oneOf` list for the response status `200`

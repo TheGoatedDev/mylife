@@ -128,6 +128,18 @@ describe("ruleViolations", () => {
 		]);
 	});
 
+	it("flags a partial overlap when the allowance requires one block fully inside the other", () => {
+		const inside = rule("o", { type: "overlap-allow", a: "b", b: "p", full: true });
+		expect(check([block("proj", "p", 4, "19:00", "21:00"), block("bike", "b", 4, "19:30", "20:30")], [inside])).toEqual(
+			[],
+		);
+		expect(
+			check([block("proj", "p", 4, "19:00", "21:00"), block("bike", "b", 4, "20:30", "21:30")], [inside]).map(
+				(v) => v.message,
+			),
+		).toEqual(["Bike only partly overlaps Project work (it must sit fully inside)"]);
+	});
+
 	it("allows overlap with busy time when the allow-list says so", () => {
 		const allow = rule("o", { type: "overlap-allow", a: "busy", b: "p" });
 		expect(

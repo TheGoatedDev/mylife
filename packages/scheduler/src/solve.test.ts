@@ -115,6 +115,16 @@ describe("solve", () => {
 		expect(fmt(solve(base({ awake, fixed, rules: [quota("q", "b", 1), allow] })))).toEqual(["b 01-04T09:00 stacked"]);
 	});
 
+	it("never places a partial overlap when the allowance requires fully inside", () => {
+		const fixed = [{ id: "pin", blockTypeId: "p", ...span(4, "09:00", "09:30") }];
+		const awake = { ...all("00:00", "00:00"), mon: { start: "08:30", end: "10:30" } } as SolveInput["awake"];
+		const partial = rule("o", { type: "overlap-allow", a: "p", b: "b" });
+		const inside = rule("o", { type: "overlap-allow", a: "b", b: "p", full: true });
+		expect(fmt(solve(base({ awake, fixed, rules: [quota("q", "b", 1), partial] })))).toEqual(["b 01-04T08:30"]);
+		// A 1 h Bike can't fit inside 30 min of Project work, so it must not touch it at all.
+		expect(fmt(solve(base({ awake, fixed, rules: [quota("q", "b", 1), inside] })))).toEqual(["b 01-04T09:30"]);
+	});
+
 	it("plans around busy time and counts pinned blocks toward goals", () => {
 		const busy = [span(4, "07:00", "08:00")];
 		const fixed = [{ id: "pin", blockTypeId: "w", ...span(5, "12:00", "13:00") }];

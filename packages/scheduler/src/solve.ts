@@ -1,5 +1,5 @@
 import { BUSY, type Rule } from "@mylife/contracts";
-import { companionsFor, type Placed, type Span } from "./rules";
+import { allowance, companionsFor, overlapOk, type Placed, type Span } from "./rules";
 import { instantAt, localDay, type Weekday } from "./time";
 
 export type SolveInput = {
@@ -48,8 +48,11 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 	const { weekDates, now, timezone, awake, rules, types, fixed, busy } = input;
 	const length = new Map(types.map((t) => [t.id, t.defaultDurationMin]));
 	const params = rules.map((r) => r.params);
-	const allowed = (a: string, b: string) =>
-		params.some((p) => p.type === "overlap-allow" && ((p.a === a && p.b === b) || (p.a === b && p.b === a)));
+	/** May `item` overlap `other` (of type `otherType`)? A full-only allowance needs its `a` block inside its `b` block. */
+	const mayOverlap = (item: Item, other: Span, otherType: string) => {
+		const allow = allowance(rules, item.blockTypeId, otherType);
+		return allow !== undefined && overlapOk(allow, { ...item, type: item.blockTypeId }, { ...other, type: otherType });
+	};
 	const windows = (typeId: string, hard: boolean) =>
 		params.filter(
 			(p): p is Extract<Rule["params"], { type: "window" }> =>
@@ -73,11 +76,11 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 		if (item.start < now || l.min < from || l.min + minutes(item) > end || from === to)
 			return { ok: false, stacked: false };
 		if (windows(item.blockTypeId, true).some((w) => !inWindow(item, w))) return { ok: false, stacked: false };
-		if (busy.some((b) => overlaps(item, b)) && !allowed(item.blockTypeId, BUSY)) return { ok: false, stacked: false };
+		if (busy.some((b) => overlaps(item, b) && !mayOverlap(item, b, BUSY))) return { ok: false, stacked: false };
 		let stacked = false;
 		for (const other of [...placed, ...extra]) {
 			if (overlaps(item, other)) {
-				if (!allowed(item.blockTypeId, other.blockTypeId)) return { ok: false, stacked: false };
+				if (!mayOverlap(item, other, other.blockTypeId)) return { ok: false, stacked: false };
 				// Stacking means doing both at once: only full containment counts (a partial overlap is allowed, not preferred).
 				if (other.start <= item.start && item.end <= other.end) stacked = true;
 			}

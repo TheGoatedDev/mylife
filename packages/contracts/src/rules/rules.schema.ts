@@ -14,11 +14,17 @@ const pairDiffers = (r: { a: string; b: string }) => r.a !== r.b;
 export const ruleParamsSchema = z
 	.discriminatedUnion("type", [
 		// Placing `blockTypeId` adds `followerTypeId` right after it (after `gapMin`).
-		z.object({ type: z.literal("follows"), blockTypeId: typeId, followerTypeId: typeId, gapMin: minutes(240) }),
+		z
+			.object({ type: z.literal("follows"), blockTypeId: typeId, followerTypeId: typeId, gapMin: minutes(240) })
+			.meta({ id: "FollowsRule" }),
 		// Placing `blockTypeId` adds `precederTypeId` right before it (`gapMin` earlier).
-		z.object({ type: z.literal("precedes"), blockTypeId: typeId, precederTypeId: typeId, gapMin: minutes(240) }),
+		z
+			.object({ type: z.literal("precedes"), blockTypeId: typeId, precederTypeId: typeId, gapMin: minutes(240) })
+			.meta({ id: "PrecedesRule" }),
 		// Blocks of `a` and `b` keep at least `minGapMin` apart (either order).
-		z.object({ type: z.literal("gap"), a: typeId, b: typeId, minGapMin: minutes(720).min(15, "At least 15 minutes") }),
+		z
+			.object({ type: z.literal("gap"), a: typeId, b: typeId, minGapMin: minutes(720).min(15, "At least 15 minutes") })
+			.meta({ id: "GapRule" }),
 		// Blocks of `blockTypeId` sit inside start-end on `days`; only hard windows are warnings when placing by hand.
 		z
 			.object({
@@ -29,20 +35,30 @@ export const ruleParamsSchema = z
 				end: time,
 				hard: z.boolean(),
 			})
-			.refine((w) => w.end > w.start, { path: ["end"], message: "End must be after start" }),
+			.refine((w) => w.end > w.start, { path: ["end"], message: "End must be after start" })
+			.meta({ id: "WindowRule" }),
 		// A goal for "Plan week": `amount` blocks or minutes of `blockTypeId` per week or per day. Priority 1 fills first.
-		z.object({
-			type: z.literal("quota"),
-			blockTypeId: typeId,
-			amount: z.number().int().min(1, "At least 1").max(10_080),
-			unit: z.enum(["blocks", "minutes"]),
-			period: z.enum(["week", "day"]),
-			priority: z.number().int().min(1).max(99),
-		}),
-		// Blocks of `a` and `b` (or busy time) may overlap. Any other overlap is a warning.
 		z
-			.object({ type: z.literal("overlap-allow"), a: z.string().min(1), b: z.string().min(1) })
-			.refine(pairDiffers, { path: ["b"], message: "Pick two different types" }),
+			.object({
+				type: z.literal("quota"),
+				blockTypeId: typeId,
+				amount: z.number().int().min(1, "At least 1").max(10_080),
+				unit: z.enum(["blocks", "minutes"]),
+				period: z.enum(["week", "day"]),
+				priority: z.number().int().min(1).max(99),
+			})
+			.meta({ id: "QuotaRule" }),
+		// Blocks of `a` and `b` (or busy time) may overlap. Any other overlap is a warning.
+		// With `full`, only when the `a` block sits entirely inside the `b` block (Bike within Project work, not half over it).
+		z
+			.object({
+				type: z.literal("overlap-allow"),
+				a: z.string().min(1),
+				b: z.string().min(1),
+				full: z.boolean().optional(),
+			})
+			.refine(pairDiffers, { path: ["b"], message: "Pick two different types" })
+			.meta({ id: "OverlapAllowRule" }),
 	])
 	.meta({ id: "RuleParams" });
 export type RuleParams = z.infer<typeof ruleParamsSchema>;
