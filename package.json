@@ -28,5 +28,8 @@
 		"lint-staged": "^17.6.3",
 		"turbo": "^2.11.13",
 		"typescript": "^7.0.2"
+	},
+	"engines": {
+		"node": ">=24"
 	}
 }
