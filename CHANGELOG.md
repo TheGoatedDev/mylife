@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1](https://github.com/TheGoatedDev/mylife/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci:** print coolify's reply to the image update ([231de81](https://github.com/TheGoatedDev/mylife/commit/231de81537ff2fa1a5cad03240bcd90201d8f7dc))
+* **ci:** show coolify's error body when a deploy call fails ([20d9f0c](https://github.com/TheGoatedDev/mylife/commit/20d9f0c47fb6041a34bbadbb93d5bfc8191172bf))
+* keep release please's manifest out of biome ([7c85a5e](https://github.com/TheGoatedDev/mylife/commit/7c85a5e41fd6fd1b8ed6aab1f3c88a9fbe95f5ce))
+
 ## 1.0.0 (2026-12-05)
 
 
