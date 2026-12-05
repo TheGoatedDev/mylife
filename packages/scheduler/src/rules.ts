@@ -7,6 +7,23 @@ export type Placed = Span & { id: string; blockTypeId: string };
 const MIN = 60_000;
 const addMin = (d: Date, min: number) => new Date(d.getTime() + min * MIN);
 const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
+const inside = (inner: Span, outer: Span) => inner.start >= outer.start && inner.end <= outer.end;
+
+/** Does this overlap satisfy the allowance? A `full` allowance needs the `a`-type block inside the `b`-type one. */
+export function overlapOk(
+	allow: { a: string; full?: boolean },
+	x: Span & { type: string },
+	y: Span & { type: string },
+) {
+	if (!allow.full) return true;
+	return x.type === allow.a ? inside(x, y) : inside(y, x);
+}
+
+/** The overlap allowance for a pair of block types (or BUSY), if any. */
+export function allowance(rules: Rule[], a: string, b: string) {
+	for (const { params: p } of rules)
+		if (p.type === "overlap-allow" && ((p.a === a && p.b === b) || (p.a === b && p.b === a))) return p;
+}
 
 /** Blocks that rules add when `placed` is put down by hand: followers after it, preceders before it. */
 export function companionsFor(
@@ -96,19 +113,34 @@ export function ruleViolations(input: {
 			}
 	}
 
-	const allowed = (a: string, b: string) =>
-		rules.some(({ params: p }) => p.type === "overlap-allow" && ((p.a === a && p.b === b) || (p.a === b && p.b === a)));
+	const partly = (inner: string, outer: string) => `${inner} only partly overlaps ${outer} (it must sit fully inside)`;
 	for (const [i, x] of blocks.entries())
-		for (const y of blocks.slice(i + 1))
-			if (overlaps(x, y) && !allowed(x.blockTypeId, y.blockTypeId))
+		for (const y of blocks.slice(i + 1)) {
+			if (!overlaps(x, y)) continue;
+			const allow = allowance(rules, x.blockTypeId, y.blockTypeId);
+			const [inner, outer] = x.blockTypeId === allow?.a ? [x, y] : [y, x];
+			if (!allow)
 				out.push({
 					ruleType: "overlap",
 					blockIds: [x.id, y.id],
 					message: `${typeName(x.blockTypeId)} overlaps ${typeName(y.blockTypeId)}`,
 				});
-	for (const x of blocks)
-		if (busy.some((s) => overlaps(x, s)) && !allowed(x.blockTypeId, BUSY))
+			else if (!overlapOk(allow, { ...x, type: x.blockTypeId }, { ...y, type: y.blockTypeId }))
+				out.push({
+					ruleType: "overlap",
+					blockIds: [x.id, y.id],
+					message: partly(typeName(inner.blockTypeId), typeName(outer.blockTypeId)),
+				});
+		}
+	for (const x of blocks) {
+		const hit = busy.filter((s) => overlaps(x, s));
+		if (!hit.length) continue;
+		const allow = allowance(rules, x.blockTypeId, BUSY);
+		if (!allow)
 			out.push({ ruleType: "overlap", blockIds: [x.id], message: `${typeName(x.blockTypeId)} overlaps busy time` });
+		else if (hit.some((s) => !overlapOk(allow, { ...x, type: x.blockTypeId }, { ...s, type: BUSY })))
+			out.push({ ruleType: "overlap", blockIds: [x.id], message: partly(typeName(x.blockTypeId), "busy time") });
+	}
 
 	return out;
 }

@@ -3,119 +3,23 @@
 * Do not edit manually.
 */
 
-export const ruleParamsDaysEnum = {
-  mon: 'mon',
-  tue: 'tue',
-  wed: 'wed',
-  thu: 'thu',
-  fri: 'fri',
-  sat: 'sat',
-  sun: 'sun',
-} as const;
+import type { FollowsRule } from './FollowsRule'
+import type { GapRule } from './GapRule'
+import type { OverlapAllowRule } from './OverlapAllowRule'
+import type { PrecedesRule } from './PrecedesRule'
+import type { QuotaRule } from './QuotaRule'
+import type { WindowRule } from './WindowRule'
 
-export type RuleParamsDaysEnumKey = (typeof ruleParamsDaysEnum)[keyof typeof ruleParamsDaysEnum]
-
-export const ruleParamsUnitEnum = {
-  blocks: 'blocks',
-  minutes: 'minutes',
-} as const;
-
-export type RuleParamsUnitEnumKey = (typeof ruleParamsUnitEnum)[keyof typeof ruleParamsUnitEnum]
-
-export const ruleParamsPeriodEnum = {
-  week: 'week',
-  day: 'day',
-} as const;
-
-export type RuleParamsPeriodEnumKey = (typeof ruleParamsPeriodEnum)[keyof typeof ruleParamsPeriodEnum]
-
-export type RuleParams = {
+export type RuleParams = FollowsRule & {
   type: 'follows';
-  /**
-   * @minLength 1
-   */
-  blockTypeId: string;
-  /**
-   * @minLength 1
-   */
-  followerTypeId: string;
-  /**
-   * @minimum 0
-   * @maximum 240
-   */
-  gapMin: number;
-} | {
+} | PrecedesRule & {
   type: 'precedes';
-  /**
-   * @minLength 1
-   */
-  blockTypeId: string;
-  /**
-   * @minLength 1
-   */
-  precederTypeId: string;
-  /**
-   * @minimum 0
-   * @maximum 240
-   */
-  gapMin: number;
-} | {
+} | GapRule & {
   type: 'gap';
-  /**
-   * @minLength 1
-   */
-  a: string;
-  /**
-   * @minLength 1
-   */
-  b: string;
-  /**
-   * @minimum 15
-   * @maximum 720
-   */
-  minGapMin: number;
-} | {
+} | WindowRule & {
   type: 'window';
-  /**
-   * @minLength 1
-   */
-  blockTypeId: string;
-  days: RuleParamsDaysEnumKey[];
-  /**
-   * @pattern ^([01]\d|2[0-3]):[0-5]\d$
-   */
-  start: string;
-  /**
-   * @pattern ^([01]\d|2[0-3]):[0-5]\d$
-   */
-  end: string;
-  hard: boolean;
-} | {
+} | QuotaRule & {
   type: 'quota';
-  /**
-   * @minLength 1
-   */
-  blockTypeId: string;
-  /**
-   * @minimum 1
-   * @maximum 10080
-   */
-  amount: number;
-  unit: RuleParamsUnitEnumKey;
-  period: RuleParamsPeriodEnumKey;
-  /**
-   * @minimum 1
-   * @maximum 99
-   */
-  priority: number;
-} | {
+} | OverlapAllowRule & {
   type: 'overlap-allow';
-  /**
-   * @minLength 1
-   */
-  a: string;
-  /**
-   * @minLength 1
-   */
-  b: string;
 }

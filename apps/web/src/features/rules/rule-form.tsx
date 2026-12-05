@@ -31,6 +31,7 @@ type Draft = {
 	unit: "blocks" | "minutes";
 	period: "week" | "day";
 	priority: number;
+	full: boolean;
 };
 
 const toParams = (d: Draft): unknown => {
@@ -44,7 +45,7 @@ const toParams = (d: Draft): unknown => {
 		case "window":
 			return { type: d.type, blockTypeId: d.a, days: d.days, start: d.start, end: d.end, hard: d.hard };
 		case "overlap-allow":
-			return { type: d.type, a: d.a, b: d.b };
+			return { type: d.type, a: d.a, b: d.b, full: d.full };
 		case "quota":
 			return { type: d.type, blockTypeId: d.a, amount: d.amount, unit: d.unit, period: d.period, priority: d.priority };
 	}
@@ -83,6 +84,7 @@ export function RuleForm({
 		unit: "blocks",
 		period: "week",
 		priority: 1,
+		full: true,
 	});
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [saving, setSaving] = useState(false);
@@ -173,6 +175,13 @@ export function RuleForm({
 					</Field>
 				)}
 			</div>
+
+			{d.type === "overlap-allow" && (
+				<label htmlFor="rule-full" className="flex items-center gap-3 text-sm font-medium">
+					<Switch id="rule-full" checked={d.full} onCheckedChange={(full) => set({ full })} />
+					Only fully inside: the first block must start and end within the second
+				</label>
+			)}
 
 			{d.type === "quota" && (
 				<div className="grid gap-4 sm:grid-cols-3">
