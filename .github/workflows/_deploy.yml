@@ -78,7 +78,7 @@ jobs:
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           SHA: ${{ steps.sha.outputs.sha }}
         run: |
-          api() { curl -sSf -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
+          api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
           api -X PATCH "$COOLIFY_URL/api/v1/applications/$APP" \
             -d "{\"docker_registry_image_name\":\"$IMAGE\",\"docker_registry_image_tag\":\"$SHA\"}" > /dev/null
           deployment=$(api "$COOLIFY_URL/api/v1/deploy?uuid=$APP&force=false" | jq -r '.deployments[0].deployment_uuid')
