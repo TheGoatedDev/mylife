@@ -10,6 +10,10 @@ const apiEnv = {
 	BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-1234",
 	PORT: String(API_PORT),
 	ICS_ALLOW_HTTP: "true", // the feed fixture is served over http on 127.0.0.1
+	// Test-only key pair; the fake push service (e2e/fixtures/serve.ts) has a self-signed cert.
+	VAPID_PUBLIC_KEY: "BPCXDDY8-pDY2B7IZFAo6jTKwHbmHhgc_fiN3ahAVMhL6Hxc-b8f9Oj302VkoANOsLkq9Im2LCt3-H18JsiPnkU",
+	VAPID_PRIVATE_KEY: "8JZY_OSGxavyFO01pr8I3l_TuHXEfvYNnjwbVfCHPWM",
+	NODE_TLS_REJECT_UNAUTHORIZED: "0",
 };
 
 export default defineConfig({

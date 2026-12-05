@@ -18,6 +18,9 @@ declare module "@tanstack/react-router" {
 	}
 }
 
+// The service worker shows push reminders (and makes the app installable). No offline caching.
+if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
+
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing");
 createRoot(root).render(

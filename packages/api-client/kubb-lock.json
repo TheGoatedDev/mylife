@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "5a972b0abb617dba7e168856a365dfb37368257c989c8a1a26d255dad19ee987",
+      "hash": "3628fde04e4181c4be180f35d39f61629bedd3fb3bf6575c1b836c8042f46ca9",
       "sources": [
         "openapi.json"
       ]
@@ -73,6 +73,10 @@
       "source": "befd5da7713e1e8113de24a712b4aaaf13e9576ab0ebe897eb9716ff7bac7c09",
       "output": "b06ca9c4b9bf7ce617337e0683592fba55884eb0ea4aa1bd8cf023601251552b"
     },
+    "src/gen/clients/createPushSubscription.ts": {
+      "source": "d58dfd9bb98fcdcd95de66762a721493f1aadfcda2c000f846819aaae081a5ea",
+      "output": "4cf8637abd73114856a48e33fcc8384c5b2635086b32502e72340b449139afe2"
+    },
     "src/gen/clients/createRule.ts": {
       "source": "09190baead7cf5717f4d75a4579bffca70d9882d180cfe278a5c6825d1ac4710",
       "output": "40d329e5b74ec8c8d343d15a758450fef2ed2a31da5c6420b8bb611b13b1823d"
@@ -93,6 +97,10 @@
       "source": "8cec9265c12563e72dc82740a3c1163140e2a65c781c68b528f9315bc6bf7f26",
       "output": "4f4156c4fbb19e8c53d9f965c85650dbbc748211944e2ce64382db6877514125"
     },
+    "src/gen/clients/deletePushSubscription.ts": {
+      "source": "e1e5117aed4a09fd5ea710242ab75caf22641d52cc752484e446afa4687a162a",
+      "output": "6ea29428f631a84388df7f96f61a1e946a10c9002fa708042c0ef452dd7651d4"
+    },
     "src/gen/clients/deleteRule.ts": {
       "source": "852a2d1d51abc038f5317bba0137ac2394b34aa02c23884b04c9c424802639d5",
       "output": "1fba96725d89efc380f010eee184bbeddfd0949299175565a2527e04317e7d0b"
@@ -105,13 +113,17 @@
       "source": "339cde5f1bc6d372f84c6f1f839bee9b49e2e7f43bb143d7fb01ac1412bfd3a3",
       "output": "69c013b1d11c7a288ce97233a418d1340ec17492711f30ef71e309e7352dc7c5"
     },
+    "src/gen/clients/getPushConfig.ts": {
+      "source": "f3feec57669276a00c332f39bd7338912018da9aa92efcd428159938d2a0c532",
+      "output": "a18a8772cb7d6598d3045dd59f5dc18aea0983308af63852595a9775c7d2c10c"
+    },
     "src/gen/clients/getSettings.ts": {
       "source": "cce34ca4807904222d0ec0837ef8644298337748e5b98b0bc9383123324c9962",
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "4b45929cba993d7738e113eb0685056dd64aaa4ca2214c7d3ed2a045136739c1",
-      "output": "84e94769b33852298fc3aa9290e83ae242d2ad98fdbd48e897fc4863e15fc10e"
+      "source": "d74a88b08f596f0e2300dc2738b48d77e995ca2ee138ba444ece3733255b30f9",
+      "output": "f73d87cc2b6f30cbd9124ae90b4ddb7389c2c0357a62c91f4bc05bd8183e979c"
     },
     "src/gen/clients/listBlockTypes.ts": {
       "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
@@ -149,6 +161,10 @@
       "source": "3155108889f2aa0ef37db79b5691029c8533a9ef503ec6c80b529939669e0d8d",
       "output": "cdcea047f3e15bf8e9de4e958212be2b0911663702d2efd7204ed43b81cb6ebf"
     },
+    "src/gen/clients/sendTestPush.ts": {
+      "source": "ebf1b06121bb8adbade4d9d646dd39ca76a6913b2f76061ef9a9919b43ef56f7",
+      "output": "e80c5ffe4708830195e5ff63903fc5fcb489bbc6881fdfa0e40713a4ee5a7d5d"
+    },
     "src/gen/clients/updateBlock.ts": {
       "source": "40376becc99326185de70ca2db5f60be51e4cc135658830cb5734d2300a204a2",
       "output": "c1b00e4b41e60fe6ff6ad81ad6f2bf6f56cf1a49ed27e097576781caa18fd434"
@@ -158,8 +174,8 @@
       "output": "514654cc26fd10f37f1f3c962d16fda7105fc65f1460b16826d8ee1d88eb812d"
     },
     "src/gen/hooks/index.ts": {
-      "source": "72be9dd8e43ea3c38c9030a429c76c38d573bb23697cc60b612022d2b1d2e38c",
-      "output": "9ea9bbdde4353c3d693f9e87de486b1607ce6dc6bb12f32fd74cda24b7cdb0c8"
+      "source": "c63f96c88b164ba3b030eedbb4b0950cc19aac381cd9fb976093b8f7bdf4b164",
+      "output": "ca44c583770bfe40ce04a7bf0c01302d06704ebaee3f501aee2a44dcdf9adb1c"
     },
     "src/gen/hooks/useAcceptPlan.ts": {
       "source": "9e95acc1aed7e319261aad66bc48f5aff6a6a413fc18f6a4d02e88fe2958e7b8",
@@ -176,6 +192,10 @@
     "src/gen/hooks/useCreateCalendarOutLink.ts": {
       "source": "6a7796307cf0ab10835180125cb18de75ac0c70830922511d67fdf3a772db32b",
       "output": "02966a9564d67b12cd1d12c5462565b88f233fb4444c504be12baf9f92f1d2ff"
+    },
+    "src/gen/hooks/useCreatePushSubscription.ts": {
+      "source": "e247e4d21e951344a948f6e503c42354d8365db15fb87a21e907d6cfbd7c3f49",
+      "output": "bdeda96ae98f3128f20dc558dbd79a9e514a315bc18d79de591c93602d5db581"
     },
     "src/gen/hooks/useCreateRule.ts": {
       "source": "b748a2abb5331544856da867b9ed7da1d971aab3d710945fa413c9845f527c24",
@@ -197,6 +217,10 @@
       "source": "b7a1435735352ed2bceda33b36a68ec5683f7320bffcb06e1148ac4c8cc90aa4",
       "output": "c89c4d9fc5bae426d2a19d72995f9799aa1a50e368833bc5c18c5cffeab33d68"
     },
+    "src/gen/hooks/useDeletePushSubscription.ts": {
+      "source": "1dc0164d2c6fd1be36c1436fa2b0c1eaea2ea2eb6c1d3ed6e52f617d403fab1c",
+      "output": "75b5b209744225963ca07eb8e9e1f407c5777ff7d10e5888727ee230063d33fb"
+    },
     "src/gen/hooks/useDeleteRule.ts": {
       "source": "f30a416c697c46d03e0dab1309d92640a85e3520859ecbc94d151d547dbe2df5",
       "output": "65f5ca23e7a64f86faa09424b7b7b65ced9fb2def4c69188b81bee91af3a7c52"
@@ -216,6 +240,14 @@
     "src/gen/hooks/useGetCalendarOutSuspense.ts": {
       "source": "e1e18af62bf0db1630e7f484506efdfbfc55be86c5193b9c598886de6cebbbb2",
       "output": "683ac46ffc52aee506e2e97b552952f9ce54e0ba42623bbee887a4a6f334aae6"
+    },
+    "src/gen/hooks/useGetPushConfig.ts": {
+      "source": "4dca6d1d7fa50d59e390a3ee40e67cfbff587933d7a657c33d7f859bc269643e",
+      "output": "116b34f96374d44041324a833d622314a80ed64daa5286e642490d78909bf865"
+    },
+    "src/gen/hooks/useGetPushConfigSuspense.ts": {
+      "source": "43c6b342cad5153dc76b8a7c2fc164791f4862b169a28ce993a5001a5f00ff70",
+      "output": "eed811353b0ce6ca44bc5e3f5b7290bc1aa516df791b02fcc493e2ddd3f4ac0f"
     },
     "src/gen/hooks/useGetSettings.ts": {
       "source": "42520164552561363707a2c6777acf4844fecdde484783d5cee2348755484883",
@@ -280,6 +312,10 @@
     "src/gen/hooks/useReplaceRule.ts": {
       "source": "0f9b192421a1b9e2ad26efcdab901a65dafc2d8c225ff964e613ce91970b4ed4",
       "output": "27f27cc5155f81abd42da8feb7fecd0ec05ab513b22979498e2dca56916f4571"
+    },
+    "src/gen/hooks/useSendTestPush.ts": {
+      "source": "c1e72ce42785a7f081da540e090986127b2072f3ef10f849c151455e261dacec",
+      "output": "75052f518edcc46b8f818f67beaedc96b11556fa495035643db0d56dc1a1c7c2"
     },
     "src/gen/hooks/useUpdateBlock.ts": {
       "source": "9821c9aa29a31b62ad9823c23671d7a1617d43b9bd733d5b05e6450c8827ef2d",
@@ -389,6 +425,18 @@
       "source": "3ea667557b83c4a7afb353d343ecf79b2126438b5b1ccbc45710070f36e3468a",
       "output": "5fba9b41e01d67974a7faf7b69430f7d834ef4bf5aa991138f3ae517a7295a56"
     },
+    "src/gen/types/PushConfig.ts": {
+      "source": "cc3da4f06f184c53c1b317c5e81be423014e8c6906f2214e79607a21450bc91e",
+      "output": "0b53da557ffd888430ae19c3192866d8006c6e328bb4b72b72cbe6e973c5f3ff"
+    },
+    "src/gen/types/PushSubscriptionInput.ts": {
+      "source": "8fc925073334c2573b6e4a3f54c1120fe160774030b1d43ba35b3cc7e886e7b9",
+      "output": "c305392078fae7c6918101cdcb11736757f8674a7331ca0644327ed66530f088"
+    },
+    "src/gen/types/PushTestResult.ts": {
+      "source": "a12d775a1a20c0d31c0ae7dac76eb13c72f6a1cb2b431efb23052246cb7b1ee2",
+      "output": "ae1cbc2b896f6b15b23c74754f068ae0e518574a854bf7c6f08f08fe689b59aa"
+    },
     "src/gen/types/QuotaRule.ts": {
       "source": "78ebad79e08febb5a497d56e4a56d76b32e0ea3b9a76a2152fc784d9ddd4f5aa",
       "output": "8fb18292dc45d48f28f9fd90766652601489669137a20338775ca74252e34b39"
@@ -426,8 +474,8 @@
       "output": "ffa54fc554f1a31532ce0e4e4cb84b4b5fcdeb6e1ef1373538474f44bb289877"
     },
     "src/gen/types/index.ts": {
-      "source": "6bb884edb2c5373baebc1c94d0750854492540612aad9f95ffaf35aca6b6d325",
-      "output": "2c10c22f0f6f871be89abd473ec6fe2044988b8d46e29c2950068cab48e2c1f0"
+      "source": "d9aa8c6b98711e413d9bb7aee09a2d0c40ccc792ab15876cb03054b7c7187563",
+      "output": "31a21e736e356d3f8ebb9cf623c5c715a814af1436066402f5e4cd1e200d9df6"
     }
   }
 }

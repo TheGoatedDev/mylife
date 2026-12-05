@@ -44,6 +44,8 @@ export const blocks = pgTable(
 		endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
 		pinned: boolean("pinned").notNull().default(true),
 		source: blockSource("source").notNull().default("manual"),
+		/** The start time a reminder was sent for; a block moved to a new start is reminded again. */
+		notifiedStartsAt: timestamp("notified_starts_at", { withTimezone: true }),
 		...timestamps,
 	},
 	(t) => [index("blocks_user_starts").on(t.userId, t.startsAt)],

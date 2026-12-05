@@ -8,6 +8,7 @@ import { blockRoutes } from "@/modules/blocks";
 import { calendarInRoutes } from "@/modules/calendar-in";
 import { calendarOutRoutes, icsFeed } from "@/modules/calendar-out";
 import { planningRoutes } from "@/modules/planning";
+import { pushRoutes } from "@/modules/push";
 import { ruleRoutes } from "@/modules/rules";
 import { settingsRoutes } from "@/modules/settings";
 import { onError, validationHook } from "@/shared/http";
@@ -23,6 +24,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 		c.set("db", deps.db);
 		c.set("auth", deps.auth);
 		c.set("config", deps.config);
+		c.set("pusher", deps.pusher);
 		await next();
 	});
 	app.onError(onError);
@@ -41,6 +43,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/", icsFeed);
 	app.route("/v1", ruleRoutes);
 	app.route("/v1", planningRoutes);
+	app.route("/v1", pushRoutes);
 
 	if (exposeSpec) app.doc31("/openapi.json", openApiInfo);
 	return app;

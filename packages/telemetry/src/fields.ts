@@ -45,6 +45,11 @@ export interface EventFields {
 	"app.busy_event.count": number;
 	// Calendar out (feed for Proton). Never record the token.
 	"app.ics_out.block_count": number;
+	// Push reminders
+	"app.push.due_count": number;
+	"app.push.sent_count": number;
+	"app.push.failed_count": number;
+	"app.push.expired_removed_count": number;
 	// Rules
 	"app.rule.id": string;
 	"app.rule.type":
