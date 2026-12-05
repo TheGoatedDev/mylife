@@ -29,7 +29,8 @@ export function telemetry(): [serverSpan: MiddlewareHandler, rootEvent: Middlewa
 			// Origin and path only: query strings never reach the backend.
 			getUrlFull: (c) => {
 				const url = new URL(c.req.url);
-				return `${url.origin}${url.pathname}`;
+				// The feed token in /ics/<token>.ics is a credential: never send it to the telemetry backend.
+				return `${url.origin}${url.pathname.replace(/^\/ics\/[^/]+/, "/ics/{token}")}`;
 			},
 		}),
 		root,

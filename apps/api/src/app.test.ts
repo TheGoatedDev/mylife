@@ -10,7 +10,7 @@ beforeAll(async () => {
 	const db = await createTestDb();
 	const auth = createAuth(db, { secret: "test-secret-test-secret-test-secret-123", baseURL: BASE });
 	await createOwner(auth, { email: "owner@example.com", password: "correct-horse-battery", name: "Owner" });
-	app = createApp({ db, auth, config: { icsAllowHttp: false } });
+	app = createApp({ db, auth, config: { icsAllowHttp: false, publicUrl: "http://localhost:5173" } });
 });
 
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
