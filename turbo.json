@@ -30,7 +30,7 @@
 		"test:e2e": {
 			"dependsOn": ["^generate"],
 			"cache": false,
-			"passThroughEnv": ["E2E_DATABASE_URL", "CI"]
+			"passThroughEnv": ["E2E_DATABASE_URL", "E2E_BASE_URL", "CI"]
 		}
 	}
 }

@@ -5,13 +5,15 @@ import { serveFixtures } from "./fixtures/serve";
 export const FIXTURE_PORT = 5199;
 
 export default async function globalSetup() {
-	execSync("pnpm --filter @mylife/api e2e:reset", {
-		stdio: "inherit",
-		env: {
-			...process.env,
-			DATABASE_URL: process.env.E2E_DATABASE_URL ?? "postgres://mylife:mylife@localhost:5433/mylife_e2e",
-		},
-	});
+	// Against a running server, the database was reset before that server started.
+	if (!process.env.E2E_BASE_URL)
+		execSync("pnpm --filter @mylife/api e2e:reset", {
+			stdio: "inherit",
+			env: {
+				...process.env,
+				DATABASE_URL: process.env.E2E_DATABASE_URL ?? "postgres://mylife:mylife@localhost:5433/mylife_e2e",
+			},
+		});
 	// The API fetches the Proton-like feed from here; returned function is the teardown.
 	return serveFixtures(FIXTURE_PORT);
 }

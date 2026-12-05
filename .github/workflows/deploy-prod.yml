@@ -1,0 +1,51 @@
+name: Deploy production
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy (an older tag rolls back)
+        required: true
+      reason:
+        description: Why
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  resolve-release:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        run: echo "tag=${{ github.event.release.tag_name || inputs.tag }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - name: Summary
+        run: |
+          {
+            echo "### Deploying ${{ steps.tag.outputs.tag }} to production"
+            echo "- By: $GITHUB_ACTOR"
+            echo "- Reason: ${{ inputs.reason || 'release published' }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: resolve-release
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      environment: prod
+      name: production
+      checkout_ref: ${{ needs.resolve-release.outputs.tag }}
+    secrets:
+      COOLIFY_TOKEN: ${{ secrets.PROD_COOLIFY_TOKEN }}
