@@ -1,7 +1,7 @@
 import type { Block, BlockType } from "@mylife/api-client";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { WeekGrid } from "./week-grid";
+import { byStartThenLongest, stackLayout, WeekGrid } from "./week-grid";
 
 const type: BlockType = {
 	id: "t",
@@ -43,5 +43,16 @@ describe("WeekGrid", () => {
 		expect(pending.disabled).toBe(true);
 		expect(pending.getAttribute("aria-label")).toMatch(/saving/);
 		expect((screen.getByRole("button", { name: /^Workout 12:00–13:00/ }) as HTMLButtonElement).disabled).toBe(false);
+	});
+});
+
+describe("stackLayout", () => {
+	const s = (from: number, to: number) => ({ start: new Date(2027, 0, 4, from), end: new Date(2027, 0, 4, to) });
+	it("puts the longer block underneath when two start together, whatever order they arrive in", () => {
+		const pad = s(8, 9);
+		const work = s(8, 12);
+		const sorted = [pad, work].sort(byStartThenLongest);
+		expect(sorted).toEqual([work, pad]);
+		expect(stackLayout(sorted)).toEqual(["under", "stack"]);
 	});
 });

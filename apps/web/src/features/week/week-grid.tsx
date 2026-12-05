@@ -149,7 +149,7 @@ export function WeekGrid({
 				const inDay = shown
 					.map((b) => ({ b, place: placeInDay(b.span.start, b.span.end, day, grid) }))
 					.filter((x): x is { b: (typeof shown)[number]; place: { top: number; height: number } } => Boolean(x.place))
-					.sort((x, y) => x.b.span.start.getTime() - y.b.span.start.getTime());
+					.sort((x, y) => byStartThenLongest(x.b.span, y.b.span));
 				const stacked = stackLayout(inDay.map((x) => x.b.span));
 				return (
 					<section
@@ -202,7 +202,8 @@ export function WeekGrid({
 								<div
 									key={`busy-${s.start.toISOString()}`}
 									className={cn(
-										"pointer-events-none absolute inset-x-0 overflow-hidden rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 py-0.5 text-2xs leading-tight text-cream-400",
+										// Above blocks so a meeting stays visible over Work; below plan ghosts (z-10).
+										"pointer-events-none absolute inset-x-0 z-[5] overflow-hidden rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 py-0.5 text-2xs leading-tight text-cream-400",
 										short && "flex items-baseline gap-1 pt-px pb-0",
 									)}
 									style={{ top: place.top, height: place.height - 2 }}
@@ -289,6 +290,10 @@ function CreatePreview({ span, day, grid, type }: { span: Span; day: Date; grid:
 		</div>
 	);
 }
+
+/** Earlier first; on a tie the longer block first, so it sits underneath (Work under a walking pad starting with it). */
+export const byStartThenLongest = (a: Span, b: Span) =>
+	a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime();
 
 /** A block that starts while an earlier one is still running sits on the right ("stack"); the earlier one makes room ("under"). */
 export function stackLayout(spans: Span[]): ("stack" | "under" | undefined)[] {
