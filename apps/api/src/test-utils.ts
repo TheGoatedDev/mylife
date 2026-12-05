@@ -11,7 +11,7 @@ type TestResponse = Omit<Response, "json"> & { json(): Promise<any> };
 export async function setupApp() {
 	const db = await createTestDb();
 	const auth = createAuth(db, { secret: "test-secret-test-secret-test-secret-123", baseURL: BASE });
-	const app = createApp({ db, auth, config: { icsAllowHttp: true } });
+	const app = createApp({ db, auth, config: { icsAllowHttp: true, publicUrl: BASE } });
 	const as = async (email: string) => {
 		await createOwner(auth, { email, password: "correct-horse-battery", name: email });
 		const res = await app.request("/api/auth/sign-in/email", {

@@ -577,6 +577,39 @@
           "allDay"
         ]
       },
+      "CalendarOutStatus": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "CalendarOutLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Shown once: only a hash of the token is stored"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "createdAt"
+        ]
+      },
       "RuleList": {
         "type": "object",
         "properties": {
@@ -1854,6 +1887,90 @@
           },
           "422": {
             "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calendar-out": {
+      "get": {
+        "operationId": "getCalendarOut",
+        "summary": "Whether the subscribable feed link is on",
+        "tags": [
+          "calendar-out"
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOutStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCalendarOut",
+        "summary": "Turn the feed link off",
+        "tags": [
+          "calendar-out"
+        ],
+        "responses": {
+          "204": {
+            "description": "Turned off"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calendar-out/token": {
+      "post": {
+        "operationId": "createCalendarOutLink",
+        "summary": "Make a new feed link (the old one stops working)",
+        "tags": [
+          "calendar-out"
+        ],
+        "responses": {
+          "201": {
+            "description": "New link, shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOutLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/problem+json": {
                 "schema": {

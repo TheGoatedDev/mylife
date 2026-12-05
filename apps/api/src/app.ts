@@ -6,6 +6,7 @@ import { requestId } from "hono/request-id";
 import { blockTypeRoutes } from "@/modules/block-types";
 import { blockRoutes } from "@/modules/blocks";
 import { calendarInRoutes } from "@/modules/calendar-in";
+import { calendarOutRoutes, icsFeed } from "@/modules/calendar-out";
 import { planningRoutes } from "@/modules/planning";
 import { ruleRoutes } from "@/modules/rules";
 import { settingsRoutes } from "@/modules/settings";
@@ -36,6 +37,8 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/v1", blockTypeRoutes);
 	app.route("/v1", blockRoutes);
 	app.route("/v1", calendarInRoutes);
+	app.route("/v1", calendarOutRoutes);
+	app.route("/", icsFeed);
 	app.route("/v1", ruleRoutes);
 	app.route("/v1", planningRoutes);
 
