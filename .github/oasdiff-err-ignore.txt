@@ -1,0 +1,5 @@
+# oasdiff breaking-change exceptions. One line per accepted change, with the reason in the PR.
+# 2026-12: quota rule type (slice 5). Only our generated client reads /v1/rules; nothing is deployed yet.
+GET /v1/rules added `subschema #5` to the `data/items/params` response property `oneOf` list for the response status `200`
+POST /v1/rules added `subschema #5` to the `params` response property `oneOf` list for the response status `201`
+PUT /v1/rules/{id} added `subschema #5` to the `params` response property `oneOf` list for the response status `200`
