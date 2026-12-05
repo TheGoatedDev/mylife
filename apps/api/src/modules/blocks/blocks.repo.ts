@@ -1,6 +1,6 @@
 import type { Block, BlockInput, BlockPatch } from "@mylife/contracts";
 import { blocks, type Db } from "@mylife/db";
-import { and, asc, eq, gt, lt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
 
 type Row = typeof blocks.$inferSelect;
 const toApi = (r: Row): Block => ({
@@ -49,6 +49,8 @@ export async function updateBlock(db: Db, userId: string, id: string, patch: Blo
 	const [row] = await db
 		.update(blocks)
 		.set({
+			// Moving or changing a block by hand pins it: "Plan week" never touches it again.
+			pinned: true,
 			...(patch.blockTypeId && { blockTypeId: patch.blockTypeId }),
 			...(patch.startsAt && { startsAt: new Date(patch.startsAt) }),
 			...(patch.endsAt && { endsAt: new Date(patch.endsAt) }),
@@ -61,4 +63,37 @@ export async function updateBlock(db: Db, userId: string, id: string, patch: Blo
 export async function deleteBlock(db: Db, userId: string, id: string) {
 	const rows = await db.delete(blocks).where(owned(userId, id)).returning({ id: blocks.id });
 	return rows.length > 0;
+}
+
+/** Applies a plan: removes the given future solver blocks and inserts new (unpinned) solver blocks, atomically. */
+export async function replaceSolverBlocks(
+	db: Db,
+	userId: string,
+	removeIds: string[],
+	items: { blockTypeId: string; start: Date; end: Date }[],
+) {
+	await db.transaction(async (tx) => {
+		if (removeIds.length)
+			await tx
+				.delete(blocks)
+				.where(
+					and(
+						eq(blocks.userId, userId),
+						eq(blocks.source, "solver"),
+						eq(blocks.pinned, false),
+						inArray(blocks.id, removeIds),
+					),
+				);
+		if (items.length)
+			await tx.insert(blocks).values(
+				items.map((i) => ({
+					userId,
+					blockTypeId: i.blockTypeId,
+					startsAt: i.start,
+					endsAt: i.end,
+					pinned: false,
+					source: "solver" as const,
+				})),
+			);
+	});
 }

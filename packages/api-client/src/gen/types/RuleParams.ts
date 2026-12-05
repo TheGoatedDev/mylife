@@ -15,6 +15,20 @@ export const ruleParamsDaysEnum = {
 
 export type RuleParamsDaysEnumKey = (typeof ruleParamsDaysEnum)[keyof typeof ruleParamsDaysEnum]
 
+export const ruleParamsUnitEnum = {
+  blocks: 'blocks',
+  minutes: 'minutes',
+} as const;
+
+export type RuleParamsUnitEnumKey = (typeof ruleParamsUnitEnum)[keyof typeof ruleParamsUnitEnum]
+
+export const ruleParamsPeriodEnum = {
+  week: 'week',
+  day: 'day',
+} as const;
+
+export type RuleParamsPeriodEnumKey = (typeof ruleParamsPeriodEnum)[keyof typeof ruleParamsPeriodEnum]
+
 export type RuleParams = {
   type: 'follows';
   /**
@@ -76,6 +90,24 @@ export type RuleParams = {
    */
   end: string;
   hard: boolean;
+} | {
+  type: 'quota';
+  /**
+   * @minLength 1
+   */
+  blockTypeId: string;
+  /**
+   * @minimum 1
+   * @maximum 10080
+   */
+  amount: number;
+  unit: RuleParamsUnitEnumKey;
+  period: RuleParamsPeriodEnumKey;
+  /**
+   * @minimum 1
+   * @maximum 99
+   */
+  priority: number;
 } | {
   type: 'overlap-allow';
   /**

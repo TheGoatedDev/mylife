@@ -1,4 +1,5 @@
 import { BUSY, type Rule, type RuleViolation, weekdays } from "@mylife/contracts";
+import { localDay } from "./time";
 
 export type Span = { start: Date; end: Date };
 export type Placed = Span & { id: string; blockTypeId: string };
@@ -27,24 +28,10 @@ export function companionsFor(
 	return out;
 }
 
-/** Weekday key and minutes since midnight of an instant, on the owner's wall clock. */
+/** Weekday, minutes since midnight and "HH:MM" of an instant on the owner's wall clock. */
 function local(d: Date, timezone: string) {
-	const parts = Object.fromEntries(
-		new Intl.DateTimeFormat("en-GB", {
-			timeZone: timezone,
-			weekday: "short",
-			hour: "2-digit",
-			minute: "2-digit",
-			hourCycle: "h23",
-		})
-			.formatToParts(d)
-			.map((p) => [p.type, p.value]),
-	);
-	return {
-		day: (parts.weekday as string).toLowerCase().slice(0, 3) as (typeof weekdays)[number],
-		min: Number(parts.hour) * 60 + Number(parts.minute),
-		hm: `${parts.hour}:${parts.minute}`,
-	};
+	const l = localDay(d, timezone);
+	return { ...l, hm: `${String(Math.floor(l.min / 60)).padStart(2, "0")}:${String(l.min % 60).padStart(2, "0")}` };
 }
 
 const dayLabel = (d: string) => d.charAt(0).toUpperCase() + d.slice(1);

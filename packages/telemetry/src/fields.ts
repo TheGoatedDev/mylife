@@ -45,7 +45,16 @@ export interface EventFields {
 	"app.busy_event.count": number;
 	// Rules
 	"app.rule.id": string;
-	"app.rule.type": "follows" | "precedes" | "gap" | "window" | "overlap-allow";
+	"app.rule.type": "follows" | "precedes" | "gap" | "window" | "overlap-allow" | "quota";
 	"app.rules.violation_count": number;
 	"app.blocks.companion_count": number;
+	// Solver ("Plan week")
+	"app.solver.duration_ms": number;
+	"app.solver.placed_count": number;
+	"app.solver.removed_count": number;
+	"app.solver.unfit_count": number;
+	"app.solver.stacked_count": number;
+	"app.solver.horizon_days": number;
+	"app.solver.goal_count": number;
+	"app.plan.hash_matched": boolean;
 }
