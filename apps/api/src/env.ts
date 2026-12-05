@@ -8,6 +8,8 @@ export const env = createEnv({
 		BETTER_AUTH_URL: z.url(),
 		PORT: z.coerce.number().default(3000),
 		NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+		/** Allow http:// calendar links (local fixtures in dev and E2E). Never set in production. */
+		ICS_ALLOW_HTTP: z.stringbool().default(false),
 	},
 	runtimeEnv: process.env,
 	emptyStringAsUndefined: true,
