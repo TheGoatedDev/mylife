@@ -34,3 +34,14 @@ test("public sign-up is refused", async ({ request }) => {
 	});
 	expect(res.status()).toBeGreaterThanOrEqual(400);
 });
+
+test("sign-in page has no axe violations, including the error state", async ({ page }) => {
+	const { expectNoAxeViolations } = await import("./axe");
+	await page.goto("/login");
+	await expectNoAxeViolations(page, "sign in");
+	await page.getByLabel("Email").fill(OWNER.email);
+	await page.getByLabel("Password").fill("wrong-password");
+	await page.getByRole("button", { name: "Sign in" }).click();
+	await expect(page.getByRole("alert")).toBeVisible();
+	await expectNoAxeViolations(page, "sign in with error");
+});

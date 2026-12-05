@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    # main has no required checks yet; when it does, swap this for a dorny/paths-filter step.
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck and unit tests
+        run: pnpm turbo run typecheck test --affected
+      - name: Generated API client matches the code
+        run: pnpm generate:check
+      - name: Spec from the base branch
+        id: base-spec
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if git show "origin/${{ github.base_ref }}:packages/api-client/openapi.json" > "$RUNNER_TEMP/base-openapi.json" 2>/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No spec on the base branch yet; skipping the breaking-change check."
+          fi
+      - name: No breaking changes in /v1
+        if: ${{ steps.base-spec.outputs.exists == 'true' }}
+        uses: oasdiff/oasdiff-action/breaking@v0.2.4
+        with:
+          base: ${{ runner.temp }}/base-openapi.json
+          revision: packages/api-client/openapi.json
+          fail-on: ERR
+
+  # Temporary: E2E runs here until review environments exist (slice 9), then moves to deploy-review.yml.
+  e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mylife
+          POSTGRES_PASSWORD: mylife
+          POSTGRES_DB: mylife
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mylife"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgres://mylife:mylife@localhost:5432/mylife_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter @mylife/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium
+        if: ${{ steps.pw-cache.outputs.cache-hit != 'true' }}
+        run: pnpm --filter @mylife/web exec playwright install --with-deps chromium
+      - name: Install Chromium system deps
+        if: ${{ steps.pw-cache.outputs.cache-hit == 'true' }}
+        run: pnpm --filter @mylife/web exec playwright install-deps chromium
+      - name: E2E (incl. axe scans)
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7

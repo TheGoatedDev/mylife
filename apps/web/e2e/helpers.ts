@@ -37,5 +37,5 @@ export async function choosePlaceType(page: Page, name: string) {
 	await expect(page.getByRole("combobox", { name: "Drag on the grid to place" })).toHaveText(name);
 }
 
-/** Block button by its accessible name prefix, e.g. "Workout, Mon 4 17:30 to 18:30". */
+/** Block button by its accessible name prefix, e.g. "Workout 17:30–18:30, Mon 4". */
 export const block = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name}\\.`) });

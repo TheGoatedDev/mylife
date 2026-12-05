@@ -54,7 +54,7 @@ export default defineConfig({
 			timeout: 60_000,
 		},
 		{
-			command: "pnpm vite --port 5180 --strictPort",
+			command: "pnpm vite --port 5180 --strictPort --bypass-lock", // dev server may run alongside on 5173
 			url: WEB,
 			env: { API_URL: `http://localhost:${API_PORT}` },
 			reuseExistingServer: false,

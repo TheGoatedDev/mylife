@@ -145,7 +145,8 @@ export function WeekGrid({ days, today, grid, blocks, types, placeType, onCreate
 							const type = types.get(b.blockTypeId);
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
-							const label = `${type?.name ?? "Block"}, ${format(b.span.start, "EEE d")} ${time(b.span.start)} to ${time(b.span.end)}. Edit`;
+							// Visible text first (WCAG 2.5.3 Label in Name), then the day.
+							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}. Edit`;
 							return (
 								<button
 									key={b.id}
@@ -171,7 +172,7 @@ export function WeekGrid({ days, today, grid, blocks, types, placeType, onCreate
 											<strong className={cn("block font-semibold", size === "long" ? "break-words" : "truncate")}>
 												{type?.name ?? "Block"}
 												{b.pinned && <Pin className="ml-1 inline size-2.5 align-[-1px]" aria-hidden />}
-											</strong>
+											</strong>{" "}
 											<span className={cn("block opacity-85", size === "long" ? "break-words" : "truncate")}>
 												{size === "one" ? time(b.span.start) : `${time(b.span.start)}–${time(b.span.end)}`}
 											</span>

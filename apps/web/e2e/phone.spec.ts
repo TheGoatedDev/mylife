@@ -17,3 +17,10 @@ test("the phone shows today's blocks", async ({ page, request }) => {
 	await expect(today).toContainText("1 h planned of 16 h");
 	await expect(page.getByRole("region", { name: /January|February|December/ })).toHaveCount(0);
 });
+
+test("the phone today view has no axe violations", async ({ page }) => {
+	const { expectNoAxeViolations } = await import("./axe");
+	await page.goto("/");
+	await expect(page.getByRole("region", { name: "Today" })).toBeVisible();
+	await expectNoAxeViolations(page, "phone today");
+});
