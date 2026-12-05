@@ -5,7 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 export type AuthOptions = { secret: string; baseURL: string };
 
-// Single-user app: sign-up is off; the owner account is created by scripts/create-owner.ts.
+// Single-user app: sign-up is off; the owner account is created with createOwner().
 export function createAuth(db: Db, { secret, baseURL }: AuthOptions) {
 	return betterAuth({
 		secret,
@@ -17,3 +17,5 @@ export function createAuth(db: Db, { secret, baseURL }: AuthOptions) {
 	});
 }
 export type Auth = ReturnType<typeof createAuth>;
+
+export { createOwner } from "./create-owner";

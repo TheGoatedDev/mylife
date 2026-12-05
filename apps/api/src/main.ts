@@ -1,8 +1,8 @@
 import { serve } from "@hono/node-server";
+import { createAuth } from "@mylife/auth/server";
 import { createDb } from "@mylife/db";
 import { createApp } from "./app";
 import { env } from "./env";
-import { createAuth } from "./shared/auth";
 
 const db = createDb(env.DATABASE_URL);
 const auth = createAuth(db, { secret: env.BETTER_AUTH_SECRET, baseURL: env.BETTER_AUTH_URL });

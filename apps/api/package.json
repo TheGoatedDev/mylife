@@ -17,11 +17,10 @@
 	"dependencies": {
 		"@hono/node-server": "^2.1.11",
 		"@hono/zod-openapi": "^1.6.4",
+		"@mylife/auth": "workspace:*",
 		"@mylife/contracts": "workspace:*",
 		"@mylife/db": "workspace:*",
-		"@paralleldrive/cuid2": "^3.3.0",
 		"@t3-oss/env-core": "^0.13.11",
-		"better-auth": "^1.7.29",
 		"drizzle-orm": "^0.45.4",
 		"hono": "^4.13.23",
 		"zod": "^4.6.7"

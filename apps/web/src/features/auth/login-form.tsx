@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { authClient } from "@mylife/auth/client";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -7,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Moon } from "@/features/week/moon";
-import { authClient } from "@/lib/auth-client";
 
 const loginSchema = z.object({
 	email: z.email("Enter a valid email"),

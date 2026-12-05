@@ -1,4 +1,4 @@
-import type { Auth } from "./auth";
+import type { Auth } from "./server";
 
 // Mirrors Better Auth's own sign-up: hash, create user, link credential account.
 export async function createOwner(

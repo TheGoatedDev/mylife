@@ -1,6 +1,6 @@
+import { authClient } from "@mylife/auth/client";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/features/shell/app-shell";
-import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_app")({
 	beforeLoad: async ({ location }) => {

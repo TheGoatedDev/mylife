@@ -1,7 +1,7 @@
+import { authClient } from "@mylife/auth/client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { LoginForm } from "@/features/auth/login-form";
-import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/login")({
 	validateSearch: z.object({ redirect: z.string().optional() }),

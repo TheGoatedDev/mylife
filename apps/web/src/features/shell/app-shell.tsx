@@ -1,9 +1,9 @@
+import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import { CalendarDays, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Moon } from "@/features/week/moon";
-import { authClient } from "@/lib/auth-client";
 
 // Only built screens appear in the nav; Rules, Block types, Goals and Settings arrive in later slices.
 export function AppShell({ children }: { children: ReactNode }) {

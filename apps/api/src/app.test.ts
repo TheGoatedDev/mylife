@@ -1,8 +1,7 @@
+import { createAuth, createOwner } from "@mylife/auth/server";
 import { createTestDb } from "@mylife/db/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./app";
-import { createAuth } from "./shared/auth";
-import { createOwner } from "./shared/create-owner";
 
 const BASE = "http://localhost:5173";
 let app: ReturnType<typeof createApp>;

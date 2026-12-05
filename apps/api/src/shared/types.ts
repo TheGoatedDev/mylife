@@ -1,5 +1,5 @@
+import type { Auth } from "@mylife/auth/server";
 import type { Db } from "@mylife/db";
-import type { Auth } from "./auth";
 
 export type Deps = { db: Db; auth: Auth };
 export type SessionUser = Auth["$Infer"]["Session"]["user"];
