@@ -10,4 +10,8 @@ export type Config = {
 /** `pusher` is absent when VAPID keys aren't set: push is off. */
 export type Deps = { db: Db; auth: Auth; config: Config; pusher?: Pusher };
 export type SessionUser = Auth["$Infer"]["Session"]["user"];
-export type AppEnv = { Variables: Deps & { requestId: string; user: SessionUser } };
+/** `mcpUser`: set only by in-process calls from the MCP server (`app.request(…, …, { mcpUser })`); HTTP can't set it. */
+export type AppEnv = {
+	Bindings: { mcpUser?: SessionUser };
+	Variables: Deps & { requestId: string; user: SessionUser };
+};

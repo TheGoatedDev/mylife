@@ -13,6 +13,8 @@ export type { CalendarFeed, CalendarFeedLastStatusEnumKey } from './CalendarFeed
 export type { CalendarFeedInput } from './CalendarFeedInput'
 export type { CalendarOutLink } from './CalendarOutLink'
 export type { CalendarOutStatus } from './CalendarOutStatus'
+export type { ConnectedClient } from './ConnectedClient'
+export type { ConnectedClientList } from './ConnectedClientList'
 export type { ContainerRule, ContainerRuleDaysEnumKey } from './ContainerRule'
 export type { FollowsRule } from './FollowsRule'
 export type { GapRule } from './GapRule'

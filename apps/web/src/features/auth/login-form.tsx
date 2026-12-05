@@ -22,11 +22,13 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
 
 	async function onSubmit(values: LoginValues) {
 		setError(null);
-		const { error } = await authClient.signIn.email(values);
+		const { data, error } = await authClient.signIn.email(values);
 		if (error) {
 			setError(error.status === 401 ? "Email or password is wrong." : "Couldn't sign in. Try again.");
 			return;
 		}
+		// Signing in during an app's OAuth flow: carry on to the consent page.
+		if (data?.redirect && data.url) return window.location.assign(data.url);
 		await navigate({ to: redirectTo });
 	}
 
