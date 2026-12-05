@@ -10,6 +10,12 @@ import { Switch } from "@/components/ui/switch";
 type Kind = RuleParams["type"];
 const kinds: { kind: Kind; label: string; hint: string }[] = [
 	{ kind: "quota", label: "Goal", hint: "How much of a block type “Plan week” should fit in." },
+	{ kind: "container", label: "Container", hint: "A frame like Work that “Plan week” puts on set days and hours." },
+	{
+		kind: "repeat-inside",
+		label: "Repeat inside",
+		hint: "Fill a container with blocks and breaks (walking pad in Work).",
+	},
 	{ kind: "follows", label: "Follows", hint: "Placing one block adds another right after it." },
 	{ kind: "precedes", label: "Comes before", hint: "Placing one block adds another right before it." },
 	{ kind: "gap", label: "Keep apart", hint: "Two block types need time between them." },
@@ -32,7 +38,12 @@ type Draft = {
 	period: "week" | "day";
 	priority: number;
 	full: boolean;
+	lengthMin: number;
+	gapMaxMin: number;
+	cap: number;
 };
+
+const NONE = "none";
 
 const toParams = (d: Draft): unknown => {
 	switch (d.type) {
@@ -48,6 +59,25 @@ const toParams = (d: Draft): unknown => {
 			return { type: d.type, a: d.a, b: d.b, full: d.full };
 		case "quota":
 			return { type: d.type, blockTypeId: d.a, amount: d.amount, unit: d.unit, period: d.period, priority: d.priority };
+		case "container":
+			return {
+				type: d.type,
+				blockTypeId: d.a,
+				days: d.days,
+				start: d.start,
+				end: d.end,
+				cutBy: d.b && d.b !== NONE ? [d.b] : [],
+			};
+		case "repeat-inside":
+			return {
+				type: d.type,
+				blockTypeId: d.a,
+				containerTypeId: d.b,
+				lengthMin: d.lengthMin,
+				gapMin: d.gapMin,
+				gapMaxMin: d.gapMaxMin,
+				...(Number.isNaN(d.cap) ? {} : { capMinPerDay: d.cap }),
+			};
 	}
 };
 
@@ -58,6 +88,8 @@ const labels: Record<Kind, { a: string; b?: string; gap?: string }> = {
 	window: { a: "Block type" },
 	"overlap-allow": { a: "Let", b: "Overlap" },
 	quota: { a: "Block type" },
+	container: { a: "Block type", b: "Split by (optional)" },
+	"repeat-inside": { a: "Repeat", b: "Inside" },
 };
 
 export function RuleForm({
@@ -85,6 +117,9 @@ export function RuleForm({
 		period: "week",
 		priority: 1,
 		full: true,
+		lengthMin: 60,
+		gapMaxMin: 60,
+		cap: Number.NaN,
 	});
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [saving, setSaving] = useState(false);
@@ -92,7 +127,8 @@ export function RuleForm({
 	const l = labels[d.type];
 	// The form's "a"/"b"/"gapMin" map to differently named params per type; show errors on the field the user sees.
 	const field = (path: string) =>
-		({ blockTypeId: "a", followerTypeId: "b", precederTypeId: "b", minGapMin: "gapMin" })[path] ?? path;
+		({ blockTypeId: "a", followerTypeId: "b", precederTypeId: "b", containerTypeId: "b", minGapMin: "gapMin" })[path] ??
+		path;
 
 	const submit = async (e: { preventDefault(): void }) => {
 		e.preventDefault();
@@ -106,7 +142,7 @@ export function RuleForm({
 		await onSubmit(parsed.data).finally(() => setSaving(false));
 	};
 
-	const typeSelect = (id: string, key: "a" | "b", label: string, withBusy = false) => (
+	const typeSelect = (id: string, key: "a" | "b", label: string, withBusy = false, withNone = false) => (
 		<Field data-invalid={Boolean(errors[key])}>
 			<FieldLabel htmlFor={id}>{label}</FieldLabel>
 			<Select value={d[key]} onValueChange={(v) => set({ [key]: v })}>
@@ -120,6 +156,7 @@ export function RuleForm({
 						</SelectItem>
 					))}
 					{withBusy && <SelectItem value={BUSY}>Busy time (Proton)</SelectItem>}
+					{withNone && <SelectItem value={NONE}>None</SelectItem>}
 				</SelectContent>
 			</Select>
 			{errors[key] && <FieldError>{errors[key]}</FieldError>}
@@ -142,7 +179,11 @@ export function RuleForm({
 								className="mt-1 accent-[var(--tide)]"
 								checked={d.type === k.kind}
 								onChange={() => {
-									set({ type: k.kind, gapMin: k.kind === "gap" ? 60 : 0 });
+									set({
+										type: k.kind,
+										gapMin: k.kind === "gap" ? 60 : k.kind === "repeat-inside" ? 30 : 0,
+										...(k.kind === "container" && { b: NONE }),
+									});
 									setErrors({});
 								}}
 							/>
@@ -157,7 +198,7 @@ export function RuleForm({
 
 			<div className="grid gap-4 sm:grid-cols-2">
 				{typeSelect("rule-a", "a", l.a, d.type === "overlap-allow")}
-				{l.b && typeSelect("rule-b", "b", l.b, d.type === "overlap-allow")}
+				{l.b && typeSelect("rule-b", "b", l.b, d.type === "overlap-allow", d.type === "container")}
 				{l.gap && (
 					<Field data-invalid={Boolean(errors.gapMin)}>
 						<FieldLabel htmlFor="rule-gap">{l.gap}</FieldLabel>
@@ -241,7 +282,36 @@ export function RuleForm({
 				</div>
 			)}
 
-			{d.type === "window" && (
+			{d.type === "repeat-inside" && (
+				<div className="grid gap-4 sm:grid-cols-4">
+					{(
+						[
+							["lengthMin", "Block (minutes)", 15],
+							["gapMin", "Shortest break", 15],
+							["gapMaxMin", "Longest break", 15],
+							["cap", "Daily cap (optional)", 15],
+						] as const
+					).map(([key, label, step]) => (
+						<Field key={key} data-invalid={Boolean(errors[key === "cap" ? "capMinPerDay" : key])}>
+							<FieldLabel htmlFor={`rule-${key}`}>{label}</FieldLabel>
+							<Input
+								id={`rule-${key}`}
+								type="number"
+								inputMode="numeric"
+								step={step}
+								min={0}
+								value={Number.isNaN(d[key]) ? "" : d[key]}
+								onChange={(e) => set({ [key]: e.target.valueAsNumber })}
+							/>
+							{errors[key === "cap" ? "capMinPerDay" : key] && (
+								<FieldError>{errors[key === "cap" ? "capMinPerDay" : key]}</FieldError>
+							)}
+						</Field>
+					))}
+				</div>
+			)}
+
+			{(d.type === "window" || d.type === "container") && (
 				<div className="grid gap-4">
 					<fieldset>
 						<legend className="mb-2 text-sm font-medium">Days</legend>
@@ -288,11 +358,15 @@ export function RuleForm({
 							{errors.end && <FieldError>{errors.end}</FieldError>}
 						</Field>
 					</div>
-					<label htmlFor="rule-hard" className="flex items-center gap-3 text-sm font-medium">
-						<Switch id="rule-hard" checked={d.hard} onCheckedChange={(hard) => set({ hard })} />
-						Hard: warn when a block is placed outside it
-					</label>
-					<FieldDescription>Soft windows are preferences for “Plan week”; they never warn.</FieldDescription>
+					{d.type === "window" && (
+						<>
+							<label htmlFor="rule-hard" className="flex items-center gap-3 text-sm font-medium">
+								<Switch id="rule-hard" checked={d.hard} onCheckedChange={(hard) => set({ hard })} />
+								Hard: warn when a block is placed outside it
+							</label>
+							<FieldDescription>Soft windows are preferences for “Plan week”; they never warn.</FieldDescription>
+						</>
+					)}
 				</div>
 			)}
 

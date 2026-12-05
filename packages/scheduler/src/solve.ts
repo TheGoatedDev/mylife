@@ -25,7 +25,8 @@ export type Unfit = {
 };
 
 type Quota = Extract<Rule["params"], { type: "quota" }>;
-type Item = Span & { blockTypeId: string };
+/** `frame`: a container (Work) block; blocks of its cut-by types may sit inside it. */
+type Item = Span & { blockTypeId: string; frame?: boolean };
 
 const STEP = 15;
 const MIN = 60_000;
@@ -63,7 +64,19 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 		return w.days.includes(l.day) && l.min >= hm(w.start) && l.min + minutes(s) <= hm(w.end);
 	};
 
+	const containers = params.filter((p): p is Extract<Rule["params"], { type: "container" }> => p.type === "container");
+	const cuts = (container: string, typeId: string) =>
+		containers.some((c) => c.blockTypeId === container && c.cutBy.includes(typeId));
+
 	const placed: Item[] = [...fixed];
+	// 1. Container frames (Work 08:00-17:00) go in first, so goals plan around them.
+	for (const c of containers)
+		for (const date of weekDates) {
+			const start = instantAt(date, hm(c.start), timezone);
+			const kept = fixed.some((b) => b.blockTypeId === c.blockTypeId && localDay(b.start, timezone).date === date);
+			if (c.days.includes(localDay(start, timezone).day) && start >= now && !kept)
+				placed.push({ blockTypeId: c.blockTypeId, start, end: instantAt(date, hm(c.end), timezone), frame: true });
+		}
 	const proposed: Proposed[] = [];
 	const unfit: Unfit[] = [];
 
@@ -80,6 +93,7 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 		let stacked = false;
 		for (const other of [...placed, ...extra]) {
 			if (overlaps(item, other)) {
+				if (other.frame && cuts(other.blockTypeId, item.blockTypeId)) continue; // Lunch may sit inside Work
 				if (!mayOverlap(item, other, other.blockTypeId)) return { ok: false, stacked: false };
 				// Stacking means doing both at once: only full containment counts (a partial overlap is allowed, not preferred).
 				if (other.start <= item.start && item.end <= other.end) stacked = true;
@@ -99,7 +113,7 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 
 	const credit = (q: Quota, dates: string[]) =>
 		placed
-			.filter((b) => b.blockTypeId === q.blockTypeId && dates.includes(localDay(b.start, timezone).date))
+			.filter((b) => !b.frame && b.blockTypeId === q.blockTypeId && dates.includes(localDay(b.start, timezone).date))
 			.reduce((sum, b) => sum + (q.unit === "blocks" ? 1 : minutes(b)), 0);
 
 	const goals = rules
@@ -109,7 +123,9 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 
 	for (const { r } of goals) {
 		const q = r.params;
-		const scopes = q.period === "week" ? [weekDates] : weekDates.map((d) => [d]);
+		const onDay = (d: string) => !q.days || q.days.includes(localDay(instantAt(d, 12 * 60, timezone), timezone).day);
+		const days = weekDates.filter(onDay);
+		const scopes = q.period === "week" ? [days] : days.map((d) => [d]);
 		for (const dates of scopes) {
 			let missing = q.amount - credit(q, dates);
 			while (missing > 0) {
@@ -132,6 +148,46 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 					period: q.period,
 					...(q.period === "day" && { date: dates[0] }),
 				});
+		}
+	}
+
+	// 2. Cut each container frame around the blocks inside it (Work 08-12 and 13-17 around Lunch).
+	for (const frame of placed.filter((b) => b.frame)) {
+		const holes = placed
+			.filter((b) => !b.frame && cuts(frame.blockTypeId, b.blockTypeId) && overlaps(b, frame))
+			.sort((a, b) => a.start.getTime() - b.start.getTime());
+		const segments: Item[] = [];
+		let from = frame.start;
+		for (const h of [...holes, { start: frame.end, end: frame.end }]) {
+			if (minutes({ start: from, end: h.start }) >= STEP) segments.push({ ...frame, start: from, end: h.start });
+			if (h.end > from) from = h.end;
+		}
+		placed.splice(placed.indexOf(frame), 1, ...segments);
+		proposed.push(...segments.map(({ frame: _, ...seg }) => ({ ...seg, stacked: false })));
+	}
+
+	// 3. Repeat-inside: fill each container segment (walking pad inside Work), shortest gap first.
+	for (const r of params.filter(
+		(p): p is Extract<Rule["params"], { type: "repeat-inside" }> => p.type === "repeat-inside",
+	)) {
+		const used = new Map<string, number>();
+		const segments = placed
+			.filter((b) => b.blockTypeId === r.containerTypeId)
+			.sort((a, b) => a.start.getTime() - b.start.getTime());
+		for (const seg of segments) {
+			const date = localDay(seg.start, timezone).date;
+			let t = seg.start;
+			while (t.getTime() + r.lengthMin * MIN <= seg.end.getTime()) {
+				if (r.capMinPerDay && (used.get(date) ?? 0) + r.lengthMin > r.capMinPerDay) break;
+				const item: Item = { blockTypeId: r.blockTypeId, start: t, end: new Date(t.getTime() + r.lengthMin * MIN) };
+				if (fits(item, []).ok) {
+					placed.push(item);
+					proposed.push({ ...item, stacked: true });
+					used.set(date, (used.get(date) ?? 0) + r.lengthMin);
+					// Gaps run past gapMaxMin only where lunch or busy time forces it.
+					t = new Date(item.end.getTime() + r.gapMin * MIN);
+				} else t = new Date(t.getTime() + STEP * MIN);
+			}
 		}
 	}
 	return { proposed, unfit };

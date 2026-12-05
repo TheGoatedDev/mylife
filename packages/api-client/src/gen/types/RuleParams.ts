@@ -3,11 +3,13 @@
 * Do not edit manually.
 */
 
+import type { ContainerRule } from './ContainerRule'
 import type { FollowsRule } from './FollowsRule'
 import type { GapRule } from './GapRule'
 import type { OverlapAllowRule } from './OverlapAllowRule'
 import type { PrecedesRule } from './PrecedesRule'
 import type { QuotaRule } from './QuotaRule'
+import type { RepeatInsideRule } from './RepeatInsideRule'
 import type { WindowRule } from './WindowRule'
 
 export type RuleParams = FollowsRule & {
@@ -20,6 +22,10 @@ export type RuleParams = FollowsRule & {
   type: 'window';
 } | QuotaRule & {
   type: 'quota';
+} | ContainerRule & {
+  type: 'container';
+} | RepeatInsideRule & {
+  type: 'repeat-inside';
 } | OverlapAllowRule & {
   type: 'overlap-allow';
 }

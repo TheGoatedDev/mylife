@@ -10,7 +10,7 @@ export const BUSY = "busy";
 
 const pairDiffers = (r: { a: string; b: string }) => r.a !== r.b;
 
-/** Rule params per type. Container / repeat-inside (slice 6) join this union later. */
+/** Rule params per type. */
 export const ruleParamsSchema = z
 	.discriminatedUnion("type", [
 		// Placing `blockTypeId` adds `followerTypeId` right after it (after `gapMin`).
@@ -46,8 +46,44 @@ export const ruleParamsSchema = z
 				unit: z.enum(["blocks", "minutes"]),
 				period: z.enum(["week", "day"]),
 				priority: z.number().int().min(1).max(99),
+				/** Per-day goals only count these days (Lunch on weekdays). All days when absent. */
+				days: z.array(z.enum(weekdays)).min(1).optional(),
 			})
 			.meta({ id: "QuotaRule" }),
+		// A frame like Work: "Plan week" puts one `blockTypeId` block over start-end on `days`. Other blocks stay out
+		// unless they may overlap it; blocks of `cutBy` types (Lunch) go inside and split it into segments.
+		z
+			.object({
+				type: z.literal("container"),
+				blockTypeId: typeId,
+				days: z.array(z.enum(weekdays)).min(1, "Pick at least one day"),
+				start: time,
+				end: time,
+				cutBy: z.array(typeId).max(10),
+			})
+			.refine((c) => c.end > c.start, { path: ["end"], message: "End must be after start" })
+			.meta({ id: "ContainerRule" }),
+		// Fills every `containerTypeId` segment with `lengthMin` blocks of `blockTypeId`, `gapMin`-`gapMaxMin` apart
+		// (longer gaps only where lunch or busy time forces them), up to `capMinPerDay`.
+		z
+			.object({
+				type: z.literal("repeat-inside"),
+				blockTypeId: typeId,
+				containerTypeId: typeId,
+				lengthMin: minutes(240).min(15, "At least 15 minutes"),
+				gapMin: minutes(240),
+				gapMaxMin: minutes(480),
+				capMinPerDay: minutes(1440).min(15).optional(),
+			})
+			.refine((r) => r.gapMaxMin >= r.gapMin, {
+				path: ["gapMaxMin"],
+				message: "Longest gap can't be shorter than the shortest",
+			})
+			.refine((r) => r.blockTypeId !== r.containerTypeId, {
+				path: ["containerTypeId"],
+				message: "Pick a different block type",
+			})
+			.meta({ id: "RepeatInsideRule" }),
 		// Blocks of `a` and `b` (or busy time) may overlap. Any other overlap is a warning.
 		// With `full`, only when the `a` block sits entirely inside the `b` block (Bike within Project work, not half over it).
 		z

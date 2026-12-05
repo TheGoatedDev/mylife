@@ -17,6 +17,18 @@ export const quotaRulePeriodEnum = {
 
 export type QuotaRulePeriodEnumKey = (typeof quotaRulePeriodEnum)[keyof typeof quotaRulePeriodEnum]
 
+export const quotaRuleDaysEnum = {
+  mon: 'mon',
+  tue: 'tue',
+  wed: 'wed',
+  thu: 'thu',
+  fri: 'fri',
+  sat: 'sat',
+  sun: 'sun',
+} as const;
+
+export type QuotaRuleDaysEnumKey = (typeof quotaRuleDaysEnum)[keyof typeof quotaRuleDaysEnum]
+
 export type QuotaRule = {
   type: 'quota';
   /**
@@ -35,4 +47,5 @@ export type QuotaRule = {
    * @maximum 99
    */
   priority: number;
+  days?: QuotaRuleDaysEnumKey[];
 }

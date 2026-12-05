@@ -4,14 +4,24 @@ import { and, arrayContains, asc, eq } from "drizzle-orm";
 
 /** Every block type id a rule mentions (busy time is not a type). */
 export function typeIdsOf(p: RuleParams): string[] {
-	const ids =
-		p.type === "follows"
-			? [p.blockTypeId, p.followerTypeId]
-			: p.type === "precedes"
-				? [p.blockTypeId, p.precederTypeId]
-				: p.type === "window" || p.type === "quota"
-					? [p.blockTypeId]
-					: [p.a, p.b];
+	const ids = (() => {
+		switch (p.type) {
+			case "follows":
+				return [p.blockTypeId, p.followerTypeId];
+			case "precedes":
+				return [p.blockTypeId, p.precederTypeId];
+			case "window":
+			case "quota":
+				return [p.blockTypeId];
+			case "container":
+				return [p.blockTypeId, ...p.cutBy];
+			case "repeat-inside":
+				return [p.blockTypeId, p.containerTypeId];
+			case "gap":
+			case "overlap-allow":
+				return [p.a, p.b];
+		}
+	})();
 	return [...new Set(ids.filter((id) => id !== BUSY))];
 }
 
