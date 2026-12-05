@@ -3,6 +3,7 @@ import {
 	type BlockList,
 	listBlocksSuspenseQueryOptions,
 	listBusyEventsSuspenseQueryOptions,
+	listRuleViolationsSuspenseQueryOptions,
 	useCreateBlock,
 	useDeleteBlock,
 	useListBlocksSuspense,
@@ -19,6 +20,8 @@ export const weekRange = (monday: Date) => {
 };
 export const weekBlocksQuery = (monday: Date) => listBlocksSuspenseQueryOptions({ query: weekRange(monday) });
 export const weekBusyQuery = (monday: Date) => listBusyEventsSuspenseQueryOptions({ query: weekRange(monday) });
+export const weekViolationsQuery = (monday: Date) =>
+	listRuleViolationsSuspenseQueryOptions({ query: weekRange(monday) });
 
 export type Span = { start: Date; end: Date };
 
@@ -33,7 +36,14 @@ export function useWeekBlocks(monday: Date) {
 		queryClient.setQueryData<BlockList>(queryKey, (old) => old && { ...old, data: change(old.data) });
 		return () => queryClient.setQueryData(queryKey, previous);
 	};
-	const settle = { onSettled: () => queryClient.invalidateQueries({ queryKey }) };
+	// Rules can add companions and change warnings, so refetch both after any change.
+	const settle = {
+		onSettled: () =>
+			Promise.all([
+				queryClient.invalidateQueries({ queryKey }),
+				queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rule-violations" }] }),
+			]),
+	};
 	const fail = (rollback: () => void) => (err: unknown) => {
 		rollback();
 		toast.error(problemMessage(err, "Couldn't save the block."));

@@ -1,0 +1,237 @@
+import type { BlockType } from "@mylife/api-client";
+import { BUSY, type RuleParams, ruleParamsSchema, weekdays } from "@mylife/contracts";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+
+type Kind = RuleParams["type"];
+const kinds: { kind: Kind; label: string; hint: string }[] = [
+	{ kind: "follows", label: "Follows", hint: "Placing one block adds another right after it." },
+	{ kind: "precedes", label: "Comes before", hint: "Placing one block adds another right before it." },
+	{ kind: "gap", label: "Keep apart", hint: "Two block types need time between them." },
+	{ kind: "window", label: "Time window", hint: "A block type belongs to certain hours and days." },
+	{ kind: "overlap-allow", label: "Can overlap", hint: "Two block types (or busy time) may run at the same time." },
+];
+
+/** Every field any rule type uses; the schema picks the ones for the chosen type. */
+type Draft = {
+	type: Kind;
+	a: string;
+	b: string;
+	gapMin: number;
+	days: string[];
+	start: string;
+	end: string;
+	hard: boolean;
+};
+
+const toParams = (d: Draft): unknown => {
+	switch (d.type) {
+		case "follows":
+			return { type: d.type, blockTypeId: d.a, followerTypeId: d.b, gapMin: d.gapMin };
+		case "precedes":
+			return { type: d.type, blockTypeId: d.a, precederTypeId: d.b, gapMin: d.gapMin };
+		case "gap":
+			return { type: d.type, a: d.a, b: d.b, minGapMin: d.gapMin };
+		case "window":
+			return { type: d.type, blockTypeId: d.a, days: d.days, start: d.start, end: d.end, hard: d.hard };
+		case "overlap-allow":
+			return { type: d.type, a: d.a, b: d.b };
+	}
+};
+
+const labels: Record<Kind, { a: string; b?: string; gap?: string }> = {
+	follows: { a: "When I place", b: "Add after it", gap: "Minutes between" },
+	precedes: { a: "When I place", b: "Add before it", gap: "Minutes between" },
+	gap: { a: "Keep", b: "Away from", gap: "At least (minutes)" },
+	window: { a: "Block type" },
+	"overlap-allow": { a: "Let", b: "Overlap" },
+};
+
+export function RuleForm({
+	types,
+	onSubmit,
+	onCancel,
+	serverError,
+}: {
+	types: BlockType[];
+	onSubmit: (params: RuleParams) => Promise<unknown>;
+	onCancel?: () => void;
+	serverError?: string;
+}) {
+	const [d, setD] = useState<Draft>({
+		type: "follows",
+		a: types[0]?.id ?? "",
+		b: types[1]?.id ?? "",
+		gapMin: 0,
+		days: ["mon", "tue", "wed", "thu", "fri"],
+		start: "09:00",
+		end: "17:00",
+		hard: true,
+	});
+	const [errors, setErrors] = useState<Record<string, string>>({});
+	const [saving, setSaving] = useState(false);
+	const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+	const l = labels[d.type];
+	// The form's "a"/"b"/"gapMin" map to differently named params per type; show errors on the field the user sees.
+	const field = (path: string) =>
+		({ blockTypeId: "a", followerTypeId: "b", precederTypeId: "b", minGapMin: "gapMin" })[path] ?? path;
+
+	const submit = async (e: { preventDefault(): void }) => {
+		e.preventDefault();
+		const parsed = ruleParamsSchema.safeParse(toParams(d));
+		if (!parsed.success) {
+			setErrors(Object.fromEntries(parsed.error.issues.map((i) => [field(String(i.path[0] ?? "")), i.message])));
+			return;
+		}
+		setErrors({});
+		setSaving(true);
+		await onSubmit(parsed.data).finally(() => setSaving(false));
+	};
+
+	const typeSelect = (id: string, key: "a" | "b", label: string, withBusy = false) => (
+		<Field data-invalid={Boolean(errors[key])}>
+			<FieldLabel htmlFor={id}>{label}</FieldLabel>
+			<Select value={d[key]} onValueChange={(v) => set({ [key]: v })}>
+				<SelectTrigger id={id} className="w-full" aria-invalid={Boolean(errors[key])}>
+					<SelectValue placeholder="Pick a block type" />
+				</SelectTrigger>
+				<SelectContent>
+					{types.map((t) => (
+						<SelectItem key={t.id} value={t.id}>
+							{t.name}
+						</SelectItem>
+					))}
+					{withBusy && <SelectItem value={BUSY}>Busy time (Proton)</SelectItem>}
+				</SelectContent>
+			</Select>
+			{errors[key] && <FieldError>{errors[key]}</FieldError>}
+		</Field>
+	);
+
+	return (
+		<form onSubmit={submit} noValidate className="grid gap-5">
+			<fieldset className="grid gap-2">
+				<legend className="mb-2 text-sm font-medium">Rule</legend>
+				<div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Rule">
+					{kinds.map((k) => (
+						<label
+							key={k.kind}
+							className="flex cursor-pointer gap-3 rounded-md border border-input p-3 text-sm has-checked:border-cream-200 has-focus-visible:outline-2 has-focus-visible:outline-ring"
+						>
+							<input
+								type="radio"
+								name="rule-kind"
+								className="mt-1 accent-[var(--tide)]"
+								checked={d.type === k.kind}
+								onChange={() => {
+									set({ type: k.kind, gapMin: k.kind === "gap" ? 60 : 0 });
+									setErrors({});
+								}}
+							/>
+							<span>
+								<span className="block font-semibold text-cream-100">{k.label}</span>
+								<span className="text-muted-foreground">{k.hint}</span>
+							</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+
+			<div className="grid gap-4 sm:grid-cols-2">
+				{typeSelect("rule-a", "a", l.a, d.type === "overlap-allow")}
+				{l.b && typeSelect("rule-b", "b", l.b, d.type === "overlap-allow")}
+				{l.gap && (
+					<Field data-invalid={Boolean(errors.gapMin)}>
+						<FieldLabel htmlFor="rule-gap">{l.gap}</FieldLabel>
+						<Input
+							id="rule-gap"
+							type="number"
+							inputMode="numeric"
+							step={15}
+							min={0}
+							value={Number.isNaN(d.gapMin) ? "" : d.gapMin}
+							onChange={(e) => set({ gapMin: e.target.valueAsNumber })}
+							aria-invalid={Boolean(errors.gapMin)}
+						/>
+						{errors.gapMin && <FieldError>{errors.gapMin}</FieldError>}
+					</Field>
+				)}
+			</div>
+
+			{d.type === "window" && (
+				<div className="grid gap-4">
+					<fieldset>
+						<legend className="mb-2 text-sm font-medium">Days</legend>
+						<div className="flex flex-wrap gap-2">
+							{weekdays.map((day) => (
+								<label
+									key={day}
+									className="flex h-9 min-w-12 cursor-pointer items-center justify-center rounded-md border border-input px-3 text-sm capitalize text-muted-foreground has-checked:border-cream-200 has-checked:text-cream-100 has-focus-visible:outline-2 has-focus-visible:outline-ring"
+								>
+									<input
+										type="checkbox"
+										className="sr-only"
+										checked={d.days.includes(day)}
+										onChange={(e) =>
+											set({ days: e.target.checked ? [...d.days, day] : d.days.filter((x) => x !== day) })
+										}
+									/>
+									{day}
+								</label>
+							))}
+						</div>
+						{errors.days && <FieldError>{errors.days}</FieldError>}
+					</fieldset>
+					<div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+						<Field>
+							<FieldLabel htmlFor="rule-start">From</FieldLabel>
+							<Input
+								id="rule-start"
+								type="time"
+								step={900}
+								value={d.start}
+								onChange={(e) => set({ start: e.target.value })}
+							/>
+						</Field>
+						<Field data-invalid={Boolean(errors.end)}>
+							<FieldLabel htmlFor="rule-end">To</FieldLabel>
+							<Input
+								id="rule-end"
+								type="time"
+								step={900}
+								value={d.end}
+								onChange={(e) => set({ end: e.target.value })}
+							/>
+							{errors.end && <FieldError>{errors.end}</FieldError>}
+						</Field>
+					</div>
+					<label htmlFor="rule-hard" className="flex items-center gap-3 text-sm font-medium">
+						<Switch id="rule-hard" checked={d.hard} onCheckedChange={(hard) => set({ hard })} />
+						Hard: warn when a block is placed outside it
+					</label>
+					<FieldDescription>Soft windows are preferences for “Plan week”; they never warn.</FieldDescription>
+				</div>
+			)}
+
+			{serverError && (
+				<p role="alert" className="rounded-md bg-amber-soft px-3 py-2 text-sm text-cream-100">
+					{serverError}
+				</p>
+			)}
+			<div className="flex gap-2">
+				<Button type="submit" disabled={saving}>
+					{saving ? "Saving…" : "Add rule"}
+				</Button>
+				{onCancel && (
+					<Button type="button" variant="ghost" onClick={onCancel}>
+						Cancel
+					</Button>
+				)}
+			</div>
+		</form>
+	);
+}
