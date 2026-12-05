@@ -15,6 +15,13 @@
       "when": 1796499950379,
       "tag": "0001_peaceful_may_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796502465813,
+      "tag": "0002_skinny_roughhouse",
+      "breakpoints": true
     }
   ]
 }
