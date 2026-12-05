@@ -80,7 +80,7 @@ jobs:
         run: |
           api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
           api -X PATCH "$COOLIFY_URL/api/v1/applications/$APP" \
-            -d "{\"docker_registry_image_name\":\"$IMAGE\",\"docker_registry_image_tag\":\"$SHA\"}" > /dev/null
+            -d "{\"docker_registry_image_name\":\"$IMAGE\",\"docker_registry_image_tag\":\"$SHA\"}"; echo
           deployment=$(api "$COOLIFY_URL/api/v1/deploy?uuid=$APP&force=false" | jq -r '.deployments[0].deployment_uuid')
           echo "Coolify deployment $deployment"
           for _ in $(seq 1 120); do
