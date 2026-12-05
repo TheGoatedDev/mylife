@@ -23,6 +23,7 @@
 		"@mylife/auth": "workspace:*",
 		"@mylife/contracts": "workspace:*",
 		"@mylife/db": "workspace:*",
+		"@mylife/scheduler": "workspace:*",
 		"@mylife/telemetry": "workspace:*",
 		"@t3-oss/env-core": "^0.13.11",
 		"drizzle-orm": "^0.45.4",

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "3f5e37413607076a10a5740c56f2ad6a2b5be85e0cbbd59788f6417945732f40",
+      "hash": "be96f3f76507ea039574ddb4cae1f5ad7c8f5bda6e1444bddff4c9bdd5e65ae4",
       "sources": [
         "openapi.json"
       ]
@@ -65,6 +65,10 @@
       "source": "f1ce2629452d113320f74b5d8e1ebb5e39fb0702aa67704b31f2be06e4752649",
       "output": "d6b798965c15fbde2c59f7e7602de15952eecbee1b54a8129b5c57d3e20ea535"
     },
+    "src/gen/clients/createRule.ts": {
+      "source": "09190baead7cf5717f4d75a4579bffca70d9882d180cfe278a5c6825d1ac4710",
+      "output": "40d329e5b74ec8c8d343d15a758450fef2ed2a31da5c6420b8bb611b13b1823d"
+    },
     "src/gen/clients/deleteBlock.ts": {
       "source": "dfa906564943cb4fe936b6e14d0f82efd79942fa5a1ea7e3c8a5b49982e227cf",
       "output": "4f01c00efde5b161b78fa48aa6a9dbf092d1bdcf6da3c3f15e7f85b6bdc0311a"
@@ -77,6 +81,10 @@
       "source": "42a6e5de6fd70eb2235345d0370dc446457efc4bb48534e4f73e154fc3d5c301",
       "output": "14758df6059f5b9c3882a081816f65b69ee327f14ed40b669ac782cea1b1609f"
     },
+    "src/gen/clients/deleteRule.ts": {
+      "source": "852a2d1d51abc038f5317bba0137ac2394b34aa02c23884b04c9c424802639d5",
+      "output": "1fba96725d89efc380f010eee184bbeddfd0949299175565a2527e04317e7d0b"
+    },
     "src/gen/clients/getCalendarFeed.ts": {
       "source": "172d2d47eb2f8c3bed4f3551c3f8bbd61b591381fb8daab1e72a5b1c7d20b91a",
       "output": "f32f5d58e918512da630faefa637ea46193fcd244c80a6ca99e57ba459210fbd"
@@ -86,8 +94,8 @@
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "04a0dbf8880285fc9d79d7ea594a09c01ceb05824eeaca4079150c1f612c8ae8",
-      "output": "1fe27106b202e36056b1fb2d18e4cc7f06279fe6aec58b2da01396b83d276e16"
+      "source": "10db5003f1d85748b216d829b7acd394ccddae6f24ce90e000b0171e869ab9c4",
+      "output": "819f0a28e9c898589dd88d90748a5635534ae99cf0df47b5fbc4b69d866ebfca"
     },
     "src/gen/clients/listBlockTypes.ts": {
       "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
@@ -101,6 +109,14 @@
       "source": "24b0024880767e6c4829601bfea5257e146277347ce0ef48e6b4f8d2e4ee6aa3",
       "output": "7fe60ad6df58706f303cc2ec8ea3a3baf449774b49b8ac5bd70f9df39aa6518e"
     },
+    "src/gen/clients/listRuleViolations.ts": {
+      "source": "e5789f38d7261be45947023b2828c82a027c46d47fdab33588062ba31698658e",
+      "output": "4787b9534b5f1503bd66b91b1d59384c2cb765b2cbbeba05d6ecb59fcb8f82be"
+    },
+    "src/gen/clients/listRules.ts": {
+      "source": "7cb2b3b65d0e928bd5462ad771bab66817801918f3f8cfc26feebb9198047be3",
+      "output": "b74030679b7fd38b3e87ec77707289f60dd105ef0598311e4292102dc5d550ec"
+    },
     "src/gen/clients/refreshCalendarFeed.ts": {
       "source": "88d096a4391f1dfb501f41650a5ea4cca98eff329c534e86100619e83a7e493f",
       "output": "fdb25e595dcdf177b47a6ff503fc793dc6725fe992b898f291323146a20ba6cf"
@@ -108,6 +124,10 @@
     "src/gen/clients/replaceCalendarFeed.ts": {
       "source": "f9a4ad05b97276f574cdaade3e7dece13aa0f7f22fa8649a47c941f5c1d82904",
       "output": "58e8dda697c4576de7c24ceb54b2fc9c7006c65c5edbba961cd086c22ff97354"
+    },
+    "src/gen/clients/replaceRule.ts": {
+      "source": "3155108889f2aa0ef37db79b5691029c8533a9ef503ec6c80b529939669e0d8d",
+      "output": "cdcea047f3e15bf8e9de4e958212be2b0911663702d2efd7204ed43b81cb6ebf"
     },
     "src/gen/clients/updateBlock.ts": {
       "source": "40376becc99326185de70ca2db5f60be51e4cc135658830cb5734d2300a204a2",
@@ -118,8 +138,8 @@
       "output": "514654cc26fd10f37f1f3c962d16fda7105fc65f1460b16826d8ee1d88eb812d"
     },
     "src/gen/hooks/index.ts": {
-      "source": "9250aee0ab1a950f47c859945618cfd00e528855cfb3eeb6d068d811a4e89366",
-      "output": "8e68a09a01db926116aa63ded4c6babf751879f33a94d78b4909f5338e8c4027"
+      "source": "4f620131632c02964e4c7816e03afbfd114c6fa1f6eb8bcb7ad8cd7df74e6a6c",
+      "output": "2416368acbbdc0949aff81e924ce8227fdc24183aba0280f3b8eb81c4744342f"
     },
     "src/gen/hooks/useCreateBlock.ts": {
       "source": "25066a52b062255e385eb6a72e17932ce51b7e53106a9782a2061df47ca7e696",
@@ -128,6 +148,10 @@
     "src/gen/hooks/useCreateBlockType.ts": {
       "source": "eb58acc613b647bdc23a8d2aadd667e224fbb5614e3248eab4ec2f37c0ff56a9",
       "output": "3af8c8b984b174480bc855e35cee47fe314ee91e7efbd2725846afbb2a39f5e5"
+    },
+    "src/gen/hooks/useCreateRule.ts": {
+      "source": "b748a2abb5331544856da867b9ed7da1d971aab3d710945fa413c9845f527c24",
+      "output": "50f684055c856897c12f6231a389e9bad0b9c1b3a9ace5e49deeda25c8160bd5"
     },
     "src/gen/hooks/useDeleteBlock.ts": {
       "source": "d93b69544bf18381c2b7f275f67365631209e36020de9a9f8318187c1e9d5335",
@@ -140,6 +164,10 @@
     "src/gen/hooks/useDeleteCalendarFeed.ts": {
       "source": "1a2b55649eec64d138d7535daa0229810018eba2c8ad909fda02f4b0dd71d38f",
       "output": "439a75db690f2f1278f8d7274ea7b95dda15641960a43eaaeab0bf7b24c08a9b"
+    },
+    "src/gen/hooks/useDeleteRule.ts": {
+      "source": "f30a416c697c46d03e0dab1309d92640a85e3520859ecbc94d151d547dbe2df5",
+      "output": "65f5ca23e7a64f86faa09424b7b7b65ced9fb2def4c69188b81bee91af3a7c52"
     },
     "src/gen/hooks/useGetCalendarFeed.ts": {
       "source": "5aaf2427900a83a347300a652dd582d31c2b213ce1360525be648cf936a298a1",
@@ -181,6 +209,22 @@
       "source": "ef89f91661228d70d214db16da9d475c420779c616baf3c7c110ed5e699c2ed6",
       "output": "3cd3ab7f25b695a7a4cc122c2c81151e4f6091ba7a06d77d7e13937518f72a66"
     },
+    "src/gen/hooks/useListRuleViolations.ts": {
+      "source": "557ddd2b6547fd18c75e619b9378b3ed26e26a51245dfc13dd1486de903477bb",
+      "output": "e4cdc4f55011d77115d211bb27bc6e36ef814d3093e546aa797ff40f18d9a119"
+    },
+    "src/gen/hooks/useListRuleViolationsSuspense.ts": {
+      "source": "e9d79b305ab7f7fa62072fb2865fc93e90cdec2af2ff8b5ac7eff71a4c58e950",
+      "output": "756d1beca91dbf676bac582224437b56dfd231ab7c17deba6c4f708b62eaba94"
+    },
+    "src/gen/hooks/useListRules.ts": {
+      "source": "73130b03f3b28a9a8c5ffcc1dfb9f2a2a26cc51016954f2bc4b27e308aa04d62",
+      "output": "61683f798bb54ddc75aeb5ae7d2f484d758943815597a0a25cb28ff88907e3e6"
+    },
+    "src/gen/hooks/useListRulesSuspense.ts": {
+      "source": "d6800713cd97f2997ac4cdd2e774f8c266e647334b3e84f7181a52a6f5e9899b",
+      "output": "73afb47b8e5be486d029d4890c3ca3c24a8d35c2bd418581225a1929cb0f8af1"
+    },
     "src/gen/hooks/useRefreshCalendarFeed.ts": {
       "source": "1b474c55bc204e46fe49b5e10c373621a7aecd57f8a75bfdb906ed8bbc8aa2db",
       "output": "6686c8835378e5912d0400cbc5b9ddc5f788256d621695bc87248815f0351ad3"
@@ -188,6 +232,10 @@
     "src/gen/hooks/useReplaceCalendarFeed.ts": {
       "source": "e8f7e9f4906bfad92e2ea29eebba7342d8cc9a31580c3a481f7a4d4616d4c154",
       "output": "7db2139bafb8e25d2387ab7728db40836e2d61d439ed0381525e4912d2caf922"
+    },
+    "src/gen/hooks/useReplaceRule.ts": {
+      "source": "0f9b192421a1b9e2ad26efcdab901a65dafc2d8c225ff964e613ce91970b4ed4",
+      "output": "27f27cc5155f81abd42da8feb7fecd0ec05ab513b22979498e2dca56916f4571"
     },
     "src/gen/hooks/useUpdateBlock.ts": {
       "source": "9821c9aa29a31b62ad9823c23671d7a1617d43b9bd733d5b05e6450c8827ef2d",
@@ -253,13 +301,33 @@
       "source": "3ea667557b83c4a7afb353d343ecf79b2126438b5b1ccbc45710070f36e3468a",
       "output": "5fba9b41e01d67974a7faf7b69430f7d834ef4bf5aa991138f3ae517a7295a56"
     },
+    "src/gen/types/Rule.ts": {
+      "source": "326a7f92148628e4ba7f46e3ebe9c192e28a0e03a73b87ae14134c81ce7de16a",
+      "output": "86c254996ee34e753ca8298ce1c2720cf4830c28c6cba533fe23f25d51bd0260"
+    },
+    "src/gen/types/RuleList.ts": {
+      "source": "c62f88292d2c2158e4ef715468b664d5c2d18b14e884f517e5091801268bf274",
+      "output": "1d7c3dbc9f1b3603c02df5a00f42f5a40d59355b26cfd133400017651ea441a8"
+    },
+    "src/gen/types/RuleParams.ts": {
+      "source": "0f6391f45b50c13b8363f6dedbe1b555e500a157d41f4c6cdc512f506065c5d4",
+      "output": "c0e8451529fa1517b6afd8fe8dbbec660848192aa8551ca33c7800b6161876cf"
+    },
+    "src/gen/types/RuleViolation.ts": {
+      "source": "ce64545c45c037ff64f124c741a3451448197f073fe314db224fbb1c6c7bf0fe",
+      "output": "a33ffaf5c2d131b69c1f92ec615076ac8600c4be330e79a856d2732fd2c1b9b6"
+    },
+    "src/gen/types/RuleViolationList.ts": {
+      "source": "59e6cbcee5bb57a5e1b7020ab215db498322854531dd02f3493db97e4a5d7e9a",
+      "output": "6c221b1d4504228d2a620975c0222f5bea5586f49a4b4cd40cf1cec4e5e9cf82"
+    },
     "src/gen/types/Settings.ts": {
       "source": "62ba127c466d8722e655b4abc9972e0c8ebf2180a9ac23eadf13b546f282d0e5",
       "output": "329d1ab97fcc67a2775305191075e2b87cd23b20b0666fac86acafc65abcab5d"
     },
     "src/gen/types/index.ts": {
-      "source": "f22ec84fc787f22860ab27b13ce2bee745435f41b6524bba6a6522ab0cd376f2",
-      "output": "4ad698e9f08348b6151f8cbebdddd96e7389b137fa13c9f2a85b0a83bad837bc"
+      "source": "91f525cc128ac5ed40681fbe7d03cb14276998fd5872a5904ac3a57c563f1727",
+      "output": "1c8ad1136ee50083ef20ae04c2f306bd7c853e7e66db2c72c38df40778bece45"
     }
   }
 }

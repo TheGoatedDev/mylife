@@ -43,4 +43,9 @@ export interface EventFields {
 	"app.ics_in.fetch_status": "ok" | "error";
 	"app.ics_in.feed_count": number;
 	"app.busy_event.count": number;
+	// Rules
+	"app.rule.id": string;
+	"app.rule.type": "follows" | "precedes" | "gap" | "window" | "overlap-allow";
+	"app.rules.violation_count": number;
+	"app.blocks.companion_count": number;
 }

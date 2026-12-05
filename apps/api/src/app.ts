@@ -6,6 +6,7 @@ import { requestId } from "hono/request-id";
 import { blockTypeRoutes } from "@/modules/block-types";
 import { blockRoutes } from "@/modules/blocks";
 import { calendarInRoutes } from "@/modules/calendar-in";
+import { ruleRoutes } from "@/modules/rules";
 import { settingsRoutes } from "@/modules/settings";
 import { onError, validationHook } from "@/shared/http";
 import type { AppEnv, Deps } from "@/shared/types";
@@ -34,6 +35,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/v1", blockTypeRoutes);
 	app.route("/v1", blockRoutes);
 	app.route("/v1", calendarInRoutes);
+	app.route("/v1", ruleRoutes);
 
 	if (exposeSpec) app.doc31("/openapi.json", openApiInfo);
 	return app;

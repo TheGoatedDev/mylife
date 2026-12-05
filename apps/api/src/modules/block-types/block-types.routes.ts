@@ -104,7 +104,7 @@ export const blockTypeRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validation
 		if (await repo.blockTypeInUse(c.var.db, c.var.user.id, id))
 			throw new ProblemError(409, "Block type is in use", {
 				code: "block_type_in_use",
-				detail: "Delete or change the blocks that use it first.",
+				detail: "Delete or change the blocks and rules that use it first.",
 			});
 		if (!(await repo.deleteBlockType(c.var.db, c.var.user.id, id)))
 			throw new ProblemError(404, "Block type not found", { code: "block_type_not_found" });
