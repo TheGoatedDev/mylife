@@ -1,0 +1,37 @@
+name: Versioning
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: versioning
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      # A release made with GITHUB_TOKEN doesn't fire `release: published`, so start production here.
+      # --ref main: the workflow code comes from main; the tag is only what gets deployed.
+      - name: Start production deploy
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh workflow run deploy-prod.yml
+          --repo "$GITHUB_REPOSITORY"
+          --ref "$GITHUB_REF_NAME"
+          -f tag="${{ steps.release.outputs.tag_name }}"
+          -f reason="Release ${{ steps.release.outputs.tag_name }}"

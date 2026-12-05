@@ -67,7 +67,7 @@ jobs:
           # Accepted breaking changes, each listed with its reason. Keep it short; prefer additive changes.
           err-ignore: .github/oasdiff-err-ignore.txt
 
-  # Temporary: E2E runs here until review environments exist (slice 9), then moves to deploy-review.yml.
+  # E2E against the production image: the same container that deploys, with Postgres and the fixtures.
   e2e:
     if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && !startsWith(github.head_ref, 'release-please--')) }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
@@ -87,21 +87,45 @@ jobs:
           --health-retries 10
     env:
       E2E_DATABASE_URL: postgres://mylife:mylife@localhost:5432/mylife_e2e
+      E2E_BASE_URL: http://localhost:3210
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: mylife:ci
+          build-args: APP_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-      - uses: actions/cache@v4
-        with:
-          path: .turbo/cache
-          key: turbo-e2e-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            turbo-e2e-${{ runner.os }}-
-            turbo-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
+      - name: Fresh E2E database with the owner
+        run: pnpm --filter @mylife/api e2e:reset
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+      # Host network: the container reaches Postgres and the fixture servers on 127.0.0.1.
+      # Values match apiEnv in apps/web/playwright.config.ts (test-only keys).
+      - name: Start the image
+        run: |
+          docker run -d --name mylife --network host \
+            -e PORT=3210 \
+            -e DATABASE_URL="$E2E_DATABASE_URL" \
+            -e BETTER_AUTH_URL="$E2E_BASE_URL" \
+            -e BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-1234 \
+            -e ICS_ALLOW_HTTP=true \
+            -e VAPID_PUBLIC_KEY=BPCXDDY8-pDY2B7IZFAo6jTKwHbmHhgc_fiN3ahAVMhL6Hxc-b8f9Oj302VkoANOsLkq9Im2LCt3-H18JsiPnkU \
+            -e VAPID_PRIVATE_KEY=8JZY_OSGxavyFO01pr8I3l_TuHXEfvYNnjwbVfCHPWM \
+            -e NODE_TLS_REJECT_UNAUTHORIZED=0 \
+            mylife:ci
+          for _ in $(seq 60); do curl -sf "$E2E_BASE_URL/ready" && exit 0; sleep 1; done
+          docker logs mylife; exit 1
       - name: Playwright version
         id: pw
         run: echo "version=$(pnpm --filter @mylife/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -118,6 +142,9 @@ jobs:
         run: pnpm --filter @mylife/web exec playwright install-deps chromium
       - name: E2E (incl. axe scans)
         run: pnpm test:e2e
+      - name: Container logs
+        if: ${{ failure() }}
+        run: docker logs mylife
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:

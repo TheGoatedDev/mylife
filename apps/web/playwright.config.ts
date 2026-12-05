@@ -3,7 +3,10 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E runs against its own database and ports so it never touches dev data or dev servers.
 const DB = process.env.E2E_DATABASE_URL ?? "postgres://mylife:mylife@localhost:5433/mylife_e2e";
 const API_PORT = 3210;
-const WEB = "http://localhost:5180";
+// E2E_BASE_URL: test an already running server (the built image in CI; see .github/workflows/ci.yml)
+// instead of starting the API and Vite here.
+const EXTERNAL = process.env.E2E_BASE_URL;
+const WEB = EXTERNAL ?? "http://localhost:5180";
 const apiEnv = {
 	DATABASE_URL: DB,
 	BETTER_AUTH_URL: WEB,
@@ -52,20 +55,22 @@ export default defineConfig({
 			testMatch: /phone\.spec\.ts/,
 		},
 	],
-	webServer: [
-		{
-			command: "pnpm --filter @mylife/api start",
-			url: `http://localhost:${API_PORT}/health`,
-			env: apiEnv,
-			reuseExistingServer: false,
-			timeout: 60_000,
-		},
-		{
-			command: "pnpm vite --port 5180 --strictPort --bypass-lock", // dev server may run alongside on 5173
-			url: WEB,
-			env: { API_URL: `http://localhost:${API_PORT}` },
-			reuseExistingServer: false,
-			timeout: 60_000,
-		},
-	],
+	webServer: EXTERNAL
+		? []
+		: [
+				{
+					command: "pnpm --filter @mylife/api start",
+					url: `http://localhost:${API_PORT}/health`,
+					env: apiEnv,
+					reuseExistingServer: false,
+					timeout: 60_000,
+				},
+				{
+					command: "pnpm vite --port 5180 --strictPort --bypass-lock", // dev server may run alongside on 5173
+					url: WEB,
+					env: { API_URL: `http://localhost:${API_PORT}` },
+					reuseExistingServer: false,
+					timeout: 60_000,
+				},
+			],
 });

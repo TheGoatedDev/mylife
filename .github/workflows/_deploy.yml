@@ -1,0 +1,102 @@
+name: _deploy
+
+# The one deployment: build the image for a commit (or reuse it), point the Coolify app at it, deploy, check /ready.
+# Migrations run when the API starts. Settings live on the GitHub Environment:
+#   vars COOLIFY_URL (https://coolify.example), COOLIFY_APP_UUID, APP_URL (https://mylife.thegoated.dev)
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub Environment with the deploy settings (prod)
+        type: string
+        required: true
+      name:
+        description: Environment name (production)
+        type: string
+        required: true
+      checkout_ref:
+        description: Ref to build and deploy (a release tag)
+        type: string
+        required: false
+    secrets:
+      COOLIFY_TOKEN:
+        required: true
+    outputs:
+      url:
+        value: ${{ jobs.deploy.outputs.url }}
+
+jobs:
+  deploy:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      url: ${{ vars.APP_URL }}
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/mylife
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+      - id: sha
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # A rollback or a re-run deploys the image that already exists for the commit.
+      - name: Image exists?
+        id: exists
+        run: |
+          if docker manifest inspect "$IMAGE:${{ steps.sha.outputs.sha }}" > /dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: ${{ steps.exists.outputs.found != 'true' }}
+      - name: Build and push
+        if: ${{ steps.exists.outputs.found != 'true' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.sha.outputs.sha }}
+          build-args: APP_VERSION=${{ steps.sha.outputs.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Deploy on Coolify
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          APP: ${{ vars.COOLIFY_APP_UUID }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          api() { curl -sSf -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"; }
+          api -X PATCH "$COOLIFY_URL/api/v1/applications/$APP" \
+            -d "{\"docker_registry_image_name\":\"$IMAGE\",\"docker_registry_image_tag\":\"$SHA\"}" > /dev/null
+          deployment=$(api "$COOLIFY_URL/api/v1/deploy?uuid=$APP&force=false" | jq -r '.deployments[0].deployment_uuid')
+          echo "Coolify deployment $deployment"
+          for _ in $(seq 1 120); do
+            status=$(api "$COOLIFY_URL/api/v1/deployments/$deployment" | jq -r .status)
+            case "$status" in
+              finished) exit 0 ;;
+              failed|cancelled*) echo "::error::Coolify deployment $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Coolify deployment still $status after 20 minutes"; exit 1
+      - name: Ready
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for _ in $(seq 40); do curl -sf "$APP_URL/ready" && exit 0; sleep 3; done
+          echo "::error::$APP_URL/ready did not answer"; exit 1
+      - name: Summary
+        run: echo "Deployed \`${{ steps.sha.outputs.sha }}\` to ${{ inputs.name }} (${{ vars.APP_URL }})" >> "$GITHUB_STEP_SUMMARY"

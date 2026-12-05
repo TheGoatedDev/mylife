@@ -12,6 +12,14 @@ export function startTelemetry() {
 	register("@opentelemetry/instrumentation/hook.mjs", import.meta.url, { data: { include: ["pg"] } });
 	process.env.OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT ??= "512";
 	process.env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT ??= "2048";
+	// The image bakes in its commit SHA as APP_VERSION.
+	if (process.env.APP_VERSION)
+		process.env.OTEL_RESOURCE_ATTRIBUTES = [
+			`service.version=${process.env.APP_VERSION}`,
+			process.env.OTEL_RESOURCE_ATTRIBUTES,
+		]
+			.filter(Boolean)
+			.join(",");
 
 	const processors: SpanProcessor[] = [new RollupSpanProcessor()];
 	// Export only when a backend is configured; locally the events stay in-process.
