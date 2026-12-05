@@ -10,7 +10,7 @@ export const BUSY = "busy";
 
 const pairDiffers = (r: { a: string; b: string }) => r.a !== r.b;
 
-/** Rule params per type. Quota (slice 5) and container / repeat-inside (slice 6) join this union later. */
+/** Rule params per type. Container / repeat-inside (slice 6) join this union later. */
 export const ruleParamsSchema = z
 	.discriminatedUnion("type", [
 		// Placing `blockTypeId` adds `followerTypeId` right after it (after `gapMin`).
@@ -30,6 +30,15 @@ export const ruleParamsSchema = z
 				hard: z.boolean(),
 			})
 			.refine((w) => w.end > w.start, { path: ["end"], message: "End must be after start" }),
+		// A goal for "Plan week": `amount` blocks or minutes of `blockTypeId` per week or per day. Priority 1 fills first.
+		z.object({
+			type: z.literal("quota"),
+			blockTypeId: typeId,
+			amount: z.number().int().min(1, "At least 1").max(10_080),
+			unit: z.enum(["blocks", "minutes"]),
+			period: z.enum(["week", "day"]),
+			priority: z.number().int().min(1).max(99),
+		}),
 		// Blocks of `a` and `b` (or busy time) may overlap. Any other overlap is a warning.
 		z
 			.object({ type: z.literal("overlap-allow"), a: z.string().min(1), b: z.string().min(1) })

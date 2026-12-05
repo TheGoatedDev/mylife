@@ -761,6 +761,53 @@
               "type": {
                 "type": "string",
                 "enum": [
+                  "quota"
+                ]
+              },
+              "blockTypeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10080
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "blocks",
+                  "minutes"
+                ]
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "week",
+                  "day"
+                ]
+              },
+              "priority": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              }
+            },
+            "required": [
+              "type",
+              "blockTypeId",
+              "amount",
+              "unit",
+              "period",
+              "priority"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
                   "overlap-allow"
                 ]
               },
@@ -779,6 +826,129 @@
               "b"
             ]
           }
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date"
+          },
+          "planHash": {
+            "type": "string"
+          },
+          "proposed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "blockTypeId": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "stacked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "blockTypeId",
+                "startsAt",
+                "endsAt",
+                "stacked"
+              ]
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unfit": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string"
+                },
+                "blockTypeId": {
+                  "type": "string"
+                },
+                "missing": {
+                  "type": "number"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ruleId",
+                "blockTypeId",
+                "missing",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "week",
+          "planHash",
+          "proposed",
+          "removed",
+          "unfit"
+        ]
+      },
+      "PlanRequest": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "week"
+        ]
+      },
+      "PlanResult": {
+        "type": "object",
+        "properties": {
+          "placed": {
+            "type": "integer"
+          },
+          "removed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "placed",
+          "removed"
+        ]
+      },
+      "PlanAccept": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date"
+          },
+          "planHash": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "week",
+          "planHash"
         ]
       }
     },
@@ -1719,6 +1889,118 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plans/preview": {
+      "post": {
+        "operationId": "previewPlan",
+        "summary": "Plan a week from goals and rules without saving anything",
+        "tags": [
+          "plans"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposed plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plans/accept": {
+      "post": {
+        "operationId": "acceptPlan",
+        "summary": "Save the previewed plan: replaces the week's future, unpinned solver blocks",
+        "tags": [
+          "plans"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanAccept"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
             "content": {
               "application/problem+json": {
                 "schema": {

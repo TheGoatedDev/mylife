@@ -9,7 +9,7 @@ export function typeIdsOf(p: RuleParams): string[] {
 			? [p.blockTypeId, p.followerTypeId]
 			: p.type === "precedes"
 				? [p.blockTypeId, p.precederTypeId]
-				: p.type === "window"
+				: p.type === "window" || p.type === "quota"
 					? [p.blockTypeId]
 					: [p.a, p.b];
 	return [...new Set(ids.filter((id) => id !== BUSY))];
