@@ -11,7 +11,8 @@
 	"scripts": {
 		"typecheck": "tsc -p .",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate"
+		"db:migrate": "drizzle-kit migrate",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@mylife/contracts": "workspace:*",
@@ -23,6 +24,7 @@
 		"@electric-sql/pglite": "^0.6.1",
 		"@types/node": "^26.6.11",
 		"@types/pg": "^8.23.1",
-		"drizzle-kit": "^0.31.11"
+		"drizzle-kit": "^0.31.11",
+		"vitest": "^5.1.2"
 	}
 }
