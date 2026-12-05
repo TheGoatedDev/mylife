@@ -1,0 +1,40 @@
+// The registry of every field on a wide event. event.set() accepts only these keys.
+// Add a key here in the same change that first sets it; search for an existing key first.
+export interface EventFields {
+	// Request (http.* and http.route come from the instrumentation)
+	"app.request.id": string;
+	"app.api.operation_id": string;
+	"app.slo.class": "standard" | "slow" | "background";
+	// Identity
+	"user.id": string;
+	"app.auth.method": "session";
+	// Client link (untrusted headers; never used for auth)
+	"app.posthog.session_id": string;
+	"app.posthog.distinct_id": string;
+	"app.client.version": string;
+	"app.client.platform": string;
+	// Outcome
+	"error.type": string;
+	"app.error.code": string;
+	"app.timeout": boolean;
+	// Rollups (written by RollupSpanProcessor)
+	"app.db.query_count": number;
+	"app.db.duration_ms": number;
+	"app.http_client.call_count": number;
+	"app.http_client.duration_ms": number;
+	// Cron runs
+	"app.cron.name": string;
+	"app.cron.scheduled_at": string;
+	// Settings
+	"app.settings.created": boolean;
+	// Block types
+	"app.block_type.id": string;
+	"app.block_type.kind": "body" | "mind" | "care";
+	"app.block_type.count": number;
+	// Blocks
+	"app.block.id": string;
+	"app.block.source": "manual" | "solver";
+	"app.block.duration_min": number;
+	"app.block.count": number;
+	"app.blocks.range_days": number;
+}

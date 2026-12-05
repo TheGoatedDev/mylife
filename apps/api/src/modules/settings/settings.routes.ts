@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { settingsSchema } from "@mylife/contracts";
+import { event } from "@mylife/telemetry";
 import { validationHook } from "@/shared/http";
 import { requireUser } from "@/shared/require-user";
 import type { AppEnv } from "@/shared/types";
@@ -29,6 +30,10 @@ const getSettings = createRoute({
 	},
 });
 
-export const settingsRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook }).openapi(getSettings, async (c) =>
-	c.json(await getOrCreateSettings(c.var.db, c.var.user.id), 200),
+export const settingsRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook }).openapi(
+	getSettings,
+	async (c) => {
+		event.set({ "app.api.operation_id": "getSettings" });
+		return c.json(await getOrCreateSettings(c.var.db, c.var.user.id), 200);
+	},
 );

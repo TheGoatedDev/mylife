@@ -1,4 +1,6 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { currentTraceId } from "@mylife/telemetry";
+import { telemetry } from "@mylife/telemetry/hono";
 import { sql } from "drizzle-orm";
 import { requestId } from "hono/request-id";
 import { settingsRoutes } from "@/modules/settings";
@@ -7,7 +9,10 @@ import type { AppEnv, Deps } from "@/shared/types";
 
 export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	const app = new OpenAPIHono<AppEnv>({ defaultHook: validationHook });
-	app.use(requestId());
+	const [serverSpan, rootEvent] = telemetry();
+	app.use(serverSpan);
+	app.use(requestId({ generator: () => currentTraceId() ?? crypto.randomUUID() }));
+	app.use(rootEvent);
 	app.use(async (c, next) => {
 		c.set("db", deps.db);
 		c.set("auth", deps.auth);

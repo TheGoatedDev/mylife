@@ -1,4 +1,5 @@
 import type { Hook } from "@hono/zod-openapi";
+import { event } from "@mylife/telemetry";
 import type { Context, ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
@@ -8,6 +9,7 @@ type ProblemExtras = { code: string; detail?: string; errors?: { path: string; m
 
 // RFC 9457 problem+json; `instance` is the request id.
 export function problem(c: Context<AppEnv>, status: ContentfulStatusCode, title: string, extras: ProblemExtras) {
+	event.set({ "app.error.code": extras.code, ...(status < 500 && { "error.type": String(status) }) });
 	return c.body(
 		JSON.stringify({ type: "about:blank", title, status, instance: c.get("requestId"), ...extras }),
 		status,
@@ -27,6 +29,6 @@ export const validationHook: Hook<unknown, AppEnv, string, unknown> = (result, c
 export const onError: ErrorHandler<AppEnv> = (err, c) => {
 	if (err instanceof HTTPException)
 		return problem(c, err.status, err.message || "Request failed", { code: "http_error" });
-	console.error(err);
+	event.fail(err);
 	return problem(c, 500, "Internal server error", { code: "internal_error" });
 };
