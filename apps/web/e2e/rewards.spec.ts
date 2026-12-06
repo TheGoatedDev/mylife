@@ -115,3 +115,10 @@ test("fill a reward's kcal from its menu link", async ({ page }) => {
 	await page.getByRole("button", { name: "Add reward" }).click();
 	await expect(page.getByRole("button", { name: "Redeem Pepperoni" })).toBeVisible();
 });
+
+test("the rewards page keeps its sections compact on a tall screen", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 1400 });
+	await page.goto("/rewards");
+	const balance = await page.getByRole("region", { name: "kcal balance" }).boundingBox();
+	expect(balance?.height).toBeLessThan(160);
+});

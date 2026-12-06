@@ -65,7 +65,7 @@ export function RewardsPage() {
 			.catch((e) => toast.error(problemMessage(e)));
 
 	return (
-		<div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-6 md:px-6">
+		<div className="mx-auto grid w-full max-w-3xl content-start gap-8 px-4 py-6 md:px-6">
 			<header className="grid gap-4">
 				<h1 className="text-xl font-semibold tracking-tight text-cream-100">Rewards</h1>
 				<section aria-label="kcal balance" className="flex flex-wrap items-end gap-x-8 gap-y-3 rounded-lg bg-card p-5">
