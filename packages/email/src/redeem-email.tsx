@@ -1,3 +1,6 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
+// Pragmas: tsx in the API ignores this package's tsconfig and would compile JSX to React.createElement.
 import {
 	Body,
 	Button,
