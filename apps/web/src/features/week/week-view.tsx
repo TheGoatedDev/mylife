@@ -100,8 +100,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 			id: b.id,
 			blockTypeId: b.blockTypeId,
 			span: { start: new Date(b.startsAt), end: new Date(b.endsAt) },
-			anchor: el.getBoundingClientRect(),
-			returnFocus: el,
+			anchor: el,
 		});
 	const openNew = (el: HTMLElement) => {
 		if (!placeType) return;
@@ -110,8 +109,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 		setEditing({
 			blockTypeId: placeType.id,
 			span: { start: startAt, end: addMinutes(startAt, placeType.defaultDurationMin) },
-			anchor: el.getBoundingClientRect(),
-			returnFocus: el,
+			anchor: el,
 		});
 	};
 
