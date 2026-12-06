@@ -334,4 +334,39 @@ describe("MCP", () => {
 		);
 		expect(names.some((n) => n.includes("proton"))).toBe(false);
 	});
+
+	it("completes a workout, adds a reward and redeems it", async () => {
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		await owner.callTool({ name: "add_block_type", arguments: { name: "Hike", kind: "body", kcalPerHour: 500 } });
+		const types = (await (await ctx.owner.get("/v1/block-types")).json()).data;
+		const hike = types.find((t: { name: string }) => t.name === "Hike");
+		expect(hike.kcalPerHour).toBe(500);
+		const start = new Date(Date.now() - 3 * 3_600_000);
+		start.setUTCMinutes(0, 0, 0);
+		const b = await (
+			await ctx.owner.post("/v1/blocks", {
+				blockTypeId: hike.id,
+				startsAt: start.toISOString(),
+				endsAt: new Date(start.getTime() + 2 * 3_600_000).toISOString(),
+			})
+		).json();
+
+		expect(textOf(await owner.callTool({ name: "complete_block", arguments: { id: b.id } }))).toContain(
+			"earned 1000 kcal. Balance 1000 kcal.",
+		);
+		expect(textOf(await owner.callTool({ name: "add_reward", arguments: { name: "Curry", kcal: 900 } }))).toContain(
+			"costs 900 kcal",
+		);
+		const menu = textOf(await owner.callTool({ name: "get_rewards", arguments: {} }));
+		expect(menu).toContain("Balance: 1000 kcal");
+		expect(menu).toMatch(/- Curry: 900 kcal \(id /);
+		expect(textOf(await owner.callTool({ name: "redeem_reward", arguments: { reward: "curry" } }))).toBe(
+			"Redeemed Curry for 900 kcal. Balance 100 kcal.",
+		);
+		const again = await owner.callTool({ name: "redeem_reward", arguments: { reward: "Curry" } });
+		expect(again.isError).toBe(true);
+		expect(textOf(await owner.callTool({ name: "uncomplete_block", arguments: { id: b.id } }))).not.toContain(
+			"no longer done",
+		);
+	});
 });
