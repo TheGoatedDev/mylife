@@ -2,7 +2,7 @@ import { blockTypes, type Db } from "@mylife/db";
 import { event, withEvent } from "@mylife/telemetry";
 import { inArray } from "drizzle-orm";
 import { getOrCreateSettings } from "@/modules/settings";
-import { dueBlocks, dueEvents } from "./due";
+import { dueBlocks, dueEvents, dueFastGoals, fastGoalAt } from "./due";
 import * as repo from "./push.repo";
 import type { Pusher, PushSub } from "./pusher";
 
@@ -68,7 +68,22 @@ export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 				failed += r.failed;
 				removed += r.removed;
 			}
+			// Fast goals: one "done" push when a fast reaches its goal.
+			const goals = dueFastGoals(await repo.recentFastsForGoal(db, now), now);
+			for (const f of goals) {
+				const r = await sendToUser(db, pusher, f.userId, {
+					title: `${f.goalMin / 60} h fast done`,
+					body: f.source === "solver" ? "Your eating window is open." : "Goal reached. End the fast when you eat.",
+					tag: `fast-${f.id}`,
+					url: "/fasting",
+				});
+				await repo.markFastGoalNotified(db, f.id, fastGoalAt(f));
+				sent += r.sent;
+				failed += r.failed;
+				removed += r.removed;
+			}
 			event.set({
+				"app.push.fast_goal_count": goals.length,
 				"app.push.due_count": due.length,
 				"app.push.event_due_count": due.filter((d) => "isEvent" in d).length,
 				"app.push.sent_count": sent,

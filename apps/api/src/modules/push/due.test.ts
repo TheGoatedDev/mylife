@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueBlocks, dueEvents } from "./due";
+import { dueBlocks, dueEvents, dueFastGoals } from "./due";
 
 const now = new Date("2027-01-04T17:26:00Z");
 const at = (hm: string) => new Date(`2027-01-04T${hm}:00Z`);
@@ -54,5 +54,30 @@ describe("dueEvents", () => {
 		);
 		expect(due.map((e) => e.id)).toEqual(["soon"]);
 		expect(dueEvents([ev("moved", "17:30", true, at("17:00"))], now).map((e) => e.id)).toEqual(["moved"]);
+	});
+});
+
+describe("dueFastGoals", () => {
+	const fast = (id: string, start: string, endsAt: Date | null = null, goalNotifiedAt: Date | null = null) => ({
+		id,
+		startsAt: new Date(`2027-01-${start}:00Z`), // "DDTHH:MM"
+		endsAt,
+		goalMin: 960,
+		goalNotifiedAt,
+	});
+
+	it("is due once the goal time has come, and not again for the same goal time", () => {
+		const reached = fast("r", "03T17:25"); // goal 2027-01-04 09:25 < 17:26 but over an hour ago
+		const just = fast("j", "04T01:20"); // goal 17:20
+		const notYet = fast("n", "04T01:30"); // goal 17:30
+		expect(dueFastGoals([reached, just, notYet], now).map((f) => f.id)).toEqual(["j"]);
+		expect(dueFastGoals([fast("sent", "04T01:20", null, at("17:20"))], now)).toEqual([]);
+		// Start edited, so the goal moved: due again.
+		expect(dueFastGoals([fast("moved", "04T01:20", null, at("16:00"))], now).map((f) => f.id)).toEqual(["moved"]);
+	});
+
+	it("skips a fast that ended before its goal", () => {
+		expect(dueFastGoals([fast("broke", "04T01:20", at("15:00"))], now)).toEqual([]);
+		expect(dueFastGoals([fast("planned", "04T01:20", at("18:00"))], now).map((f) => f.id)).toEqual(["planned"]);
 	});
 });

@@ -1,4 +1,4 @@
-import { blocks, type Db, events, pushSubscriptions } from "@mylife/db";
+import { blocks, type Db, events, fasts, pushSubscriptions } from "@mylife/db";
 import { and, eq, gt, lte } from "drizzle-orm";
 
 export async function saveSubscription(db: Db, userId: string, s: { endpoint: string; p256dh: string; auth: string }) {
@@ -40,3 +40,13 @@ export const upcomingEvents = (db: Db, now: Date) =>
 
 export const markEventReminded = (db: Db, id: string, startsAt: Date) =>
 	db.update(events).set({ notifiedStartsAt: startsAt }).where(eq(events.id, id));
+
+/** Fasts that started within the longest goal (72 h) plus the 1 h notify window: their goal may be due now. */
+export const recentFastsForGoal = (db: Db, now: Date) =>
+	db
+		.select()
+		.from(fasts)
+		.where(and(lte(fasts.startsAt, now), gt(fasts.startsAt, new Date(now.getTime() - 73 * 3_600_000))));
+
+export const markFastGoalNotified = (db: Db, id: string, goalAt: Date) =>
+	db.update(fasts).set({ goalNotifiedAt: goalAt }).where(eq(fasts.id, id));

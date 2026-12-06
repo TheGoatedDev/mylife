@@ -59,6 +59,8 @@ export interface EventFields {
 	"app.push.due_count": number;
 	/** Of due_count, how many were one-off events (the rest are blocks). */
 	"app.push.event_due_count": number;
+	/** Fasts that reached their goal this run (one push each). */
+	"app.push.fast_goal_count": number;
 	"app.push.sent_count": number;
 	"app.push.failed_count": number;
 	"app.push.expired_removed_count": number;
