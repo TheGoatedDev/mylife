@@ -65,7 +65,7 @@ export function RewardsPage() {
 			.catch((e) => toast.error(problemMessage(e)));
 
 	return (
-		<div className="mx-auto grid w-full max-w-3xl content-start gap-8 px-4 py-6 md:px-6">
+		<div className="mx-auto grid w-full max-w-3xl min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 px-4 py-6 md:px-6">
 			<header className="grid gap-4">
 				<h1 className="text-xl font-semibold tracking-tight text-cream-100">Rewards</h1>
 				<section aria-label="kcal balance" className="flex flex-wrap items-end gap-x-8 gap-y-3 rounded-lg bg-card p-5">
@@ -82,7 +82,7 @@ export function RewardsPage() {
 				</section>
 			</header>
 
-			<section aria-labelledby="menu-heading" className="grid gap-3">
+			<section aria-labelledby="menu-heading" className="flex flex-col gap-3">
 				<div className="flex items-center gap-3">
 					<h2 id="menu-heading" className="mr-auto text-base font-semibold text-cream-100">
 						Menu
@@ -115,7 +115,7 @@ export function RewardsPage() {
 						No rewards yet. Add a takeaway and the kcal its meal has.
 					</p>
 				)}
-				<ul className="grid gap-2">
+				<ul className="flex flex-col gap-2">
 					{menu.data.map((r) =>
 						editing === r.id ? (
 							<li key={r.id} className="rounded-lg bg-card p-5">
@@ -134,7 +134,7 @@ export function RewardsPage() {
 								/>
 							</li>
 						) : (
-							<li key={r.id} className="flex items-center gap-3 rounded-lg bg-card px-4 py-3">
+							<li key={r.id} className="flex items-center gap-2 rounded-lg bg-card px-4 py-3 sm:gap-3">
 								<div className="mr-auto min-w-0">
 									<p className="truncate font-semibold text-cream-100">{r.name}</p>
 									<p className="text-xs text-muted-foreground" id={`price-${r.id}`}>
@@ -148,7 +148,7 @@ export function RewardsPage() {
 									aria-describedby={`price-${r.id}`}
 									onClick={() => redeemOne(r)}
 								>
-									Redeem {r.name}
+									Redeem<span className="sr-only"> {r.name}</span>
 								</Button>
 								<Button variant="ghost" size="icon-lg" aria-label={`Edit ${r.name}`} onClick={() => setEditing(r.id)}>
 									<Pencil />
@@ -174,20 +174,20 @@ export function RewardsPage() {
 
 			<CcSection onSaved={refresh} />
 
-			<section aria-labelledby="history-heading" className="grid gap-3">
+			<section aria-labelledby="history-heading" className="flex flex-col gap-3">
 				<h2 id="history-heading" className="text-base font-semibold text-cream-100">
 					History
 				</h2>
 				{history.data.length === 0 ? (
 					<p className="text-sm text-muted-foreground">Nothing redeemed yet.</p>
 				) : (
-					<ul className="grid gap-1">
+					<ul className="flex flex-col gap-1">
 						{history.data.map((h) => (
-							<li key={h.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm">
-								<span className="w-28 shrink-0 text-muted-foreground">
+							<li key={h.id} className="flex items-center gap-x-3 rounded-md px-2 py-1.5 text-sm">
+								<span className="shrink-0 text-muted-foreground">
 									{format(new Date(h.createdAt), "EEE d MMM HH:mm")}
 								</span>
-								<span className="mr-auto truncate text-cream-100">{h.name}</span>
+								<span className="mr-auto min-w-0 truncate text-cream-100">{h.name}</span>
 								{h.emailStatus === "failed" && <span className="text-xs text-amber">email failed</span>}
 								<span className="tabular-nums text-muted-foreground">−{kcal(h.price)}</span>
 								<Button
@@ -260,7 +260,7 @@ function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
 			})
 			.catch((err) => setError(problemMessage(err)));
 	return (
-		<section aria-labelledby="cc-heading" className="grid gap-3">
+		<section aria-labelledby="cc-heading" className="flex flex-col gap-3">
 			<div>
 				<h2 id="cc-heading" className="text-base font-semibold text-cream-100">
 					Email
@@ -270,8 +270,11 @@ function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
 			{data.cc.length > 0 && (
 				<ul className="flex flex-wrap gap-2">
 					{data.cc.map((a) => (
-						<li key={a} className="flex items-center gap-1 rounded-full bg-card py-1 pr-1 pl-3 text-sm text-cream-100">
-							{a}
+						<li
+							key={a}
+							className="flex min-w-0 items-center gap-1 rounded-full bg-card py-1 pr-1 pl-3 text-sm text-cream-100"
+						>
+							<span className="truncate">{a}</span>
 							<Button
 								variant="ghost"
 								size="icon-xs"
@@ -285,7 +288,7 @@ function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
 				</ul>
 			)}
 			<form
-				className="flex gap-2"
+				className="flex min-w-0 gap-2"
 				noValidate
 				onSubmit={(e) => {
 					e.preventDefault();
@@ -302,7 +305,7 @@ function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
 					inputMode="email"
 					autoComplete="off"
 					placeholder="name@example.com"
-					className="max-w-72"
+					className="min-w-0 max-w-72"
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
 					aria-invalid={Boolean(error)}
@@ -313,7 +316,7 @@ function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
 				</Button>
 			</form>
 			{error && (
-				<p id="rw-cc-error" role="alert" className="text-sm text-danger">
+				<p id="rw-cc-error" role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}
