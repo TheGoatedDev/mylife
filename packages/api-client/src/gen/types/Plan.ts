@@ -3,12 +3,15 @@
 * Do not edit manually.
 */
 
+import type { PlanModeKey } from './PlanMode'
+
 export type Plan = {
   /**
    * @description
    * Format: `date`
    */
   week: string;
+  mode: PlanModeKey;
   planHash: string;
   proposed: {
     blockTypeId: string;

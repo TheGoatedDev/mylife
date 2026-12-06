@@ -3,10 +3,12 @@ import {
 	type BlockType,
 	type Event,
 	type Plan,
+	type PlanModeKey,
 	useAcceptPlan,
 	useGetSettingsSuspense,
 	useListBlockTypesSuspense,
 	useListBusyEventsSuspense,
+	useListClashesSuspense,
 	useListRuleViolationsSuspense,
 	usePreviewPlan,
 } from "@mylife/api-client";
@@ -56,6 +58,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
 	const { data: violations } = useListRuleViolationsSuspense({ query: weekRange(first) });
 	const warned = new Set(violations.data.flatMap((v) => v.blockIds));
+	const { data: clashes } = useListClashesSuspense({ query: weekRange(first) });
+	const fixable = clashes.data.filter((c) => c.fixable).length;
 
 	// "Plan week": a preview is shown over the week until it is accepted or discarded (or the week changes).
 	const queryClient = useQueryClient();
@@ -63,25 +67,26 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const plan = planState?.week === iso(first) ? planState : null;
 	const preview = usePreviewPlan();
 	const accept = useAcceptPlan();
-	const runPreview = () =>
+	const runPreview = (mode: PlanModeKey = "rest") =>
 		preview
-			.mutateAsync({ body: { week: iso(first) } })
+			.mutateAsync({ body: { week: iso(first), mode } })
 			.then(setPlan)
 			.catch((e) => toast.error(problemMessage(e, "Couldn't plan the week.")));
 	const acceptPlan = (p: Plan) =>
 		accept
-			.mutateAsync({ body: { week: p.week, planHash: p.planHash } })
+			.mutateAsync({ body: { week: p.week, mode: p.mode, planHash: p.planHash } })
 			.then(async (r) => {
 				setPlan(null);
 				await Promise.all([
 					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/blocks" }] }),
 					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rule-violations" }] }),
+					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/clashes" }] }),
 				]);
 				toast.success(`Plan saved: ${r.placed} blocks`);
 			})
 			.catch((e) => {
 				toast.error(problemMessage(e, "Couldn't save the plan."));
-				if (problemOf(e)?.code === "plan_changed") void runPreview();
+				if (problemOf(e)?.code === "plan_changed") void runPreview(p.mode);
 			});
 	// Mid-week the planner keeps what's past and plans from now.
 	const thisWeek = days.some((d) => isSameDay(d, today));
@@ -188,11 +193,26 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						<ChevronRight />
 					</Link>
 				</Button>
-				<Button size="lg" onClick={runPreview} disabled={preview.isPending}>
+				<Button size="lg" onClick={() => runPreview()} disabled={preview.isPending}>
 					<CalendarRange />
 					{preview.isPending ? "Planning…" : thisWeek ? "Plan rest of week" : "Plan week"}
 				</Button>
 			</header>
+
+			{fixable > 0 && !plan && (
+				<div
+					role="status"
+					className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-amber-soft px-4 py-2.5 text-cream-100"
+				>
+					<TriangleAlert className="size-4 shrink-0 text-amber" aria-hidden />
+					<p className="mr-auto">
+						{fixable === 1 ? "1 planned block clashes" : `${fixable} planned blocks clash`} with an event or busy time.
+					</p>
+					<Button onClick={() => runPreview("clashes")} disabled={preview.isPending}>
+						{preview.isPending ? "Planning…" : "Fix clashes"}
+					</Button>
+				</div>
+			)}
 
 			{plan && (
 				<section aria-label="Plan preview" className="mb-4 grid gap-2">

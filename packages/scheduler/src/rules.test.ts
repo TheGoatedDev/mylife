@@ -1,6 +1,6 @@
 import type { Rule } from "@mylife/contracts";
 import { describe, expect, it } from "vitest";
-import { companionsFor, ruleViolations } from "./rules";
+import { companionsFor, findClashes, ruleViolations } from "./rules";
 
 // London in winter = UTC, so wall-clock times below read as UTC instants.
 const tz = "Europe/London";
@@ -145,5 +145,25 @@ describe("ruleViolations", () => {
 		expect(
 			check([block("proj", "p", 4, "15:00", "16:00")], [allow], [{ start: at(4, "15:00"), end: at(4, "16:00") }]),
 		).toEqual([]);
+	});
+});
+
+describe("findClashes", () => {
+	const dentist = { start: at(5, "14:00"), end: at(5, "15:00"), title: "Dentist" };
+	it("finds blocks over busy time or events, naming the event", () => {
+		const blocks = [block("bike", "b", 5, "14:30", "15:30"), block("w", "w", 5, "16:00", "17:00")];
+		const found = findClashes(blocks, [dentist], []);
+		expect(found.map((c) => [c.block.id, c.with.title, c.partly])).toEqual([["bike", "Dentist", false]]);
+		expect(check(blocks, [], [dentist]).map((v) => v.message)).toEqual(["Bike overlaps Dentist"]);
+	});
+
+	it("respects an allowance to overlap busy time, and its full-inside condition", () => {
+		const anyway = rule("o", { type: "overlap-allow", a: "p", b: "busy" });
+		const inside = rule("o", { type: "overlap-allow", a: "busy", b: "p", full: true });
+		const work = block("proj", "p", 5, "13:00", "17:00");
+		expect(findClashes([work], [dentist], [anyway])).toEqual([]);
+		expect(findClashes([work], [dentist], [inside])).toEqual([]);
+		const short = block("proj", "p", 5, "14:30", "17:00");
+		expect(findClashes([short], [dentist], [inside]).map((c) => c.partly)).toEqual([true]);
 	});
 });

@@ -11,6 +11,7 @@ import { companionsFor, ruleViolations } from "@mylife/scheduler";
 import { event } from "@mylife/telemetry";
 import { findBlockType, listBlockTypes } from "@/modules/block-types";
 import { listBusy } from "@/modules/calendar-in";
+import { listEvents } from "@/modules/events";
 import { listRules } from "@/modules/rules";
 import { getOrCreateSettings } from "@/modules/settings";
 import { ProblemError, validationHook } from "@/shared/http";
@@ -148,9 +149,10 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		const margin = 12 * 3_600_000;
 		const wideFrom = new Date(Date.parse(from) - margin);
 		const wideTo = new Date(Date.parse(to) + margin);
-		const [blocks, busy, rules, types, settings] = await Promise.all([
+		const [blocks, busy, events, rules, types, settings] = await Promise.all([
 			repo.listBlocks(c.var.db, userId, wideFrom, wideTo),
 			listBusy(c.var.db, userId, wideFrom, wideTo),
+			listEvents(c.var.db, userId, wideFrom, wideTo),
 			listRules(c.var.db, userId),
 			listBlockTypes(c.var.db, userId),
 			getOrCreateSettings(c.var.db, userId),
@@ -164,7 +166,10 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 				start: new Date(b.startsAt),
 				end: new Date(b.endsAt),
 			})),
-			busy: busy.filter((b) => !b.allDay).map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+			busy: [
+				...busy.filter((b) => !b.allDay).map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+				...events.map((e) => ({ start: new Date(e.startsAt), end: new Date(e.endsAt), title: e.title })),
+			],
 			rules,
 			typeName: (id) => names.get(id) ?? "Block",
 			timezone: settings.timezone,

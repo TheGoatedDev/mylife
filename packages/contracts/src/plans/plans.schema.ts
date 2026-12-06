@@ -1,12 +1,19 @@
 import { z } from "zod";
 
+/** "rest": replan every future unpinned planner block. "clashes": move only those over busy time or events. */
+export const planModeSchema = z.enum(["rest", "clashes"]).meta({ id: "PlanMode" });
+export type PlanMode = z.infer<typeof planModeSchema>;
+
 /** The Monday ("YYYY-MM-DD", owner's calendar) of the week to plan. */
-export const planRequestSchema = z.object({ week: z.iso.date() }).meta({ id: "PlanRequest" });
+export const planRequestSchema = z
+	.object({ week: z.iso.date(), mode: planModeSchema.default("rest") })
+	.meta({ id: "PlanRequest" });
 export type PlanRequest = z.infer<typeof planRequestSchema>;
 
 export const planSchema = z
 	.object({
 		week: z.iso.date(),
+		mode: planModeSchema,
 		/** Identifies this exact proposal; accept refuses with 409 if the plan would now come out different. */
 		planHash: z.string(),
 		proposed: z.array(
@@ -24,3 +31,13 @@ export const planAcceptSchema = planRequestSchema.extend({ planHash: z.string().
 export const planResultSchema = z
 	.object({ placed: z.number().int(), removed: z.number().int() })
 	.meta({ id: "PlanResult" });
+
+/** A future block over busy time or an event. `fixable`: a planner block "Fix clashes" can move. */
+export const clashSchema = z
+	.object({
+		blockId: z.string(),
+		fixable: z.boolean(),
+		with: z.object({ kind: z.enum(["event", "busy"]), title: z.string().optional() }),
+	})
+	.meta({ id: "Clash" });
+export type Clash = z.infer<typeof clashSchema>;

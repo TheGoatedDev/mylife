@@ -86,6 +86,56 @@ describe("plans", () => {
 		expect(show(plan.proposed)).toEqual(["W 01-11T09:00", "S 01-11T10:00", "W 01-12T07:00", "S 01-12T08:00"]);
 	});
 
+	it("lists clashes and moves only the clashing block (with its companion) in clashes mode", async () => {
+		const wk = "2027-01-18";
+		const wkRange = "from=2027-01-18T00:00:00.000Z&to=2027-01-25T00:00:00.000Z";
+		const rest = await (await ctx.owner.post("/v1/plans/preview", { week: wk })).json();
+		await ctx.owner.post("/v1/plans/accept", { week: wk, planHash: rest.planHash });
+		const { data: placed } = await (await ctx.owner.get(`/v1/blocks?${wkRange}`)).json();
+		const tue = placed.find((b: B) => b.startsAt === "2027-01-19T07:00:00.000Z");
+		const shower = placed.find((b: B) => b.startsAt === "2027-01-19T08:00:00.000Z");
+		await ctx.owner.post("/v1/events", {
+			title: "Call",
+			startsAt: "2027-01-19T07:30:00.000Z",
+			endsAt: "2027-01-19T08:00:00.000Z",
+		});
+		const manual = await (
+			await ctx.owner.post("/v1/blocks", {
+				blockTypeId: ids.Shower,
+				startsAt: "2027-01-20T12:00:00.000Z",
+				endsAt: "2027-01-20T12:15:00.000Z",
+			})
+		).json();
+		await ctx.owner.post("/v1/events", {
+			title: "Lunch out",
+			startsAt: "2027-01-20T12:00:00.000Z",
+			endsAt: "2027-01-20T13:00:00.000Z",
+		});
+
+		const clashes = (await (await ctx.owner.get(`/v1/clashes?${wkRange}`)).json()).data;
+		expect(clashes).toEqual([
+			{ blockId: tue.id, fixable: true, with: { kind: "event", title: "Call" } },
+			{ blockId: manual.id, fixable: false, with: { kind: "event", title: "Lunch out" } },
+		]);
+		const warnings = (await (await ctx.owner.get(`/v1/rule-violations?${wkRange}`)).json()).data;
+		expect(warnings.map((v: { message: string }) => v.message)).toContain("Workout overlaps Call");
+
+		const fix = await (await ctx.owner.post("/v1/plans/preview", { week: wk, mode: "clashes" })).json();
+		expect(fix.mode).toBe("clashes");
+		expect(fix.removed.sort()).toEqual([tue.id, shower.id].sort());
+		expect(show(fix.proposed)).toEqual(["W 01-19T08:00", "S 01-19T09:00"]);
+		const rest2 = await (await ctx.owner.post("/v1/plans/preview", { week: wk })).json();
+		expect(rest2.planHash).not.toBe(fix.planHash);
+		const stale = await ctx.owner.post("/v1/plans/accept", { week: wk, planHash: fix.planHash });
+		expect(stale.status).toBe(409); // a clashes preview can't be accepted as a rest plan
+
+		expect(
+			(await ctx.owner.post("/v1/plans/accept", { week: wk, mode: "clashes", planHash: fix.planHash })).status,
+		).toBe(200);
+		const after = (await (await ctx.owner.get(`/v1/clashes?${wkRange}`)).json()).data;
+		expect(after.map((c: { blockId: string }) => c.blockId)).toEqual([manual.id]);
+	});
+
 	it("explains goals that didn't fit", async () => {
 		await ctx.owner.post("/v1/rules", {
 			type: "window",

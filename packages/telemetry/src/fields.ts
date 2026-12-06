@@ -80,4 +80,6 @@ export interface EventFields {
 	"app.solver.container_count": number;
 	"app.solver.repeat_placed_count": number;
 	"app.plan.hash_matched": boolean;
+	"app.plan.mode": "rest" | "clashes";
+	"app.solver.clash_count": number;
 }
