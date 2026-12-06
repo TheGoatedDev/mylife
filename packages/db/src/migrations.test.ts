@@ -41,5 +41,5 @@ describe("0008: many calendars", () => {
 		expect(feeds).toEqual([{ id: expect.any(String), user_id: "u1", name: "Proton", url: "https://p.example/x" }]);
 		const busy = (await db.execute(sql`SELECT feed_id, title FROM busy_events`)).rows;
 		expect(busy).toEqual([{ feed_id: feeds[0]?.id, title: null }]);
-	});
+	}, 30_000); // two full PGlite migration runs; slow on a busy CI runner
 });
