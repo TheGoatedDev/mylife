@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "d23ece8ee858cc498bb487fabc6f83ed2ba9b919bdc41cd1bd466694d6622e47",
+      "hash": "9e2188e4186d917abca31858ca1d604885a455fe726451348fc3d5b15923e7a5",
       "sources": [
         "openapi.json"
       ]
@@ -158,8 +158,8 @@
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "91dd7f452adf546cf909d643c27cff86870668b079f1098d51f69e034976c3c4",
-      "output": "75d0724d482632ae280f2b31d85adb926fa13b783f95bc2f48d871f213c3ec18"
+      "source": "8fc11e9ddca2fe9b1be3e4f18cbb92c618c15d7c97af51056ec43fcf8523bf60",
+      "output": "987210b044a49a73a5000f2655532d5fbcc079d7ab1d4d240a97684dc599ea17"
     },
     "src/gen/clients/listBlockTypes.ts": {
       "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
@@ -204,6 +204,10 @@
     "src/gen/clients/listRules.ts": {
       "source": "7cb2b3b65d0e928bd5462ad771bab66817801918f3f8cfc26feebb9198047be3",
       "output": "b74030679b7fd38b3e87ec77707289f60dd105ef0598311e4292102dc5d550ec"
+    },
+    "src/gen/clients/lookupMenuKcal.ts": {
+      "source": "6ef7be630459e9df930f45dd78eed7969d0fe044a759eefe0a3645e7b69330ad",
+      "output": "1aa4a1f1c3d91088edcad5b26f93fd27f270646658ed8ab4c6eacb30b892c2ec"
     },
     "src/gen/clients/markBlockDone.ts": {
       "source": "b40400410b658e227c535292716ad411b833aa4ca6f79838b9df066a8571aecb",
@@ -262,8 +266,8 @@
       "output": "a21983431997b5cce1321977a5a4ff2d809f1c4d8c112522ef57ab6b0c79af04"
     },
     "src/gen/hooks/index.ts": {
-      "source": "860273038b58e22c96033ceb3bc0a0c285c87ca220b90a6a52c36260d59f19c9",
-      "output": "dfc4c20a7335f6b8ffc29c73fc253a3a7ae4840711f5d8c42184432195ccf2dc"
+      "source": "391c1d7204c304244294bcb20a310539127cbfed58b3ee8d6f1659ba2ddd78c2",
+      "output": "c97266751d394b7febf8bda29ab900326c42e2e3680f8de5aaab0e13c6c10058"
     },
     "src/gen/hooks/useAcceptPlan.ts": {
       "source": "9e95acc1aed7e319261aad66bc48f5aff6a6a413fc18f6a4d02e88fe2958e7b8",
@@ -481,6 +485,10 @@
       "source": "d6800713cd97f2997ac4cdd2e774f8c266e647334b3e84f7181a52a6f5e9899b",
       "output": "73afb47b8e5be486d029d4890c3ca3c24a8d35c2bd418581225a1929cb0f8af1"
     },
+    "src/gen/hooks/useLookupMenuKcal.ts": {
+      "source": "bbdca7837068a8f7e5713510252909a23b0b10f822f18b125a139d21f432670f",
+      "output": "9d5de7676d0205f8ba76ef2ef22753fa10e070e3ace3081f4d219ddb2be758b4"
+    },
     "src/gen/hooks/useMarkBlockDone.ts": {
       "source": "7fff9adcb9a6f1269f62be3496399cf7e1e2a78f4039d9d43ad0b16fa9a5b325",
       "output": "30c29900fd16f4735b307d13248d34231a42654ede2a1b177d72dcd36fe1685e"
@@ -657,6 +665,14 @@
       "source": "1a105a13346f09e324f347747d7a58c64a8f71512e85c49d13a4ce86baf48d59",
       "output": "b07a3ef3b8cd39cfa38d5068eb1a9a0dd42f58e900397120182fe0674a97cf26"
     },
+    "src/gen/types/MenuLookup.ts": {
+      "source": "a4ad10d1a23f7bbe40a6ecf9ff7b85b6c5d2180b0d1dae2f5577347193dc1af2",
+      "output": "6ea93b0a1360fe6ef63876cba0db267974132b7c8242c0f144d74d60e7ec5d34"
+    },
+    "src/gen/types/MenuLookupInput.ts": {
+      "source": "9bf3dcdeba397e5c44cfb2a36b40b57167591aa872a61f829d6424ce71c487b8",
+      "output": "b8d129fa169c9eb2df1e5caf03668e65bc1a99f35bd2cd54a6e60b3fd4a6b58f"
+    },
     "src/gen/types/OverlapAllowRule.ts": {
       "source": "3ac1b7a80ca3c5453e532fd29216a997738087156bcecbf98a6dee6abd391313",
       "output": "762797c7304ddda4e84ec1c3c067b32b233ae9c26d34e3cf431c09be4799684a"
@@ -766,8 +782,8 @@
       "output": "ffa54fc554f1a31532ce0e4e4cb84b4b5fcdeb6e1ef1373538474f44bb289877"
     },
     "src/gen/types/index.ts": {
-      "source": "47014fa3684f5284a12cc26f7b7f0de7ac2b47909c09ab747bfd47f1fb7f5da7",
-      "output": "703126184ab8d2d67d9f1370325730b394ef416d1bfb7f0bfd7eb1e9a6045985"
+      "source": "3235f4ab07bdf0181159d5cf820e794399862211c20bd52dabb8cd074f6beb95",
+      "output": "8ecde2741d458f98c1985e16226aecfb1cd2e204f7526499d0819b9706dce630"
     }
   }
 }

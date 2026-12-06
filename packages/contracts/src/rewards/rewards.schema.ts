@@ -51,3 +51,8 @@ export const kcalBalanceSchema = z
 export type KcalBalance = z.infer<typeof kcalBalanceSchema>;
 
 export const priceOf = (kcal: number, multiplier: number) => Math.round(kcal * multiplier);
+
+export const menuLookupInputSchema = z.object({ url: menuUrl }).meta({ id: "MenuLookupInput" });
+export const menuLookupSchema = z
+	.object({ kcal: z.number().int().nullable() })
+	.meta({ id: "MenuLookup", description: "kcal found on the page, or null when none was found" });

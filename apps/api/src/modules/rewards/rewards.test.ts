@@ -55,6 +55,9 @@ describe("rewards", () => {
 		const paths = (await res.json()).errors.map((e: { path: string }) => e.path);
 		expect(paths).toEqual(expect.arrayContaining(["name", "kcal", "url"]));
 		expect((await ctx.owner.put("/v1/reward-settings", { multiplier: 0 })).status).toBe(422);
+		expect((await ctx.owner.post("/v1/rewards/lookup", { url: "ftp://x.test/menu" })).status).toBe(422);
+		const unreachable = await ctx.owner.post("/v1/rewards/lookup", { url: "http://127.0.0.1:1/menu" });
+		expect((await unreachable.json()).errors).toEqual([{ path: "url", message: "Couldn't reach that link" }]);
 	});
 
 	it("redeems only with enough kcal, keeps history after menu edits, and refunds on delete", async () => {
