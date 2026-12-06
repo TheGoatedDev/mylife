@@ -8,7 +8,7 @@ export const env = createEnv({
 		BETTER_AUTH_URL: z.url(),
 		PORT: z.coerce.number().default(3000),
 		NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-		/** Allow http:// calendar links (local fixtures in dev and E2E). Never set in production. */
+		/** Allow http:// calendar and menu links (local fixtures in dev and E2E). Never set in production. */
 		ICS_ALLOW_HTTP: z.stringbool().default(false),
 		/** Built web app (apps/web/dist) to serve from the API, as in the container. Dev uses Vite instead. */
 		WEB_DIR: z.string().optional(),

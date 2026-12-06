@@ -43,6 +43,10 @@ export function serveFixtures(port: number) {
 		if (path === "/work.ics") return res.writeHead(200, { "Content-Type": "text/calendar" }).end(buildTitledIcs());
 		if (path === "/not-a-calendar.html")
 			return res.writeHead(200, { "Content-Type": "text/html" }).end("<html></html>");
+		if (path === "/menu.html")
+			return res
+				.writeHead(200, { "Content-Type": "text/html" })
+				.end("<html><body><h1>Pepperoni pizza</h1><p>Energy</p><span>1,480</span> <span>kcal</span></body></html>");
 		if (path === "/pushes")
 			return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(pushes));
 		res.writeHead(404).end();

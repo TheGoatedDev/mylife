@@ -52,6 +52,7 @@ export { listRuleViolationsQueryKey, listRuleViolationsQueryOptions, useListRule
 export { listRuleViolationsSuspenseQueryKey, listRuleViolationsSuspenseQueryOptions, useListRuleViolationsSuspense } from './useListRuleViolationsSuspense'
 export { listRulesQueryKey, listRulesQueryOptions, useListRules } from './useListRules'
 export { listRulesSuspenseQueryKey, listRulesSuspenseQueryOptions, useListRulesSuspense } from './useListRulesSuspense'
+export { lookupMenuKcalMutationKey, lookupMenuKcalMutationOptions, useLookupMenuKcal } from './useLookupMenuKcal'
 export { markBlockDoneMutationKey, markBlockDoneMutationOptions, useMarkBlockDone } from './useMarkBlockDone'
 export { previewPlanMutationKey, previewPlanMutationOptions, usePreviewPlan } from './usePreviewPlan'
 export { putRewardSettingsMutationKey, putRewardSettingsMutationOptions, usePutRewardSettings } from './usePutRewardSettings'

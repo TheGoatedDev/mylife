@@ -1,6 +1,8 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import {
 	kcalBalanceSchema,
+	menuLookupInputSchema,
+	menuLookupSchema,
 	redemptionSchema,
 	rewardInputSchema,
 	rewardPatchSchema,
@@ -12,6 +14,7 @@ import { ProblemError, validationHook } from "@/shared/http";
 import { errors, idParam, json, listOf, mergePatch } from "@/shared/openapi";
 import { requireUser } from "@/shared/require-user";
 import type { AppEnv } from "@/shared/types";
+import { lookupMenuKcal, MenuError } from "./menu-kcal";
 import * as repo from "./rewards.repo";
 
 const tags = ["rewards"];
@@ -140,6 +143,17 @@ const deleteRedemptionRoute = createRoute({
 	responses: { 204: { description: "Deleted" }, 401: errors[401], 404: errors[404] },
 });
 
+const lookupRoute = createRoute({
+	method: "post",
+	path: "/rewards/lookup",
+	operationId: "lookupMenuKcal",
+	summary: "Read a menu page and find its meal kcal",
+	tags,
+	middleware,
+	request: { body: { required: true, ...json(menuLookupInputSchema) } },
+	responses: { 200: { description: "Lookup", ...json(menuLookupSchema) }, 401: errors[401], 422: errors[422] },
+});
+
 const notFound = () => new ProblemError(404, "Reward not found", { code: "reward_not_found" });
 
 export const rewardRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook })
@@ -202,6 +216,20 @@ export const rewardRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHoo
 		}
 		event.set({ "app.redemption.id": redemption.id });
 		return c.json(redemption, 201);
+	})
+	.openapi(lookupRoute, async (c) => {
+		event.set({ "app.api.operation_id": "lookupMenuKcal" });
+		const { url } = c.req.valid("json");
+		const kcal = await lookupMenuKcal(url, { allowHttp: c.var.config.icsAllowHttp }).catch((err) => {
+			if (err instanceof MenuError)
+				throw new ProblemError(422, "Couldn't read that menu", {
+					code: "menu_unreadable",
+					errors: [{ path: "url", message: err.message }],
+				});
+			throw err;
+		});
+		event.set({ "app.reward.lookup_found": kcal !== null });
+		return c.json({ kcal }, 200);
 	})
 	.openapi(historyRoute, async (c) => {
 		event.set({ "app.api.operation_id": "listRedemptions" });

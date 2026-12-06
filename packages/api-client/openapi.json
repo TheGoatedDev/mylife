@@ -1695,6 +1695,34 @@
           "createdAt"
         ]
       },
+      "MenuLookup": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kcal"
+        ],
+        "description": "kcal found on the page, or null when none was found"
+      },
+      "MenuLookupInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
       "RedemptionList": {
         "type": "object",
         "properties": {
@@ -4082,6 +4110,57 @@
           },
           "409": {
             "description": "Conflicts with current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rewards/lookup": {
+      "post": {
+        "operationId": "lookupMenuKcal",
+        "summary": "Read a menu page and find its meal kcal",
+        "tags": [
+          "rewards"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuLookupInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lookup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuLookup"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
             "content": {
               "application/problem+json": {
                 "schema": {

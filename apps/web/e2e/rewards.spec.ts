@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
+import { FIXTURE_PORT } from "./global-setup";
 import { block } from "./helpers";
 
 test("mark a past workout done, earning kcal from the type's rate, then undo", async ({ page, request }) => {
@@ -86,4 +87,21 @@ test("add rewards, reprice the menu, redeem when there's enough and refund from 
 	await history.getByRole("button", { name: /^Delete Pizza on .* and refund it$/ }).click();
 	await expect(page.getByTestId("kcal-balance")).toHaveText("1,200 kcal");
 	await expect(page.getByText("Nothing redeemed yet.")).toBeVisible();
+});
+
+test("fill a reward's kcal from its menu link", async ({ page }) => {
+	await page.goto("/rewards");
+	await page.getByRole("button", { name: "Add reward" }).click();
+	await page.getByLabel("Takeaway").fill("Pepperoni");
+	const link = page.getByLabel("Menu link (optional)");
+	await link.fill("http://127.0.0.1:1/menu.html");
+	await page.getByRole("button", { name: "Fetch kcal" }).click();
+	await expect(page.getByText("Couldn't reach that link")).toBeVisible();
+
+	await link.fill(`http://127.0.0.1:${FIXTURE_PORT}/menu.html`);
+	await page.getByRole("button", { name: "Fetch kcal" }).click();
+	await expect(page.getByRole("status").filter({ hasText: "Found 1,480 kcal" })).toBeVisible();
+	await expect(page.getByLabel("Meal kcal")).toHaveValue("1480");
+	await page.getByRole("button", { name: "Add reward" }).click();
+	await expect(page.getByRole("button", { name: "Redeem Pepperoni" })).toBeVisible();
 });
