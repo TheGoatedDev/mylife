@@ -54,8 +54,8 @@ export function CalendarFeedSection() {
 					Calendars
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-					MyLife reads when you're busy in these calendars so it can plan around it. Any calendar with an iCal (.ics)
-					link works. When a calendar shares event titles, MyLife shows them.
+					MyLife² reads when you're busy in these calendars so it can plan around it. Any calendar with an iCal (.ics)
+					link works. When a calendar shares event titles, MyLife² shows them.
 				</p>
 			</div>
 
@@ -81,7 +81,7 @@ export function CalendarFeedSection() {
 				/>
 			) : full ? (
 				<p className="text-sm text-muted-foreground">
-					{MAX_CALENDAR_FEEDS} calendars is the most MyLife reads. Remove one to add another.
+					{MAX_CALENDAR_FEEDS} calendars is the most MyLife² reads. Remove one to add another.
 				</p>
 			) : (
 				<div>

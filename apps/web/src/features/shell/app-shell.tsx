@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 			>
 				<div className="mr-auto flex items-center gap-2.5 text-lg font-bold text-cream-100 md:mr-0 md:mb-8 md:px-2">
 					<Moon fraction={0.7} size={22} />
-					MyLife
+					MyLife²
 				</div>
 				<div className="hidden md:contents">
 					<NavLinks />

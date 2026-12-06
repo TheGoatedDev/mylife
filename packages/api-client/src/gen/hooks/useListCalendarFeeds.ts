@@ -27,7 +27,7 @@ export function listCalendarFeedsQueryOptions(config: Partial<Omit<RequestConfig
 
 /**
  * `GET /v1/calendar-feeds`
- * @summary Calendars whose busy time MyLife reads, with their status
+ * @summary Calendars whose busy time MyLife² reads, with their status
  */
 export function useListCalendarFeeds<TData = CalendarFeedList, TQueryData = CalendarFeedList, TQueryKey extends QueryKey = ListCalendarFeedsQueryKey>(options: {
   query?: Partial<QueryObserverOptions<CalendarFeedList, ResponseErrorConfig<Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },

@@ -23,7 +23,7 @@ describe("buildIcs", () => {
 
 	it("uses CRLF line endings, a calendar name and escaped text", () => {
 		expect(text.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
-		expect(text).toContain("X-WR-CALNAME:MyLife");
+		expect(text).toContain("X-WR-CALNAME:MyLife²");
 		expect(text).toContain("SUMMARY:Lunch\\, with\\; commas");
 		expect(text).toContain("DTSTART:20270104T173000Z");
 	});

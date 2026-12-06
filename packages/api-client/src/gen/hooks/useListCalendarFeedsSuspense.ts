@@ -27,7 +27,7 @@ export function listCalendarFeedsSuspenseQueryOptions(config: Partial<Omit<Reque
 
 /**
  * `GET /v1/calendar-feeds`
- * @summary Calendars whose busy time MyLife reads, with their status
+ * @summary Calendars whose busy time MyLife² reads, with their status
  */
 export function useListCalendarFeedsSuspense<TData = CalendarFeedList, TQueryKey extends QueryKey = ListCalendarFeedsSuspenseQueryKey>(options: {
   query?: Partial<UseSuspenseQueryOptions<CalendarFeedList, ResponseErrorConfig<Problem>, TData, TQueryKey>> & { client?: QueryClient },

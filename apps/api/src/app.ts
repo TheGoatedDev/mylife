@@ -60,4 +60,4 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	return app;
 }
 
-export const openApiInfo = { openapi: "3.1.0", info: { title: "MyLife API", version: "1" } };
+export const openApiInfo = { openapi: "3.1.0", info: { title: "MyLife² API", version: "1" } };

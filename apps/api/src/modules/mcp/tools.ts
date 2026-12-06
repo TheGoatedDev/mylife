@@ -281,7 +281,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"get_calendar_feeds",
 		"mylife:read",
-		"Calendars MyLife reads busy time from (with ids and status), and the MyLife feed link (out).",
+		"Calendars MyLife² reads busy time from (with ids and status), and the MyLife² feed link (out).",
 		{},
 		read,
 		async () => {
@@ -292,7 +292,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 			return [
 				feedsIn.length ? "Calendars in:" : "No calendars connected.",
 				...feedsIn.map((f) => `- ${JSON.stringify(f)}`),
-				`MyLife feed link: ${JSON.stringify(feedOut)}`,
+				`MyLife² feed link: ${JSON.stringify(feedOut)}`,
 			].join("\n");
 		},
 	);
@@ -665,7 +665,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"rotate_feed_link",
 		"mylife:write",
-		"Make a new MyLife feed link for calendar apps. The old link stops working.",
+		"Make a new MyLife² feed link for calendar apps. The old link stops working.",
 		{},
 		{ destructiveHint: true },
 		async () => {
@@ -676,7 +676,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"turn_off_feed_link",
 		"mylife:write",
-		"Turn off the MyLife feed link.",
+		"Turn off the MyLife² feed link.",
 		{},
 		{ destructiveHint: true, idempotentHint: true },
 		async () => {

@@ -25,7 +25,7 @@ export function ConnectedAppsSection() {
 					Connected apps
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-					AI apps such as Claude can read and plan your week through MyLife's MCP server. Add{" "}
+					AI apps such as Claude can read and plan your week through MyLife²'s MCP server. Add{" "}
 					<code className="rounded bg-muted px-1 font-mono text-xs text-cream-100">{mcpUrl}</code> as a connector, then
 					sign in and choose what it may do.
 				</p>

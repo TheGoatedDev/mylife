@@ -19,7 +19,7 @@ export const env = createEnv({
 		/** Resend API key for the redeem email. Email is off without it. */
 		RESEND_API_KEY: z.string().optional(),
 		/** Sender; its domain must be verified in Resend. */
-		EMAIL_FROM: z.string().default("MyLife <mylife@resend.thegoated.dev>"),
+		EMAIL_FROM: z.string().default("MyLife² <mylife@resend.thegoated.dev>"),
 	},
 	runtimeEnv: process.env,
 	emptyStringAsUndefined: true,

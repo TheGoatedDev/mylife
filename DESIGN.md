@@ -1,5 +1,5 @@
 ---
-name: MyLife
+name: MyLife²
 description: A rule-driven week planner drawn as a night almanac; each day's load reads as a moon before its blocks do.
 colors:
   night-950: "#071019"
@@ -176,13 +176,13 @@ components:
     padding: "8px"
 ---
 
-# Design System: MyLife
+# Design System: MyLife²
 
 ## Overview
 
 **Creative North Star: "The Moon & Tide Almanac"**
 
-MyLife is drawn as a night chart: a deep navy ground, cream almanac ink, and three kind colours that sit on the ground like lit markings. Each day is read as a tide. A moon glyph at the head of every day column fills with the share of awake time that is planned, so the week's load is legible before a single block is read. The today panel repeats the idea as one smoothed tide curve of the day's load.
+MyLife² is drawn as a night chart: a deep navy ground, cream almanac ink, and three kind colours that sit on the ground like lit markings. Each day is read as a tide. A moon glyph at the head of every day column fills with the share of awake time that is planned, so the week's load is legible before a single block is read. The today panel repeats the idea as one smoothed tide curve of the day's load.
 
 The surface is dense and calm. Hour rows are 44px, blocks carry 11px labels, and nothing is decorated beyond the moons and the tide curve. Fixed time is drawn as chart texture rather than colour: the Work container is a dotted chart field, Proton busy time is hatched like soundings, and cancelled blocks in a preview take the same hatch. Rank comes from weight, case and colour before size; the type scale has six steps and stops at 26px.
 

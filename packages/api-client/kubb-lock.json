@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "f86892e3dd07915145f43bfe81febf3b1dc9429f190dce63452d750980c43551",
+      "hash": "5b7cc2581fca00c1e59f2e3bc230cba7ad21f569a0110ed8a71f903a4ae5470c",
       "sources": [
         "openapi.json"
       ]
@@ -178,8 +178,8 @@
       "output": "1002d8e7c434b6affde847e2068bdc8aa1ea8bd074bd8882aa99c84009312ae5"
     },
     "src/gen/clients/listCalendarFeeds.ts": {
-      "source": "700ac023acdf0ed1b88945c1bd840b14578960ecd73c25d71ce488275331f880",
-      "output": "f6646e27985864301448745262b0c97ee1416f9760afbb4f367f7c4d695eb4df"
+      "source": "9f6c88bad898ceaee11d94c1e2d00e6c54d839cfa4abb52758df9f0df2d8dd80",
+      "output": "23a26c0aa7bd589dc4c1abb329f47437acc1112e4fa7437ac4c4f066fbf3d34a"
     },
     "src/gen/clients/listClashes.ts": {
       "source": "a325defbf4390bc6ae1252d36fa91fc6f496c4a14f6053c7c7cd33fae05da472",
@@ -442,12 +442,12 @@
       "output": "41fb9a0638a6b08a74ebef54c544f392545fc98a8c0d25e4bf08a0386c97523a"
     },
     "src/gen/hooks/useListCalendarFeeds.ts": {
-      "source": "b11d3e7d1f4851b22d443a2547464399d23fe383519d79551f00d7ae727db226",
-      "output": "19e18a6561711ed908b48e97016ce45696bef958af24d9d007a7b0f25f49ee2a"
+      "source": "5f83ce45b1e61c8cd9a2fd7de74561979de80a7cfea62b26453193a762652815",
+      "output": "e18590590e0a0a8e57f2a5801bbc59b157a75b505fe46891affb9ca5af6fe27e"
     },
     "src/gen/hooks/useListCalendarFeedsSuspense.ts": {
-      "source": "5e59ae8f73f35419f6bed6d23751659e49765f9bd5542c3af998d5b3dfa33489",
-      "output": "e4f20adf53298e5c56fd98c483f3855bfae5ad912a075d876e4fbaf234b53acd"
+      "source": "ca40f8306386ba926be6cc78c2a32b1c87a336596aeed048486d1a6c0b254a59",
+      "output": "948b3ab2f334fb9da6cf53776197378d6858a2ea1194cbdf9dd548640249c017"
     },
     "src/gen/hooks/useListClashes.ts": {
       "source": "19d011e594b642c14759f9d630113d2c2d24b8a828ddc892bdd650709f101137",

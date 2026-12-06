@@ -60,11 +60,11 @@ function ConsentPage() {
 			<div className="w-full max-w-md">
 				<div className="mb-8 flex items-center gap-3">
 					<Moon fraction={0.7} size={28} />
-					<span className="text-xl font-semibold text-cream-100">MyLife</span>
+					<span className="text-xl font-semibold text-cream-100">MyLife²</span>
 				</div>
 				<h1 className="text-lg font-semibold text-cream-100">Connect {client.name}?</h1>
 				<p className="mt-1 text-sm text-muted-foreground">
-					{client.uri ? `${new URL(client.uri).host} wants` : "It wants"} access to your MyLife account. You can
+					{client.uri ? `${new URL(client.uri).host} wants` : "It wants"} access to your MyLife² account. You can
 					disconnect it any time in Settings.
 				</p>
 				<fieldset className="mt-6 grid gap-4 rounded-lg bg-card p-4">

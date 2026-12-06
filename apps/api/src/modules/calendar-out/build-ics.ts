@@ -10,7 +10,7 @@ export function buildIcs(blocks: FeedBlock[], now = new Date()) {
 	cal.addPropertyWithValue("version", "2.0");
 	cal.addPropertyWithValue("prodid", "-//MyLife//Week plan//EN");
 	cal.addPropertyWithValue("calscale", "GREGORIAN");
-	cal.addPropertyWithValue("x-wr-calname", "MyLife");
+	cal.addPropertyWithValue("x-wr-calname", "MyLife²");
 	for (const b of blocks) {
 		const ev = new ICAL.Component("vevent");
 		ev.addPropertyWithValue("uid", `${b.id}@mylife`);

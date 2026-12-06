@@ -39,7 +39,7 @@ export function RemindersSection() {
 		setBusy(true);
 		try {
 			if ((await Notification.requestPermission()) !== "granted") {
-				toast.error("Notifications are blocked. Allow them for MyLife in your browser settings.");
+				toast.error("Notifications are blocked. Allow them for MyLife² in your browser settings.");
 				return;
 			}
 			const reg = await navigator.serviceWorker.ready;
@@ -77,7 +77,7 @@ export function RemindersSection() {
 		body = (
 			<Note>
 				{iosBrowserTab()
-					? "On iPhone, add MyLife to your Home Screen (Share → Add to Home Screen), then open it from there."
+					? "On iPhone, add MyLife² to your Home Screen (Share → Add to Home Screen), then open it from there."
 					: "This browser can't show push notifications."}
 			</Note>
 		);

@@ -15,7 +15,7 @@ type ListCalendarFeedsResponses = {
 
 /**
  * `GET /v1/calendar-feeds`
- * @summary Calendars whose busy time MyLife reads, with their status
+ * @summary Calendars whose busy time MyLife² reads, with their status
  */
 export function listCalendarFeeds<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;

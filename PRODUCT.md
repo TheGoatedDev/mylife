@@ -16,7 +16,7 @@ One user: the owner. They plan their week in time blocks at a laptop or desktop,
 
 ## Product Purpose
 
-MyLife is the owner's own system for organising and running their life. v1 is a blocking calendar driven by rules. The owner defines block types and rules (Workout is followed by Shower, Project work can stack with Walking pad), and a solver plans the week from goals. Success: the week gets planned by pressing "Plan week" and accepting a preview, rather than by hand-placing every block.
+MyLife² is the owner's own system for organising and running their life. v1 is a blocking calendar driven by rules. The owner defines block types and rules (Workout is followed by Shower, Project work can stack with Walking pad), and a solver plans the week from goals. Success: the week gets planned by pressing "Plan week" and accepting a preview, rather than by hand-placing every block.
 
 ## Positioning
 
@@ -26,7 +26,7 @@ A personal rule engine, not a generic calendar. Blocks know how they relate: wha
 
 - Weekly planning session on desktop: set goals and rules, press "Plan week", review ghost blocks and a "didn't fit" list, accept.
 - Daytime glances on the phone: current and next block, push reminder 5 min before a block.
-- Busy time comes from Proton Calendar via its busy-only share link, polled every 15 min. MyLife publishes its blocks as an ICS feed that Proton subscribes to, with an 8-16h refresh lag, so MyLife is the live view.
+- Busy time comes from Proton Calendar via its busy-only share link, polled every 15 min. MyLife² publishes its blocks as an ICS feed that Proton subscribes to, with an 8-16h refresh lag, so MyLife² is the live view.
 - Manual blocks are pinned; the solver moves only future, unpinned blocks.
 
 ## Capabilities and Constraints
@@ -39,7 +39,7 @@ A personal rule engine, not a generic calendar. Blocks know how they relate: wha
 
 ## Brand Commitments
 
-Name: MyLife.
+Name: MyLife².
 Theme: the owner prefers a dark theme (stated 2026-12-05).
 
 ## Evidence on Hand

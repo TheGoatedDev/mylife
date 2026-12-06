@@ -40,7 +40,7 @@ export function CalendarOutSection() {
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
 					A private link to your blocks that Proton, Google, Outlook or Apple Calendar can subscribe to. They refresh it
-					every few hours, so use MyLife for the live view.
+					every few hours, so use MyLife² for the live view.
 				</p>
 			</div>
 

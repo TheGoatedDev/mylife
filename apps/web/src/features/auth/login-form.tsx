@@ -37,7 +37,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
 			<div className="w-full max-w-sm">
 				<div className="mb-8 flex items-center gap-3">
 					<Moon fraction={0.7} size={28} />
-					<h1 className="text-xl font-semibold text-cream-100">MyLife</h1>
+					<h1 className="text-xl font-semibold text-cream-100">MyLife²</h1>
 				</div>
 				<form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-6">
 					<FieldGroup>

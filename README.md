@@ -1,7 +1,7 @@
 <div align="center">
   <img src="apps/web/public/icon.svg" alt="MyLife logo" width="120" height="120">
 
-  <h1>MyLife</h1>
+  <h1>MyLife²</h1>
 
   <p><strong>Plan your week in rule-based time blocks.</strong></p>
 
@@ -75,7 +75,7 @@ Each is off until its variables are set in `.env`.
 | Redeem email | `RESEND_API_KEY`, `EMAIL_FROM` (its domain must be verified in Resend) |
 | Trace export | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` |
 
-Busy time comes from a calendar's busy-only ICS link, polled every 15 minutes. MyLife publishes its blocks as an ICS feed for other calendars to subscribe to. Calendar links must be `https://` unless `ICS_ALLOW_HTTP=true` (dev and E2E only).
+Busy time comes from a calendar's busy-only ICS link, polled every 15 minutes. MyLife² publishes its blocks as an ICS feed for other calendars to subscribe to. Calendar links must be `https://` unless `ICS_ALLOW_HTTP=true` (dev and E2E only).
 
 ## Deploy
 

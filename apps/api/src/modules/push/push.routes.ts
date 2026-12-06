@@ -95,7 +95,7 @@ export const pushRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook 
 		event.set({ "app.api.operation_id": "sendTestPush" });
 		if (!c.var.pusher) throw new ProblemError(503, "Push is off on this server", { code: "push_not_configured" });
 		const r = await sendToUser(c.var.db, c.var.pusher, c.var.user.id, {
-			title: "MyLife reminders are on",
+			title: "MyLife² reminders are on",
 			body: "You'll get a nudge before each block starts.",
 			tag: "test",
 		});

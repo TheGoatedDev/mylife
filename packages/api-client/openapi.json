@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "MyLife API",
+    "title": "MyLife² API",
     "version": "1"
   },
   "components": {
@@ -3201,7 +3201,7 @@
     "/v1/calendar-feeds": {
       "get": {
         "operationId": "listCalendarFeeds",
-        "summary": "Calendars whose busy time MyLife reads, with their status",
+        "summary": "Calendars whose busy time MyLife² reads, with their status",
         "tags": [
           "calendar-feeds"
         ],

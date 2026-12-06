@@ -30,7 +30,7 @@ const listRoute = createRoute({
 	method: "get",
 	path: "/calendar-feeds",
 	operationId: "listCalendarFeeds",
-	summary: "Calendars whose busy time MyLife reads, with their status",
+	summary: "Calendars whose busy time MyLife² reads, with their status",
 	tags,
 	middleware,
 	responses: {
