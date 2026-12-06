@@ -40,7 +40,11 @@ export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 					title: names.get(b.blockTypeId) ?? "Block",
 					mark: repo.markReminded,
 				})),
-				...dueEvents(await repo.upcomingEvents(db, now), now).map((e) => ({ ...e, mark: repo.markEventReminded })),
+				...dueEvents(await repo.upcomingEvents(db, now), now).map((e) => ({
+					...e,
+					mark: repo.markEventReminded,
+					isEvent: true,
+				})),
 			];
 			let sent = 0;
 			let failed = 0;
@@ -66,6 +70,7 @@ export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 			}
 			event.set({
 				"app.push.due_count": due.length,
+				"app.push.event_due_count": due.filter((d) => "isEvent" in d).length,
 				"app.push.sent_count": sent,
 				"app.push.failed_count": failed,
 				"app.push.expired_removed_count": removed,

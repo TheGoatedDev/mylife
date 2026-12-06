@@ -1,8 +1,10 @@
+import { setupTestTelemetry } from "@mylife/telemetry/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 import { setupApp } from "@/test-utils";
 import type { Pusher } from "./pusher";
 import { sendDueReminders } from "./sender";
 
+const exporter = setupTestTelemetry();
 const sent: { endpoint: string; title: string; body: string }[] = [];
 const goneEndpoints = new Set<string>();
 const pusher: Pusher = {
@@ -90,7 +92,10 @@ describe("push", () => {
 			endsAt: new Date(start.getTime() + 3_600_000).toISOString(),
 		});
 		sent.length = 0;
+		exporter.reset();
 		await sendDueReminders(ctx.db, pusher, now);
+		const run = exporter.getFinishedSpans().find((s) => s.name === "cron push.reminders");
+		expect(run?.attributes).toMatchObject({ "app.push.due_count": 1, "app.push.event_due_count": 1 });
 		expect(sent).toEqual([
 			{ endpoint: device(1).endpoint, title: expect.stringMatching(/^Dentist at \d\d:\d\d$/), body: "Starts in 8 min" },
 		]);
