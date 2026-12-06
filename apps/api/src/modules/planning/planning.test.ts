@@ -76,6 +76,16 @@ describe("plans", () => {
 		expect(show(plan.proposed)).toEqual(["W 01-04T07:00", "S 01-04T08:00"]);
 	});
 
+	it("never places a block over an event", async () => {
+		await ctx.owner.post("/v1/events", {
+			title: "Dentist",
+			startsAt: "2027-01-11T07:00:00.000Z",
+			endsAt: "2027-01-11T09:00:00.000Z",
+		});
+		const plan = await (await ctx.owner.post("/v1/plans/preview", { week: "2027-01-11" })).json();
+		expect(show(plan.proposed)).toEqual(["W 01-11T09:00", "S 01-11T10:00", "W 01-12T07:00", "S 01-12T08:00"]);
+	});
+
 	it("explains goals that didn't fit", async () => {
 		await ctx.owner.post("/v1/rules", {
 			type: "window",

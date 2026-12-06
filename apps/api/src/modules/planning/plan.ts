@@ -6,6 +6,7 @@ import { event } from "@mylife/telemetry";
 import { listBlockTypes } from "@/modules/block-types";
 import { listBlocks } from "@/modules/blocks";
 import { listBusy } from "@/modules/calendar-in";
+import { listEvents } from "@/modules/events";
 import { listRules } from "@/modules/rules";
 import { getOrCreateSettings } from "@/modules/settings";
 
@@ -23,7 +24,11 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 	const dates = weekDates(week);
 	const from = instantAt(week, 0, settings.timezone);
 	const to = instantAt(weekDates(dates[6] as string)[1] as string, 0, settings.timezone);
-	const [blocks, busy] = await Promise.all([listBlocks(db, userId, from, to), listBusy(db, userId, from, to)]);
+	const [blocks, busy, events] = await Promise.all([
+		listBlocks(db, userId, from, to),
+		listBusy(db, userId, from, to),
+		listEvents(db, userId, from, to),
+	]);
 
 	// Future, unpinned solver blocks are replaced; everything else stays and counts toward goals.
 	const replaceable = blocks.filter((b) => b.source === "solver" && !b.pinned && new Date(b.startsAt) >= now);
@@ -42,7 +47,10 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 			end: new Date(b.endsAt),
 		})),
 		// shortcut: all-day busy (holidays, OOO) does not block time; revisit if plans land on days off.
-		busy: busy.filter((b) => !b.allDay).map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+		busy: [...busy.filter((b) => !b.allDay), ...events].map((b) => ({
+			start: new Date(b.startsAt),
+			end: new Date(b.endsAt),
+		})),
 	});
 
 	const name = new Map(types.map((t) => [t.id, t.name]));
