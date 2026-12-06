@@ -111,7 +111,7 @@ function FeedItem({ feed }: { feed: CalendarFeed }) {
 					<span className={cn("size-2 rounded-full", status.tone === "ok" ? "bg-tide" : "bg-amber")} aria-hidden />
 					<span className="font-semibold text-cream-100">{feed.name}</span>
 					<span className="text-muted-foreground">
-						· {feed.eventCount} busy times · {status.text}
+						· {feed.eventCount} busy {feed.eventCount === 1 ? "time" : "times"} · {status.text}
 					</span>
 				</p>
 				<p className="font-mono text-xs break-all text-muted-foreground">{feed.urlHint}</p>

@@ -31,7 +31,7 @@ test("two calendars: busy time from both, titles when shared", async ({ page }) 
 	await expect(calendars(page).getByText("Proton", { exact: true })).toBeVisible();
 	await addCalendar(page, `${FEED}/work.ics`, "Work");
 	await expect(calendars(page).getByRole("listitem")).toHaveCount(2);
-	await expect(calendars(page)).toContainText("Work· 1 busy times");
+	await expect(calendars(page)).toContainText("Work· 1 busy time ·");
 	await expect(page.getByText("…9876")).toBeVisible();
 	await expect(page.getByText("secret-token")).toHaveCount(0);
 	await expectNoAxeViolations(page, "settings with two calendars");
