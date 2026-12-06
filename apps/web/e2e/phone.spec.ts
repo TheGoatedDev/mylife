@@ -39,3 +39,34 @@ test("the phone lists today's events", async ({ page, request }) => {
 	const today = page.getByRole("region", { name: "Today" });
 	await expect(today.getByRole("listitem").filter({ hasText: "Call Mum" })).toContainText("21:00");
 });
+
+test("a fast's history row keeps its actions on one line on the phone", async ({ page, request }) => {
+	for (const f of (await (await request.get("/v1/fasts")).json()).data) await request.delete(`/v1/fasts/${f.id}`);
+	const fast = await (await request.post("/v1/fasts", { data: { goalMin: 960 } })).json();
+	await request.patch(`/v1/fasts/${fast.id}`, {
+		headers: { "Content-Type": "application/merge-patch+json" },
+		data: JSON.stringify({ startsAt: "2026-11-02T03:19:00.000Z", endsAt: "2026-11-02T18:20:00.000Z" }),
+	});
+	await page.goto("/fasting");
+	const edit = await page.getByRole("button", { name: /^Edit fast from Mon 2 Nov/ }).boundingBox();
+	const del = await page.getByRole("button", { name: /^Delete fast from Mon 2 Nov/ }).boundingBox();
+	expect(del?.y).toBe(edit?.y);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	await request.delete(`/v1/fasts/${fast.id}`);
+});
+
+test("the phone nav sits behind a … menu that navigates and closes", async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 780 });
+	await page.goto("/");
+	const nav = page.getByRole("navigation", { name: "Main" });
+	await expect(nav.getByRole("link", { name: "Fasting" })).toHaveCount(0);
+	await nav.getByRole("button", { name: "Menu" }).click();
+	const menu = page.getByRole("dialog");
+	await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
+	const { expectNoAxeViolations } = await import("./axe");
+	await expectNoAxeViolations(page, "phone menu open");
+	await menu.getByRole("link", { name: "Fasting" }).click();
+	await expect(page.getByRole("heading", { name: "Fasting", level: 1 })).toBeVisible();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

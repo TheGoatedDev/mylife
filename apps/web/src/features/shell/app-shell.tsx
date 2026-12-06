@@ -1,9 +1,10 @@
 import { useListCalendarFeeds } from "@mylife/api-client";
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { CalendarDays, Gift, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
-import type { ReactNode } from "react";
+import { CalendarDays, Ellipsis, Gift, Hourglass, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { feedsSummary } from "@/features/settings/feed-status";
 import { Moon } from "@/features/week/moon";
 import { cn } from "@/lib/utils";
@@ -13,12 +14,14 @@ const nav = [
 	{ to: "/", label: "Week", icon: CalendarDays },
 	{ to: "/rules", label: "Rules", icon: ListChecks },
 	{ to: "/block-types", label: "Block types", icon: LayoutGrid },
+	{ to: "/fasting", label: "Fasting", icon: Hourglass },
 	{ to: "/rewards", label: "Rewards", icon: Gift },
 	{ to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 export function AppShell({ children }: { children: ReactNode }) {
 	const { user } = useRouteContext({ from: "/_app" });
 	const navigate = useNavigate();
+	const [menuOpen, setMenuOpen] = useState(false);
 	async function signOut() {
 		await authClient.signOut();
 		await navigate({ to: "/login", search: {} });
@@ -34,30 +37,54 @@ export function AppShell({ children }: { children: ReactNode }) {
 					<Moon fraction={0.7} size={22} />
 					MyLife
 				</div>
-				{nav.map(({ to, label, icon: Icon }) => (
-					<Link
-						key={to}
-						to={to}
-						aria-label={label}
-						activeOptions={{ exact: true, includeSearch: false }}
-						className="flex items-center gap-2.5 rounded-md p-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:px-3 [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
-					>
-						<Icon className="size-4" />
-						<span className="hidden md:inline">{label}</span>
-					</Link>
-				))}
-				<FeedCard />
-				<div className="md:grid md:gap-2">
-					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
-					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
-						<LogOut />
-						{/* Icon only on phones: the top bar has no room for the label next to six links. */}
-						<span className="sr-only md:not-sr-only">Sign out</span>
-					</Button>
+				<div className="hidden md:contents">
+					<NavLinks />
+					<FeedCard />
+					<div className="grid gap-2">
+						<p className="truncate px-2 text-xs text-muted-foreground">{user.email}</p>
+						<SignOut onClick={signOut} />
+					</div>
 				</div>
+				{/* Phones: the links live behind a "…" menu instead of crowding the top bar. */}
+				<Popover open={menuOpen} onOpenChange={setMenuOpen}>
+					<PopoverTrigger asChild>
+						<Button variant="ghost" size="icon-lg" aria-label="Menu" className="md:hidden">
+							<Ellipsis />
+						</Button>
+					</PopoverTrigger>
+					<PopoverContent align="end" className="w-56 gap-1 md:hidden">
+						<NavLinks onNavigate={() => setMenuOpen(false)} />
+						<p className="truncate border-t px-3 pt-2 text-xs text-muted-foreground">{user.email}</p>
+						<SignOut onClick={signOut} />
+					</PopoverContent>
+				</Popover>
 			</nav>
 			<main className="flex min-w-0 flex-1">{children}</main>
 		</div>
+	);
+}
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+	return nav.map(({ to, label, icon: Icon }) => (
+		<Link
+			key={to}
+			to={to}
+			onClick={onNavigate}
+			activeOptions={{ exact: true, includeSearch: false }}
+			className="flex items-center gap-2.5 rounded-md px-3 py-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
+		>
+			<Icon className="size-4" />
+			{label}
+		</Link>
+	));
+}
+
+function SignOut({ onClick }: { onClick: () => void }) {
+	return (
+		<Button variant="ghost" onClick={onClick} className="justify-start text-muted-foreground">
+			<LogOut />
+			Sign out
+		</Button>
 	);
 }
 

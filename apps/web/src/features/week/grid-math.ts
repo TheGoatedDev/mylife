@@ -54,3 +54,20 @@ export function plannedHours(spans: { start: Date; end: Date }[], day: Date) {
 	}
 	return (slots.size * SLOT) / 60;
 }
+
+type FastTimes = {
+	startsAt: string;
+	endsAt: string | null;
+	plannedStartsAt: string | null;
+	plannedEndsAt: string | null;
+};
+/** A fast's strip on the grid: the plan in full, and the actual fast only up to now (it hasn't happened past that). */
+export function fastStrip(f: FastTimes, now: Date) {
+	const planned =
+		f.plannedStartsAt && f.plannedEndsAt
+			? { start: new Date(f.plannedStartsAt), end: new Date(f.plannedEndsAt) }
+			: null;
+	const start = new Date(f.startsAt);
+	const end = f.endsAt && new Date(f.endsAt) < now ? new Date(f.endsAt) : now;
+	return { planned, actual: start < end ? { start, end } : null };
+}

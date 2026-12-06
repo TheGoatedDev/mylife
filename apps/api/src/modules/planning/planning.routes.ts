@@ -12,6 +12,7 @@ import { event } from "@mylife/telemetry";
 import { listBlocks, replaceSolverBlocks } from "@/modules/blocks";
 import { listBusy } from "@/modules/calendar-in";
 import { listEvents } from "@/modules/events";
+import { replaceSolverFasts } from "@/modules/fasts";
 import { listRules } from "@/modules/rules";
 import { ProblemError, validationHook } from "@/shared/http";
 import { errors, json, listOf } from "@/shared/openapi";
@@ -82,7 +83,9 @@ export const planningRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationH
 				detail: "Something changed since the preview. Preview the week again.",
 			});
 		await replaceSolverBlocks(c.var.db, c.var.user.id, apply.removeIds, apply.items);
-		return c.json({ placed: apply.items.length, removed: apply.removeIds.length }, 200);
+		// shortcut: blocks and fasts save in two transactions; if fasts fail, previewing again redoes only fasts.
+		await replaceSolverFasts(c.var.db, c.var.user.id, apply.removeFastIds, apply.fasts);
+		return c.json({ placed: apply.items.length, removed: apply.removeIds.length, fasts: apply.fasts.length }, 200);
 	})
 	.openapi(clashesRoute, async (c) => {
 		event.set({ "app.api.operation_id": "listClashes" });

@@ -93,6 +93,7 @@ export function BlockTypesPage() {
 								<p className="text-xs text-muted-foreground">
 									{kindStyle[t.kind].label} · {formatMinutes(t.defaultDurationMin)}
 									{t.kcalPerHour ? ` · ${t.kcalPerHour} kcal/h` : ""}
+									{t.eating ? " · eating" : ""}
 								</p>
 							</div>
 							<span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">

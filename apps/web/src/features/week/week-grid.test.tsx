@@ -10,6 +10,7 @@ const type: BlockType = {
 	defaultDurationMin: 60,
 	notify: true,
 	notifyLeadMin: 5,
+	eating: false,
 	createdAt: "",
 	updatedAt: "",
 };
@@ -96,5 +97,37 @@ describe("stackLayout", () => {
 		const sorted = [pad, work].sort(byStartThenLongest);
 		expect(sorted).toEqual([work, pad]);
 		expect(stackLayout(sorted)).toEqual(["under", "stack"]);
+	});
+});
+
+describe("WeekGrid fasts", () => {
+	it("draws a faint planned strip and a solid actual strip, named for screen readers", () => {
+		const { container } = render(
+			<WeekGrid
+				days={Array.from({ length: 7 }, (_, i) => new Date(2027, 3, 12 + i))}
+				today={new Date(2027, 3, 13, 10)}
+				grid={{ startHour: 7, endHour: 23, hourPx: 44 }}
+				blocks={[]}
+				busy={[]}
+				events={[]}
+				warned={new Set()}
+				fasts={[
+					{
+						id: "f",
+						planned: { start: new Date(2027, 3, 12, 20), end: new Date(2027, 3, 13, 12) },
+						actual: { start: new Date(2027, 3, 12, 20), end: new Date(2027, 3, 13, 10) },
+					},
+				]}
+				types={new Map()}
+				onCreate={() => {}}
+				onChange={() => {}}
+				onOpen={() => {}}
+				onOpenEvent={() => {}}
+			/>,
+		);
+		// The overnight fast shows on both days it touches.
+		expect(container.querySelectorAll("[data-fast=planned]")).toHaveLength(2);
+		expect(container.querySelectorAll("[data-fast=actual]")).toHaveLength(2);
+		expect(screen.getAllByText("Fast so far Mon 20:00–Tue 10:00")).toHaveLength(2);
 	});
 });

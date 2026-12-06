@@ -85,6 +85,20 @@
       "when": 1796565480219,
       "tag": "0011_abandoned_timeslip",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796580181518,
+      "tag": "0012_glamorous_kinsey_walden",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796580494445,
+      "tag": "0013_luxuriant_the_fury",
+      "breakpoints": true
     }
   ]
 }

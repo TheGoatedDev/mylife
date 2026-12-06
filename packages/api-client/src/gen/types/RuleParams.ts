@@ -4,6 +4,7 @@
 */
 
 import type { ContainerRule } from './ContainerRule'
+import type { FastRule } from './FastRule'
 import type { FollowsRule } from './FollowsRule'
 import type { GapRule } from './GapRule'
 import type { OverlapAllowRule } from './OverlapAllowRule'
@@ -26,6 +27,8 @@ export type RuleParams = FollowsRule & {
   type: 'container';
 } | RepeatInsideRule & {
   type: 'repeat-inside';
+} | FastRule & {
+  type: 'fast';
 } | OverlapAllowRule & {
   type: 'overlap-allow';
 }

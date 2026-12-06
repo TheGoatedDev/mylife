@@ -39,6 +39,13 @@ export interface EventFields {
 	"app.blocks.range_days": number;
 	// One-off events (title is never recorded)
 	"app.event.id": string;
+	// Fasts
+	"app.fast.id": string;
+	"app.fast.source": "manual" | "solver";
+	"app.fast.goal_min": number;
+	"app.solver.fast_placed_count": number;
+	/** Planned fasts started later than their start-by time because a kept eating block was in the way. */
+	"app.solver.fast_shifted_count": number;
 	// Calendar in (Proton busy feed)
 	"app.ics_in.event_count": number;
 	"app.ics_in.recurring_expanded_count": number;
@@ -52,6 +59,8 @@ export interface EventFields {
 	"app.push.due_count": number;
 	/** Of due_count, how many were one-off events (the rest are blocks). */
 	"app.push.event_due_count": number;
+	/** Fasts that reached their goal this run (one push each). */
+	"app.push.fast_goal_count": number;
 	"app.push.sent_count": number;
 	"app.push.failed_count": number;
 	"app.push.expired_removed_count": number;
@@ -69,7 +78,8 @@ export interface EventFields {
 		| "overlap-allow"
 		| "quota"
 		| "container"
-		| "repeat-inside";
+		| "repeat-inside"
+		| "fast";
 	"app.rules.violation_count": number;
 	"app.blocks.companion_count": number;
 	// Solver ("Plan week")

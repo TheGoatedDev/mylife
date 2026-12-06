@@ -28,6 +28,20 @@ export type Plan = {
     stacked: boolean;
   }[];
   removed: string[];
+  proposedFasts: {
+    /**
+     * @description
+     * Format: `date-time`
+     */
+    startsAt: string;
+    /**
+     * @description
+     * Format: `date-time`
+     */
+    endsAt: string;
+    goalMin: number;
+  }[];
+  removedFasts: string[];
   unfit: {
     ruleId: string;
     blockTypeId: string;

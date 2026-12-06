@@ -106,4 +106,18 @@ describe("push", () => {
 		expect(await (await off.owner.get("/v1/push/config")).json()).toEqual({ publicKey: null });
 		expect((await off.owner.post("/v1/push/test", {})).status).toBe(503);
 	});
+
+	it("pushes once when a fast reaches its goal", async () => {
+		const fast = await (await ctx.owner.post("/v1/fasts", { goalMin: 960 })).json();
+		const start = new Date(Date.now() - 16 * 3_600_000 - 2 * 60_000);
+		await ctx.owner.patch(`/v1/fasts/${fast.id}`, { startsAt: start.toISOString() });
+		sent.length = 0;
+		await sendDueReminders(ctx.db, pusher);
+		expect(sent).toEqual([
+			{ endpoint: device(1).endpoint, title: "16 h fast done", body: "Goal reached. End the fast when you eat." },
+		]);
+		await sendDueReminders(ctx.db, pusher);
+		expect(sent).toHaveLength(1);
+		await ctx.owner.del(`/v1/fasts/${fast.id}`);
+	});
 });

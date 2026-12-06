@@ -27,3 +27,19 @@ export function dueEvents<T extends { remind: boolean; startsAt: Date; notifiedS
 			e.startsAt.getTime() - now.getTime() <= EVENT_REMIND_LEAD_MIN * 60_000,
 	);
 }
+
+type FastCandidate = { startsAt: Date; endsAt: Date | null; goalMin: number; goalNotifiedAt: Date | null };
+export const fastGoalAt = (f: FastCandidate) => new Date(f.startsAt.getTime() + f.goalMin * 60_000);
+
+/**
+ * Fasts whose goal was reached in the last hour, not ended before it, not yet notified for this goal time
+ * (editing the start moves the goal, which notifies again). The hour keeps edits to old fasts quiet.
+ */
+export function dueFastGoals<T extends FastCandidate>(fasts: T[], now: Date): T[] {
+	return fasts.filter((f) => {
+		const goal = fastGoalAt(f);
+		if (goal > now || now.getTime() - goal.getTime() > 3_600_000) return false;
+		if (f.endsAt && f.endsAt < goal) return false;
+		return f.goalNotifiedAt?.getTime() !== goal.getTime();
+	});
+}
