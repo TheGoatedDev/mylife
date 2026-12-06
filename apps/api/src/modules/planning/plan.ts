@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { Plan } from "@mylife/contracts";
+import type { Plan, PlanMode } from "@mylife/contracts";
 import type { Db } from "@mylife/db";
-import { instantAt, solve, weekDates } from "@mylife/scheduler";
+import { companionsFor, findClashes, instantAt, solve, weekDates } from "@mylife/scheduler";
 import { event } from "@mylife/telemetry";
 import { listBlockTypes } from "@/modules/block-types";
 import { listBlocks } from "@/modules/blocks";
@@ -13,8 +13,13 @@ import { getOrCreateSettings } from "@/modules/settings";
 const hoursText = (min: number) =>
 	(min % 60 ? `${Math.floor(min / 60)} h ${min % 60} m` : `${min / 60} h`).replace(/^0 h /, "");
 
+export const span = (b: { startsAt: string; endsAt: string }) => ({
+	start: new Date(b.startsAt),
+	end: new Date(b.endsAt),
+});
+
 /** Works out the plan for one week (pure apart from reads); `apply` gives what accept needs to write. */
-export async function computePlan(db: Db, userId: string, week: string, now = new Date()) {
+export async function computePlan(db: Db, userId: string, week: string, mode: PlanMode = "rest", now = new Date()) {
 	const started = performance.now();
 	const [settings, types, rules] = await Promise.all([
 		getOrCreateSettings(db, userId),
@@ -30,8 +35,24 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 		listEvents(db, userId, from, to),
 	]);
 
-	// Future, unpinned solver blocks are replaced; everything else stays and counts toward goals.
-	const replaceable = blocks.filter((b) => b.source === "solver" && !b.pinned && new Date(b.startsAt) >= now);
+	const busyTime = [...busy.filter((b) => !b.allDay).map(span), ...events.map((e) => ({ ...span(e), title: e.title }))];
+	// Future, unpinned solver blocks are replaced ("clashes": only those over busy time); the rest stay and count.
+	const future = blocks.filter((b) => b.source === "solver" && !b.pinned && new Date(b.startsAt) >= now);
+	const clashing = new Set(
+		findClashes(
+			future.map((b) => ({ ...span(b), id: b.id, blockTypeId: b.blockTypeId })),
+			busyTime,
+			rules,
+		).map((c) => c.block.id),
+	);
+	// A moved block takes its companions with it (Workout's Shower), so none is left behind.
+	const length = (id: string) => types.find((t) => t.id === id)?.defaultDurationMin ?? 15;
+	const companions = future
+		.filter((b) => clashing.has(b.id))
+		.flatMap((b) => companionsFor({ ...span(b), blockTypeId: b.blockTypeId }, rules, length));
+	const isCompanion = (b: (typeof future)[number]) =>
+		companions.some((x) => x.blockTypeId === b.blockTypeId && x.start.getTime() === Date.parse(b.startsAt));
+	const replaceable = mode === "clashes" ? future.filter((b) => clashing.has(b.id) || isCompanion(b)) : future;
 	const kept = blocks.filter((b) => !replaceable.includes(b));
 	const result = solve({
 		weekDates: dates,
@@ -47,10 +68,7 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 			end: new Date(b.endsAt),
 		})),
 		// shortcut: all-day busy (holidays, OOO) does not block time; revisit if plans land on days off.
-		busy: [...busy.filter((b) => !b.allDay), ...events].map((b) => ({
-			start: new Date(b.startsAt),
-			end: new Date(b.endsAt),
-		})),
+		busy: busyTime,
 	});
 
 	const name = new Map(types.map((t) => [t.id, t.name]));
@@ -64,7 +82,8 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 	const removed = replaceable.map((b) => b.id);
 	const plan: Plan = {
 		week,
-		planHash: createHash("sha256").update(JSON.stringify({ proposed, removed })).digest("hex").slice(0, 16),
+		mode,
+		planHash: createHash("sha256").update(JSON.stringify({ mode, proposed, removed })).digest("hex").slice(0, 16),
 		proposed,
 		removed,
 		unfit: result.unfit.map((u) => {
@@ -83,6 +102,8 @@ export async function computePlan(db: Db, userId: string, week: string, now = ne
 		}),
 	};
 	event.set({
+		"app.plan.mode": mode,
+		"app.solver.clash_count": clashing.size,
 		"app.solver.duration_ms": Math.round(performance.now() - started),
 		"app.solver.placed_count": proposed.length,
 		"app.solver.removed_count": removed.length,

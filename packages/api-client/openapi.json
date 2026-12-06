@@ -1124,6 +1124,9 @@
             "type": "string",
             "format": "date"
           },
+          "mode": {
+            "$ref": "#/components/schemas/PlanMode"
+          },
           "planHash": {
             "type": "string"
           },
@@ -1190,10 +1193,18 @@
         },
         "required": [
           "week",
+          "mode",
           "planHash",
           "proposed",
           "removed",
           "unfit"
+        ]
+      },
+      "PlanMode": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "clashes"
         ]
       },
       "PlanRequest": {
@@ -1202,6 +1213,9 @@
           "week": {
             "type": "string",
             "format": "date"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PlanMode"
           }
         },
         "required": [
@@ -1230,6 +1244,9 @@
             "type": "string",
             "format": "date"
           },
+          "mode": {
+            "$ref": "#/components/schemas/PlanMode"
+          },
           "planHash": {
             "type": "string",
             "minLength": 1
@@ -1238,6 +1255,61 @@
         "required": [
           "week",
           "planHash"
+        ]
+      },
+      "ClashList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Clash"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
+      "Clash": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string"
+          },
+          "fixable": {
+            "type": "boolean"
+          },
+          "with": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "event",
+                  "busy"
+                ]
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "blockId",
+          "fixable",
+          "with"
         ]
       },
       "PushConfig": {
@@ -2705,6 +2777,67 @@
           },
           "409": {
             "description": "Conflicts with current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/clashes": {
+      "get": {
+        "operationId": "listClashes",
+        "summary": "Future blocks over busy time or events, and whether \"Fix clashes\" can move them",
+        "tags": [
+          "plans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clashes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClashList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/problem+json": {
                 "schema": {

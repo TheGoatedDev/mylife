@@ -3,6 +3,8 @@ import { localDay } from "./time";
 
 export type Span = { start: Date; end: Date };
 export type Placed = Span & { id: string; blockTypeId: string };
+/** Busy time: a Proton busy interval (no title) or a one-off event. */
+export type Busy = Span & { title?: string };
 
 const MIN = 60_000;
 const addMin = (d: Date, min: number) => new Date(d.getTime() + min * MIN);
@@ -23,6 +25,22 @@ export function overlapOk(
 export function allowance(rules: Rule[], a: string, b: string) {
 	for (const { params: p } of rules)
 		if (p.type === "overlap-allow" && ((p.a === a && p.b === b) || (p.a === b && p.b === a))) return p;
+}
+
+/**
+ * Blocks overlapping busy time without an allowance that covers it. `partly`: an allowance exists but needs the
+ * block fully inside (or around) the busy time and it isn't. `with` is the first busy span that clashes.
+ */
+export function findClashes(blocks: Placed[], busy: Busy[], rules: Rule[]) {
+	const out: { block: Placed; with: Busy; partly: boolean }[] = [];
+	for (const x of blocks) {
+		const allow = allowance(rules, x.blockTypeId, BUSY);
+		const hit = busy.find(
+			(s) => overlaps(x, s) && (!allow || !overlapOk(allow, { ...x, type: x.blockTypeId }, { ...s, type: BUSY })),
+		);
+		if (hit) out.push({ block: x, with: hit, partly: Boolean(allow) });
+	}
+	return out;
 }
 
 /** Blocks that rules add when `placed` is put down by hand: followers after it, preceders before it. */
@@ -68,7 +86,7 @@ const hoursLabel = (min: number) =>
  */
 export function ruleViolations(input: {
 	blocks: Placed[];
-	busy: Span[];
+	busy: Busy[];
 	rules: Rule[];
 	typeName: (blockTypeId: string) => string;
 	timezone: string;
@@ -132,14 +150,14 @@ export function ruleViolations(input: {
 					message: partly(typeName(inner.blockTypeId), typeName(outer.blockTypeId)),
 				});
 		}
-	for (const x of blocks) {
-		const hit = busy.filter((s) => overlaps(x, s));
-		if (!hit.length) continue;
-		const allow = allowance(rules, x.blockTypeId, BUSY);
-		if (!allow)
-			out.push({ ruleType: "overlap", blockIds: [x.id], message: `${typeName(x.blockTypeId)} overlaps busy time` });
-		else if (hit.some((s) => !overlapOk(allow, { ...x, type: x.blockTypeId }, { ...s, type: BUSY })))
-			out.push({ ruleType: "overlap", blockIds: [x.id], message: partly(typeName(x.blockTypeId), "busy time") });
+	for (const c of findClashes(blocks, busy, rules)) {
+		const what = c.with.title ?? "busy time";
+		const name = typeName(c.block.blockTypeId);
+		out.push({
+			ruleType: "overlap",
+			blockIds: [c.block.id],
+			message: c.partly ? partly(name, what) : `${name} overlaps ${what}`,
+		});
 	}
 
 	return out;

@@ -3,12 +3,15 @@
 * Do not edit manually.
 */
 
+import type { PlanModeKey } from './PlanMode'
+
 export type PlanAccept = {
   /**
    * @description
    * Format: `date`
    */
   week: string;
+  mode?: PlanModeKey;
   /**
    * @minLength 1
    */

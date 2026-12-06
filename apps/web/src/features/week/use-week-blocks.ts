@@ -3,6 +3,7 @@ import {
 	type BlockList,
 	listBlocksSuspenseQueryOptions,
 	listBusyEventsSuspenseQueryOptions,
+	listClashesSuspenseQueryOptions,
 	listRuleViolationsSuspenseQueryOptions,
 	useCreateBlock,
 	useDeleteBlock,
@@ -22,6 +23,7 @@ export const weekBlocksQuery = (monday: Date) => listBlocksSuspenseQueryOptions(
 export const weekBusyQuery = (monday: Date) => listBusyEventsSuspenseQueryOptions({ query: weekRange(monday) });
 export const weekViolationsQuery = (monday: Date) =>
 	listRuleViolationsSuspenseQueryOptions({ query: weekRange(monday) });
+export const weekClashesQuery = (monday: Date) => listClashesSuspenseQueryOptions({ query: weekRange(monday) });
 
 export type Span = { start: Date; end: Date };
 
@@ -36,12 +38,13 @@ export function useWeekBlocks(monday: Date) {
 		queryClient.setQueryData<BlockList>(queryKey, (old) => old && { ...old, data: change(old.data) });
 		return () => queryClient.setQueryData(queryKey, previous);
 	};
-	// Rules can add companions and change warnings, so refetch both after any change.
+	// Rules can add companions and change warnings and clashes, so refetch them all after any change.
 	const settle = {
 		onSettled: () =>
 			Promise.all([
 				queryClient.invalidateQueries({ queryKey }),
 				queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rule-violations" }] }),
+				queryClient.invalidateQueries({ queryKey: [{ url: "/v1/clashes" }] }),
 			]),
 	};
 	const fail = (rollback: () => void) => (err: unknown) => {
