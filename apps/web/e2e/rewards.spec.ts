@@ -127,6 +127,7 @@ test("the rewards page fits a phone without scrolling sideways", async ({ page, 
 	await request.post("/v1/rewards", { data: { name: "Chicken shawarma wrap", kcal: 850 } });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/rewards");
-	await expect(page.getByRole("button", { name: "Redeem Chicken shawarma wrap" })).toBeVisible();
+	// first(): a CI retry adds the same reward again.
+	await expect(page.getByRole("button", { name: "Redeem Chicken shawarma wrap" }).first()).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

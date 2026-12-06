@@ -51,7 +51,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
 					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
 						<LogOut />
-						Sign out
+						{/* Icon only on phones: the top bar has no room for the label next to six links. */}
+						<span className="sr-only md:not-sr-only">Sign out</span>
 					</Button>
 				</div>
 			</nav>
