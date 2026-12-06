@@ -84,3 +84,31 @@ test("edit and delete a block from the keyboard", async ({ page, request }) => {
 	await page.reload();
 	await expect(page.getByText("Nothing planned this week yet.")).toBeVisible();
 });
+
+test("the block editor opens next to the block and stays on screen", async ({ page, request }) => {
+	const id = await ensureType(request, "Workout", "body", 60);
+	await request.post("/v1/blocks", {
+		data: { blockTypeId: id, startsAt: "2027-02-07T21:00:00.000Z", endsAt: "2027-02-07T22:00:00.000Z" },
+	});
+	await page.goto("/?week=2027-02-01");
+	const target = block(page, "Workout 21:00–22:00, Sun 7");
+	await target.click();
+	const editor = page.getByRole("dialog");
+	await expect(editor.getByRole("heading", { name: "Edit block" })).toBeVisible();
+	const viewport = page.viewportSize();
+	const e = await editor.boundingBox();
+	const b = await target.boundingBox();
+	if (!viewport || !e || !b) throw new Error("no boxes");
+	expect(e.x).toBeGreaterThanOrEqual(0);
+	expect(e.y).toBeGreaterThanOrEqual(0);
+	expect(e.x + e.width).toBeLessThanOrEqual(viewport.width);
+	expect(e.y + e.height).toBeLessThanOrEqual(viewport.height);
+	// Next to the block: touching it on one side, within a few px.
+	const gap = Math.min(
+		Math.abs(e.x - (b.x + b.width)),
+		Math.abs(b.x - (e.x + e.width)),
+		Math.abs(e.y - (b.y + b.height)),
+		Math.abs(b.y - (e.y + e.height)),
+	);
+	expect(gap).toBeLessThanOrEqual(12);
+});

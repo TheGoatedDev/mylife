@@ -16,8 +16,8 @@ export type Editing = {
 	id?: string;
 	blockTypeId: string;
 	span: Span;
-	anchor: DOMRect;
-	returnFocus?: HTMLElement | null;
+	/** The block or button that opened the editor: the popover sits next to it and focus goes back to it. */
+	anchor: HTMLElement;
 };
 
 const toDate = (day: string, hm: string) => parse(`${day} ${hm}`, "yyyy-MM-dd HH:mm", new Date());
@@ -38,24 +38,15 @@ export function BlockEditor({
 }) {
 	// editing is cleared before the close animation ends, so remember where focus goes back to.
 	const returnFocus = useRef<HTMLElement | null>(null);
-	if (editing) returnFocus.current = editing.returnFocus ?? null;
+	if (editing) returnFocus.current = editing.anchor;
 	return (
 		<Popover open={Boolean(editing)} onOpenChange={(open) => !open && onClose()}>
-			{editing && (
-				<PopoverAnchor
-					className="pointer-events-none fixed"
-					style={{
-						left: editing.anchor.left,
-						top: editing.anchor.top,
-						width: editing.anchor.width,
-						height: editing.anchor.height,
-					}}
-				/>
-			)}
+			{editing && <PopoverAnchor virtualRef={{ current: editing.anchor }} />}
 			<PopoverContent
 				side="right"
 				align="start"
 				className="w-72"
+				collisionPadding={16}
 				// No trigger element: hand focus back to the block or button that opened the editor.
 				onCloseAutoFocus={(e) => {
 					e.preventDefault();

@@ -106,9 +106,10 @@ export function WeekGrid({
 		if (drag.mode === "create" && span) onCreate(span);
 		if (drag.mode !== "create") {
 			const block = blocks.find((b) => b.id === drag.id);
-			const el = (e.target as HTMLElement).closest("[data-block-id]");
+			// Pointer capture makes the grid the event target, so find the block's own element.
+			const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-block-id="${drag.id}"]`);
 			if (!block) return;
-			if (!drag.moved) onOpen(block, (el as HTMLElement | null) ?? (e.currentTarget as HTMLElement));
+			if (!drag.moved) onOpen(block, el ?? (e.currentTarget as HTMLElement));
 			else if (span) onChange(block.id, span);
 		}
 	};
