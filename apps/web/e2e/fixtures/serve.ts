@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildBusyIcs } from "./busy-ics";
+import { buildBusyIcs, buildTitledIcs } from "./busy-ics";
 
 /** web-push only sends over https, so the fake push service gets a throwaway self-signed cert. */
 function selfSignedCert() {
@@ -40,6 +40,7 @@ export function serveFixtures(port: number) {
 	const server = createServer((req, res) => {
 		const path = new URL(req.url ?? "/", "http://x").pathname;
 		if (path === "/busy.ics") return res.writeHead(200, { "Content-Type": "text/calendar" }).end(buildBusyIcs());
+		if (path === "/work.ics") return res.writeHead(200, { "Content-Type": "text/calendar" }).end(buildTitledIcs());
 		if (path === "/not-a-calendar.html")
 			return res.writeHead(200, { "Content-Type": "text/html" }).end("<html></html>");
 		if (path === "/pushes")

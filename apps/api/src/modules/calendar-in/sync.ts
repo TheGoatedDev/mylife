@@ -23,20 +23,20 @@ export async function readFeed(url: string, opts: { allowHttp: boolean }, now = 
 		});
 		return parsed.intervals;
 	} catch {
-		throw new FeedError("That link didn't return a calendar. Use the Proton “Share with anyone” link.");
+		throw new FeedError("That link didn't return a calendar. Use the calendar's iCal (.ics) link.");
 	}
 }
 
 /** Refetches a saved feed. On failure the error is recorded and the old busy events stay. */
-export async function syncFeed(db: Db, userId: string, url: string, opts: { allowHttp: boolean }, now = new Date()) {
+export async function syncFeed(db: Db, feed: repo.FeedRow, opts: { allowHttp: boolean }, now = new Date()) {
 	try {
-		const intervals = await readFeed(url, opts, now);
+		const intervals = await readFeed(feed.url, opts, now);
 		event.set({ "app.ics_in.fetch_status": "ok" });
-		return await repo.storeSuccess(db, userId, url, intervals, now);
+		return await repo.storeSuccess(db, feed, feed.url, intervals, now);
 	} catch (err) {
 		event.set({ "app.ics_in.fetch_status": "error" });
 		if (!(err instanceof FeedError)) throw err;
-		await repo.storeFailure(db, userId, err.message, now);
+		await repo.storeFailure(db, feed.id, err.message, now);
 		throw err;
 	}
 }

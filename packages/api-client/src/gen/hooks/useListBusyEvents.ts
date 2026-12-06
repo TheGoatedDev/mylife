@@ -37,7 +37,7 @@ export function listBusyEventsQueryOptions({ query }: ListBusyEventsOptions, con
 
 /**
  * `GET /v1/busy-events`
- * @summary Busy time from the feed overlapping a range (42 days at most)
+ * @summary Busy time from every calendar overlapping a range (42 days at most)
  */
 export function useListBusyEvents<TData = BusyEventList, TQueryData = BusyEventList, TQueryKey extends QueryKey = ListBusyEventsQueryKey>({ query }: { query: ListBusyEventsOptions['query'] | (() => ListBusyEventsOptions['query']) }, options: {
   query?: Partial<QueryObserverOptions<BusyEventList, ResponseErrorConfig<Problem | Problem>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },

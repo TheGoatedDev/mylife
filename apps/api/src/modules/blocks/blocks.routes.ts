@@ -178,7 +178,9 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 				end: new Date(b.endsAt),
 			})),
 			busy: [
-				...busy.filter((b) => !b.allDay).map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) })),
+				...busy
+					.filter((b) => !b.allDay)
+					.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt), title: b.title })),
 				...events.map((e) => ({ start: new Date(e.startsAt), end: new Date(e.endsAt), title: e.title })),
 			],
 			rules,

@@ -155,7 +155,7 @@ export function RuleForm({
 							{t.name}
 						</SelectItem>
 					))}
-					{withBusy && <SelectItem value={BUSY}>Busy time (Proton)</SelectItem>}
+					{withBusy && <SelectItem value={BUSY}>Busy time (calendars)</SelectItem>}
 					{withNone && <SelectItem value={NONE}>None</SelectItem>}
 				</SelectContent>
 			</Select>

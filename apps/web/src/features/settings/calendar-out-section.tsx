@@ -36,11 +36,11 @@ export function CalendarOutSection() {
 		<section aria-labelledby="out-heading" className="grid gap-5 rounded-lg bg-card p-5">
 			<div>
 				<h2 id="out-heading" className="text-base font-semibold text-cream-100">
-					Show my plan in Proton
+					Show my plan in your calendar app
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-					A private link to your blocks that Proton Calendar can subscribe to. Proton refreshes it every few hours, so
-					use MyLife for the live view.
+					A private link to your blocks that Proton, Google, Outlook or Apple Calendar can subscribe to. They refresh it
+					every few hours, so use MyLife for the live view.
 				</p>
 			</div>
 
@@ -70,7 +70,8 @@ export function CalendarOutSection() {
 							</Button>
 						</div>
 						<FieldDescription>
-							Shown once. Anyone with it can see your blocks. In Proton: Settings → Calendars → Add calendar from URL.
+							Shown once. Anyone with it can see your blocks. Add it in your calendar app as a calendar from URL
+							(subscribe).
 						</FieldDescription>
 					</Field>
 				</div>
@@ -110,7 +111,7 @@ export function CalendarOutSection() {
 			</div>
 			{status.enabled && (
 				<p className="text-xs text-muted-foreground">
-					A new link stops the old one working. Update it in Proton after.
+					A new link stops the old one working. Update it in your calendar app after.
 				</p>
 			)}
 		</section>

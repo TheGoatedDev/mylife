@@ -10,35 +10,44 @@ import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tansta
 import { refreshCalendarFeed } from '../clients/refreshCalendarFeed'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
-export const refreshCalendarFeedMutationKey = () => [{ url: '/v1/calendar-feed/refresh' }] as const
+type RefreshCalendarFeedOptions = {
+  body?: never;
+  path: ({
+  id: string;
+});
+  query?: never;
+  headers?: never;
+}
+
+export const refreshCalendarFeedMutationKey = () => [{ url: '/v1/calendar-feeds/:id/refresh' }] as const
 
 export function refreshCalendarFeedMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = refreshCalendarFeedMutationKey()
-  return mutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, undefined, TContext>({
+  return mutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, RefreshCalendarFeedOptions, TContext>({
     mutationKey,
-    mutationFn: async(_) => {
-      return refreshCalendarFeed({ ...config, throwOnError: true })
+    mutationFn: async({ path }) => {
+      return refreshCalendarFeed({ ...config, path, throwOnError: true })
     },
   })
 }
 
 /**
- * `POST /v1/calendar-feed/refresh`
- * @summary Fetch the feed now
+ * `POST /v1/calendar-feeds/{id}/refresh`
+ * @summary Fetch a calendar now
  */
 export function useRefreshCalendarFeed<TContext>(options: {
-  mutation?: UseMutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, undefined, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, RefreshCalendarFeedOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? refreshCalendarFeedMutationKey()
 
-  const baseOptions = refreshCalendarFeedMutationOptions(config) as UseMutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, undefined, TContext>
+  const baseOptions = refreshCalendarFeedMutationOptions(config) as UseMutationOptions<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, RefreshCalendarFeedOptions, TContext>
 
-  return useMutation<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, undefined, TContext>({
+  return useMutation<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, RefreshCalendarFeedOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, undefined, TContext>
+  }, queryClient) as UseMutationResult<CalendarFeed, ResponseErrorConfig<Problem | Problem | Problem>, RefreshCalendarFeedOptions, TContext>
 }

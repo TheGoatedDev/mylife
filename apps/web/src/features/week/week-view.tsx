@@ -94,7 +94,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const ghosts = (plan?.proposed ?? []).map((p) => ({ ...p, start: new Date(p.startsAt), end: new Date(p.endsAt) }));
 	const busy = busyList.data
 		.filter((b) => !b.allDay)
-		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt) }));
+		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt), title: b.title }));
 	// All-day busy dates are UTC midnights: compare calendar dates, not instants.
 	const allDayBusy = (d: Date) =>
 		busyList.data.some((b) => b.allDay && b.startsAt.slice(0, 10) <= iso(d) && iso(d) < b.endsAt.slice(0, 10));
@@ -154,6 +154,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 			startsAt: b.startsAt,
 			type: types.get(b.blockTypeId),
 			title: undefined as string | undefined,
+			busy: false,
 		}))
 		.concat(
 			busy
@@ -162,11 +163,12 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					id: `busy-${b.start.toISOString()}`,
 					startsAt: b.start.toISOString(),
 					type: undefined,
-					title: undefined,
+					title: b.title,
+					busy: true,
 				})),
 			weekEvents.events
 				.filter((e) => isSameDay(new Date(e.startsAt), today))
-				.map((e) => ({ id: e.id, startsAt: e.startsAt, type: undefined, title: e.title })),
+				.map((e) => ({ id: e.id, startsAt: e.startsAt, type: undefined, title: e.title, busy: false })),
 		)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	const todayPlanned = plannedHours(spans, today);
@@ -317,7 +319,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						</p>
 					</div>
 				</div>
-				{allDayBusy(today) && <p className="text-sm text-cream-400">Busy all day (Proton)</p>}
+				{allDayBusy(today) && <p className="text-sm text-cream-400">Busy all day</p>}
 				{todayBlocks.length ? (
 					<ul className="grid">
 						{todayBlocks.map((b) => {
@@ -331,11 +333,11 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 									<span
 										className={cn(
 											"size-2.5 rounded-full",
-											t ? kindStyle[t.kind].swatch : b.title ? "border-[1.5px] border-cream-100" : "bg-night-600",
+											t ? kindStyle[t.kind].swatch : b.busy ? "bg-night-600" : "border-[1.5px] border-cream-100",
 										)}
 										aria-hidden
 									/>
-									<span className={cn("font-medium", t || b.title ? "text-cream-100" : "text-cream-400")}>
+									<span className={cn("font-medium", b.busy ? "text-cream-400" : "text-cream-100")}>
 										{t?.name ?? b.title ?? "Busy"}
 									</span>
 								</li>

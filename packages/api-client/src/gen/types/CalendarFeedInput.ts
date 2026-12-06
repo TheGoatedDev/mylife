@@ -5,6 +5,11 @@
 
 export type CalendarFeedInput = {
   /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  name: string;
+  /**
    * @description
    * Format: `uri`
    * @maxLength 2048

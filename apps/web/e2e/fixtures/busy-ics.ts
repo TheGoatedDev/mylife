@@ -64,3 +64,23 @@ export function buildBusyIcs(monday = nextMonday()) {
 		"",
 	].join("\r\n");
 }
+
+/** A Google-style feed that shares titles: one meeting on Thursday of next week. */
+export function buildTitledIcs(monday = nextMonday()) {
+	const thu = ymd(addDays(monday, 3));
+	return [
+		"BEGIN:VCALENDAR",
+		"VERSION:2.0",
+		"PRODID:-//MyLife//e2e-work//EN",
+		VTIMEZONE,
+		"BEGIN:VEVENT",
+		"DTSTAMP:20260101T000000Z",
+		"UID:team-standup@e2e",
+		`DTSTART;TZID=Europe/London:${thu}T110000`,
+		`DTEND;TZID=Europe/London:${thu}T113000`,
+		"SUMMARY:Team standup",
+		"END:VEVENT",
+		"END:VCALENDAR",
+		"",
+	].join("\r\n");
+}

@@ -100,14 +100,17 @@ export const planningRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationH
 		const byId = new Map(future.map((b) => [b.id, b]));
 		const data = findClashes(
 			future.map((b) => ({ ...span(b), id: b.id, blockTypeId: b.blockTypeId })),
-			[...busy.filter((b) => !b.allDay).map(span), ...events.map((e) => ({ ...span(e), title: e.title }))],
+			[
+				...busy.filter((b) => !b.allDay).map((b) => ({ ...span(b), title: b.title, kind: "busy" as const })),
+				...events.map((e) => ({ ...span(e), title: e.title, kind: "event" as const })),
+			],
 			rules,
 		).map((x) => {
 			const b = byId.get(x.block.id);
 			return {
 				blockId: x.block.id,
 				fixable: b?.source === "solver" && !b.pinned,
-				with: x.with.title === undefined ? { kind: "busy" as const } : { kind: "event" as const, title: x.with.title },
+				with: { kind: x.with.kind, ...(x.with.title && { title: x.with.title }) },
 			};
 		});
 		event.set({ "app.solver.clash_count": data.length });

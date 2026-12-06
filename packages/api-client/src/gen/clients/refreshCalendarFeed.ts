@@ -16,16 +16,18 @@ type RefreshCalendarFeedResponses = {
 }
 
 /**
- * `POST /v1/calendar-feed/refresh`
- * @summary Fetch the feed now
+ * `POST /v1/calendar-feeds/{id}/refresh`
+ * @summary Fetch a calendar now
  */
 export function refreshCalendarFeed<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
-  path?: never;
+  path: ({
+  id: string;
+});
   query?: never;
   headers?: never;
-}), ThrowOnError> = {}): Promise<UnwrappedResult<RefreshCalendarFeedResponses, ThrowOnError>> {
+}), ThrowOnError>): Promise<UnwrappedResult<RefreshCalendarFeedResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<RefreshCalendarFeedResponses, ThrowOnError>({ method: 'POST', url: '/v1/calendar-feed/refresh', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<RefreshCalendarFeedResponses, ThrowOnError>({ method: 'POST', url: '/v1/calendar-feeds/{id}/refresh', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

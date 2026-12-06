@@ -16,7 +16,7 @@ type ListBusyEventsResponses = {
 
 /**
  * `GET /v1/busy-events`
- * @summary Busy time from the feed overlapping a range (42 days at most)
+ * @summary Busy time from every calendar overlapping a range (42 days at most)
  */
 export function listBusyEvents<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;

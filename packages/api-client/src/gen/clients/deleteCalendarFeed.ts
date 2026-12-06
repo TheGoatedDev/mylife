@@ -10,19 +10,22 @@ import { client, unwrapResult, resolveThrowOnError } from '../.kubb/client'
 type DeleteCalendarFeedResponses = {
   '204': unknown;
   '401': Problem;
+  '404': Problem;
 }
 
 /**
- * `DELETE /v1/calendar-feed`
- * @summary Remove the feed and its busy events
+ * `DELETE /v1/calendar-feeds/{id}`
+ * @summary Remove a calendar and its busy time
  */
 export function deleteCalendarFeed<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
-  path?: never;
+  path: ({
+  id: string;
+});
   query?: never;
   headers?: never;
-}), ThrowOnError> = {}): Promise<UnwrappedResult<DeleteCalendarFeedResponses, ThrowOnError>> {
+}), ThrowOnError>): Promise<UnwrappedResult<DeleteCalendarFeedResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return unwrapResult(apiClient<DeleteCalendarFeedResponses, ThrowOnError>({ method: 'DELETE', url: '/v1/calendar-feed', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
+  return unwrapResult(apiClient<DeleteCalendarFeedResponses, ThrowOnError>({ method: 'DELETE', url: '/v1/calendar-feeds/{id}', ...config, throwOnError: resolveThrowOnError(config.throwOnError, true) }), resolveThrowOnError(config.throwOnError, true))
 }

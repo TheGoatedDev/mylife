@@ -16,4 +16,5 @@ export type BusyEvent = {
    */
   endsAt: string;
   allDay: boolean;
+  title?: string;
 }

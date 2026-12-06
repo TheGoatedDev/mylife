@@ -11,8 +11,9 @@ export const calendarFeedLastStatusEnum = {
 export type CalendarFeedLastStatusEnumKey = (typeof calendarFeedLastStatusEnum)[keyof typeof calendarFeedLastStatusEnum]
 
 export type CalendarFeed = {
-  configured: boolean;
-  urlHint?: string;
+  id: string;
+  name: string;
+  urlHint: string;
   /**
    * @description
    * Format: `date-time`
@@ -25,5 +26,5 @@ export type CalendarFeed = {
   lastSuccessAt?: string;
   lastStatus?: CalendarFeedLastStatusEnumKey;
   lastError?: string;
-  eventCount?: number;
+  eventCount: number;
 }
