@@ -4,3 +4,8 @@
 GET /v1/rules added `#/components/schemas/ContainerRule, #/components/schemas/RepeatInsideRule` to the `data/items/params` response property `oneOf` list for the response status `200`
 POST /v1/rules added `#/components/schemas/ContainerRule, #/components/schemas/RepeatInsideRule` to the `params` response property `oneOf` list for the response status `201`
 PUT /v1/rules/{id} added `#/components/schemas/ContainerRule, #/components/schemas/RepeatInsideRule` to the `params` response property `oneOf` list for the response status `200`
+# Many calendars: /v1/calendar-feeds replaces /v1/calendar-feed. Web and API ship in one image; MCP clients use tools.
+DELETE /v1/calendar-feed API path removed without deprecation
+GET /v1/calendar-feed API path removed without deprecation
+PUT /v1/calendar-feed API path removed without deprecation
+POST /v1/calendar-feed/refresh API path removed without deprecation
