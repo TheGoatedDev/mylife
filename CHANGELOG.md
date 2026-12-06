@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/TheGoatedDev/mylife/compare/v1.4.0...v1.5.0) (2026-12-06)
+
+
+### Features
+
+* fasting tracker with planned fasts ([#28](https://github.com/TheGoatedDev/mylife/issues/28)) ([1e502e9](https://github.com/TheGoatedDev/mylife/commit/1e502e94c58f19c8a304bfc84195075d793ddc92))
+
 ## [1.4.0](https://github.com/TheGoatedDev/mylife/compare/v1.3.1...v1.4.0) (2026-12-06)
 
 
