@@ -27,7 +27,8 @@ test("draw an event, name it, edit it and delete it", async ({ page }) => {
 	await expect(editor.getByText("Give the event a title")).toBeVisible();
 	await title.fill("Dentist");
 	await editor.getByRole("button", { name: "Add event" }).click();
-	await expect(event(page, "Dentist 14:00–15:00, Thu 4")).toBeVisible();
+	// Shown at once (optimistic) but disabled until the server has saved it.
+	await expect(event(page, "Dentist 14:00–15:00, Thu 4")).toBeEnabled();
 
 	await page.reload();
 	await event(page, "Dentist 14:00–15:00, Thu 4").click();
@@ -37,7 +38,9 @@ test("draw an event, name it, edit it and delete it", async ({ page }) => {
 	await editor.getByLabel("Start").fill("15:00");
 	await editor.getByLabel("End").fill("16:00");
 	await editor.getByRole("switch", { name: /Remind me/ }).click();
+	const saved = page.waitForResponse((r) => r.url().includes("/v1/events/") && r.request().method() === "PATCH");
 	await editor.getByRole("button", { name: "Save" }).click();
+	await saved;
 	const moved = event(page, "Dentist 15:00–16:00, Thu 4");
 	await expect(moved).toBeVisible();
 	await expect(moved).toBeFocused();
