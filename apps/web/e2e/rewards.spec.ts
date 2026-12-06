@@ -122,3 +122,11 @@ test("the rewards page keeps its sections compact on a tall screen", async ({ pa
 	const balance = await page.getByRole("region", { name: "kcal balance" }).boundingBox();
 	expect(balance?.height).toBeLessThan(160);
 });
+
+test("the rewards page fits a phone without scrolling sideways", async ({ page, request }) => {
+	await request.post("/v1/rewards", { data: { name: "Chicken shawarma wrap", kcal: 850 } });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/rewards");
+	await expect(page.getByRole("button", { name: "Redeem Chicken shawarma wrap" })).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
