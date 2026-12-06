@@ -8,6 +8,8 @@ import {
 	useCreateBlock,
 	useDeleteBlock,
 	useListBlocksSuspense,
+	useMarkBlockDone,
+	useUnmarkBlockDone,
 	useUpdateBlock,
 } from "@mylife/api-client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -55,18 +57,42 @@ export function useWeekBlocks(monday: Date) {
 	const create = useCreateBlock({ mutation: settle });
 	const update = useUpdateBlock({ mutation: settle });
 	const remove = useDeleteBlock({ mutation: settle });
+	// Done changes the kcal balance too.
+	const settleDone = {
+		onSettled: () =>
+			Promise.all([settle.onSettled(), queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rewards/balance" }] })]),
+	};
+	const done = useMarkBlockDone({ mutation: settleDone });
+	const undone = useUnmarkBlockDone({ mutation: settleDone });
 
 	return {
 		blocks: data.data,
 		create(blockTypeId: string, span: Span) {
 			const body = { blockTypeId, startsAt: span.start.toISOString(), endsAt: span.end.toISOString() };
-			const temp: Block = { id: `tmp-${crypto.randomUUID()}`, pinned: true, source: "manual", ...body };
+			const temp: Block = {
+				id: `tmp-${crypto.randomUUID()}`,
+				pinned: true,
+				source: "manual",
+				doneAt: null,
+				kcal: null,
+				...body,
+			};
 			const rollback = optimistic((bs) => [...bs, temp]);
 			return create.mutateAsync({ body }).catch(fail(rollback));
 		},
 		update(id: string, patch: Partial<Pick<Block, "blockTypeId" | "startsAt" | "endsAt">>) {
 			const rollback = optimistic((bs) => bs.map((b) => (b.id === id ? { ...b, ...patch } : b)));
 			return update.mutateAsync({ path: { id }, body: patch }).catch(fail(rollback));
+		},
+		markDone(id: string, kcal: number) {
+			const rollback = optimistic((bs) =>
+				bs.map((b) => (b.id === id ? { ...b, kcal, pinned: true, doneAt: new Date().toISOString() } : b)),
+			);
+			return done.mutateAsync({ path: { id }, body: { kcal } }).catch(fail(rollback));
+		},
+		unmarkDone(id: string) {
+			const rollback = optimistic((bs) => bs.map((b) => (b.id === id ? { ...b, kcal: null, doneAt: null } : b)));
+			return undone.mutateAsync({ path: { id } }).catch(fail(rollback));
 		},
 		remove(id: string) {
 			const rollback = optimistic((bs) => bs.filter((b) => b.id !== id));

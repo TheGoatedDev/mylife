@@ -26,4 +26,9 @@ export type BlockTypeInput = {
    * @maximum 120
    */
   notifyLeadMin: number;
+  /**
+   * @minimum 1
+   * @maximum 3000
+   */
+  kcalPerHour?: number | null;
 }

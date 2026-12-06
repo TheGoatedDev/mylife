@@ -14,6 +14,7 @@ export const emptyBlockType: BlockTypeInput = {
 	defaultDurationMin: 60,
 	notify: true,
 	notifyLeadMin: 5,
+	kcalPerHour: null,
 };
 
 export function BlockTypeForm({
@@ -94,6 +95,33 @@ export function BlockTypeForm({
 								onBlur={field.onBlur}
 								aria-invalid={fieldState.invalid}
 							/>
+							{fieldState.error && <FieldError errors={[fieldState.error]} />}
+						</Field>
+					)}
+				/>
+				<Controller
+					name="kcalPerHour"
+					control={form.control}
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
+							<FieldLabel htmlFor="bt-kcal">kcal per hour (optional)</FieldLabel>
+							<Input
+								id="bt-kcal"
+								type="number"
+								inputMode="numeric"
+								min={1}
+								max={3000}
+								placeholder="Earns nothing"
+								value={field.value ?? ""}
+								// Empty means no rate: blocks of this type earn nothing when done.
+								onChange={(e) => field.onChange(Number.isNaN(e.target.valueAsNumber) ? null : e.target.valueAsNumber)}
+								onBlur={field.onBlur}
+								aria-invalid={fieldState.invalid}
+								aria-describedby="bt-kcal-hint"
+							/>
+							<p id="bt-kcal-hint" className="text-xs text-muted-foreground">
+								Prefills the kcal you earn when you mark a block done.
+							</p>
 							{fieldState.error && <FieldError errors={[fieldState.error]} />}
 						</Field>
 					)}

@@ -85,4 +85,12 @@ export interface EventFields {
 	"app.plan.hash_matched": boolean;
 	"app.plan.mode": "rest" | "clashes";
 	"app.solver.clash_count": number;
+	// kcal rewards (meal names, menu links and email addresses are never recorded)
+	"app.kcal.amount": number;
+	"app.kcal.balance": number;
+	"app.reward.id": string;
+	"app.redemption.id": string;
+	"app.reward.lookup_found": boolean;
+	"app.email.status": "sent" | "failed" | "off";
+	"app.email.cc_count": number;
 }

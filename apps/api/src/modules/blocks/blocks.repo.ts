@@ -10,6 +10,8 @@ const toApi = (r: Row): Block => ({
 	endsAt: r.endsAt.toISOString(),
 	pinned: r.pinned,
 	source: r.source,
+	doneAt: r.doneAt?.toISOString() ?? null,
+	kcal: r.kcal,
 });
 const owned = (userId: string, id: string) => and(eq(blocks.userId, userId), eq(blocks.id, id));
 
@@ -55,6 +57,16 @@ export async function updateBlock(db: Db, userId: string, id: string, patch: Blo
 			...(patch.startsAt && { startsAt: new Date(patch.startsAt) }),
 			...(patch.endsAt && { endsAt: new Date(patch.endsAt) }),
 		})
+		.where(owned(userId, id))
+		.returning();
+	return row && toApi(row);
+}
+
+/** Marks done (and pins) or un-marks a block; `kcal` null un-marks. */
+export async function setDone(db: Db, userId: string, id: string, kcal: number | null) {
+	const [row] = await db
+		.update(blocks)
+		.set(kcal === null ? { doneAt: null, kcal: null } : { doneAt: new Date(), kcal, pinned: true })
 		.where(owned(userId, id))
 		.returning();
 	return row && toApi(row);

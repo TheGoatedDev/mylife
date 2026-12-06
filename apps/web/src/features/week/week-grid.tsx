@@ -1,6 +1,6 @@
 import type { Block, BlockType, Event } from "@mylife/api-client";
 import { differenceInMinutes, format, formatISO, isSameDay, startOfDay } from "date-fns";
-import { Bell, Pin } from "lucide-react";
+import { Bell, Check, Pin } from "lucide-react";
 import { type PointerEvent, useRef, useState } from "react";
 import { kindStyle } from "@/features/block-types/kind";
 import { cn } from "@/lib/utils";
@@ -96,6 +96,8 @@ export function WeekGrid({
 
 	const onPointerMove = (e: PointerEvent) => {
 		if (!drag) return;
+		// Done blocks are locked: they open on click but never move or resize.
+		if (drag.mode !== "create" && blocks.find((b) => b.id === drag.id)?.doneAt) return;
 		const { day, min } = hit(e);
 		if (drag.mode === "create" && (min !== drag.to || day !== drag.day))
 			setDrag({ ...drag, to: min, moved: drag.moved || min !== drag.from });
@@ -230,7 +232,7 @@ export function WeekGrid({
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
 							// Visible text first (WCAG 2.5.3 Label in Name), then the day.
-							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${warned.has(b.id) ? ", breaks a rule" : ""}${replaced.has(b.id) ? ", replaced by the plan" : ""}${isPending(b) ? ", saving" : ". Edit"}`;
+							const label = `${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}, ${format(b.span.start, "EEE d")}${b.doneAt ? `, done, ${b.kcal ?? 0} kcal` : ""}${warned.has(b.id) ? ", breaks a rule" : ""}${replaced.has(b.id) ? ", replaced by the plan" : ""}${isPending(b) ? ", saving" : ". Edit"}`;
 							return (
 								<button
 									key={b.id}
@@ -248,6 +250,7 @@ export function WeekGrid({
 										size === "bar" && "p-0",
 										size === "one" && "flex items-baseline gap-1",
 										isPending(b) && "cursor-progress opacity-70",
+										b.doneAt && "cursor-pointer active:cursor-pointer",
 										warned.has(b.id) && "ring-2 ring-amber ring-inset",
 										replaced.has(b.id) &&
 											"bg-[repeating-linear-gradient(135deg,var(--night-600)_0_2px,var(--night-800)_2px_6px)] text-cream-400 line-through",
@@ -259,14 +262,20 @@ export function WeekGrid({
 										<>
 											<strong className={cn("block font-semibold", size === "long" ? "break-words" : "truncate")}>
 												{type?.name ?? "Block"}
-												{b.pinned && <Pin className="ml-1 inline size-2.5 align-[-1px]" aria-hidden />}
+												{b.doneAt ? (
+													<Check className="ml-1 inline size-3 align-[-2px]" aria-hidden />
+												) : (
+													b.pinned && <Pin className="ml-1 inline size-2.5 align-[-1px]" aria-hidden />
+												)}
 											</strong>{" "}
 											<span className={cn("block opacity-85", size === "long" ? "break-words" : "truncate")}>
 												{size === "one" ? time(b.span.start) : `${time(b.span.start)}–${time(b.span.end)}`}
 											</span>
 										</>
 									)}
-									<span data-resize aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" />
+									{!b.doneAt && (
+										<span data-resize aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" />
+									)}
 								</button>
 							);
 						})}
