@@ -232,4 +232,91 @@ describe("MCP", () => {
 		await expect(before.callTool({ name: "whats_next", arguments: {} })).rejects.toThrow();
 		expect((await (await ctx.owner.get("/v1/oauth/clients")).json()).data).toEqual([]);
 	});
+
+	it("adds, moves and deletes events, shows them in the week, and fixes clashes", async () => {
+		const bike = (
+			await (
+				await ctx.owner.post("/v1/block-types", {
+					name: "Bike",
+					kind: "body",
+					defaultDurationMin: 60,
+					notify: true,
+					notifyLeadMin: 5,
+				})
+			).json()
+		).id;
+		await ctx.owner.post("/v1/rules", {
+			type: "quota",
+			blockTypeId: bike,
+			amount: 1,
+			unit: "blocks",
+			period: "week",
+			priority: 1,
+		});
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		const rest = textOf(await owner.callTool({ name: "plan_week", arguments: { date: "2027-03-01" } }));
+		const restHash = rest.match(/planHash: (\S+)/)?.[1];
+		await owner.callTool({ name: "accept_plan", arguments: { date: "2027-03-01", planHash: restHash } });
+		const placed = textOf(await owner.callTool({ name: "get_week", arguments: { date: "2027-03-01" } }));
+		const [, start, end] = placed.match(/(\d\d:\d\d)–(\d\d:\d\d) Bike \(planned\)/) ?? [];
+
+		const added = textOf(
+			await owner.callTool({
+				name: "add_event",
+				arguments: { title: "Dentist", date: "2027-03-01", start, minutes: 60 },
+			}),
+		);
+		expect(added).toContain(`Added event Dentist Mon 2027-03-01 ${start}–${end}`);
+		expect(added).toContain(`Bike Mon 2027-03-01 ${start}–${end} overlaps Dentist (planned, can move)`);
+		const id = added.match(/\(id (\S+)\)/)?.[1];
+
+		const week = textOf(await owner.callTool({ name: "get_week", arguments: { date: "2027-03-03" } }));
+		expect(week).toContain(`${start}–${end} Dentist (event, id ${id})`);
+		expect(week).toContain('Clashes (plan_week with mode "clashes" moves the planned ones):');
+
+		const fix = textOf(await owner.callTool({ name: "plan_week", arguments: { date: "2027-03-01", mode: "clashes" } }));
+		expect(fix).toContain("Proposal (clashes)");
+		const hash = fix.match(/planHash: (\S+)/)?.[1];
+		expect(
+			textOf(
+				await owner.callTool({
+					name: "accept_plan",
+					arguments: { date: "2027-03-01", planHash: hash, mode: "clashes" },
+				}),
+			),
+		).toContain("1 blocks placed, 1 replaced");
+
+		const moved = textOf(
+			await owner.callTool({ name: "move_event", arguments: { id, start: "06:00", remind: false } }),
+		);
+		expect(moved).toMatch(/^Event Dentist now Mon 2027-03-01 06:00–07:00 \(no reminder\)/);
+		expect(textOf(await owner.callTool({ name: "delete_event", arguments: { id } }))).toBe(`Deleted event ${id}.`);
+
+		const read = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read")).accessToken);
+		expect((await read.listTools()).tools.map((t) => t.name)).not.toContain("add_event");
+	});
+
+	it("moves a block (it used to look the block up over a range the API refuses)", async () => {
+		const type = (
+			await (
+				await ctx.owner.post("/v1/block-types", {
+					name: "Walk",
+					kind: "body",
+					defaultDurationMin: 30,
+					notify: false,
+					notifyLeadMin: 0,
+				})
+			).json()
+		).id;
+		const b = await (
+			await ctx.owner.post("/v1/blocks", {
+				blockTypeId: type,
+				startsAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 11) + "09:00:00.000Z",
+				endsAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 11) + "09:30:00.000Z",
+			})
+		).json();
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		const r = await owner.callTool({ name: "move_block", arguments: { id: b.id, start: "10:00" } });
+		expect(textOf(r)).toMatch(/^Moved to/);
+	});
 });

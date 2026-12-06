@@ -36,6 +36,17 @@ const createEventRoute = createRoute({
 	responses: { 201: { description: "Created", ...json(eventSchema) }, 401: errors[401], 422: errors[422] },
 });
 
+const getRoute = createRoute({
+	method: "get",
+	path: "/events/{id}",
+	operationId: "getEvent",
+	summary: "Get one event",
+	tags,
+	middleware,
+	request: { params: idParam },
+	responses: { 200: { description: "Event", ...json(eventSchema) }, 401: errors[401], 404: errors[404] },
+});
+
 const updateRoute = createRoute({
 	method: "patch",
 	path: "/events/{id}",
@@ -78,6 +89,14 @@ export const eventRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		event.set({ "app.event.id": created.id });
 		c.header("Location", `/v1/events/${created.id}`);
 		return c.json(created, 201);
+	})
+	.openapi(getRoute, async (c) => {
+		event.set({ "app.api.operation_id": "getEvent" });
+		const { id } = c.req.valid("param");
+		event.set({ "app.event.id": id });
+		const found = await repo.findEvent(c.var.db, c.var.user.id, id);
+		if (!found) throw notFound();
+		return c.json(found, 200);
 	})
 	.openapi(updateRoute, async (c) => {
 		event.set({ "app.api.operation_id": "updateEvent" });

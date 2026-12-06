@@ -49,6 +49,17 @@ const createBlockRoute = createRoute({
 	responses: { 201: { description: "Created", ...json(blockSchema) }, 401: errors[401], 422: errors[422] },
 });
 
+const getRoute = createRoute({
+	method: "get",
+	path: "/blocks/{id}",
+	operationId: "getBlock",
+	summary: "Get one block",
+	tags,
+	middleware,
+	request: { params: idParam },
+	responses: { 200: { description: "Block", ...json(blockSchema) }, 401: errors[401], 404: errors[404] },
+});
+
 const updateRoute = createRoute({
 	method: "patch",
 	path: "/blocks/{id}",
@@ -176,6 +187,14 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		}).filter((v) => v.blockIds.some((id) => inRange.has(id)));
 		event.set({ "app.rules.violation_count": data.length });
 		return c.json({ data, nextCursor: null }, 200);
+	})
+	.openapi(getRoute, async (c) => {
+		event.set({ "app.api.operation_id": "getBlock" });
+		const { id } = c.req.valid("param");
+		event.set({ "app.block.id": id });
+		const found = await repo.findBlock(c.var.db, c.var.user.id, id);
+		if (!found) throw notFound();
+		return c.json(found, 200);
 	})
 	.openapi(updateRoute, async (c) => {
 		event.set({ "app.api.operation_id": "updateBlock" });

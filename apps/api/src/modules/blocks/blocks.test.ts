@@ -31,7 +31,10 @@ describe("blocks", () => {
 			endsAt: at(7, "18:30"),
 		});
 		expect(res.status).toBe(201);
-		expect(await res.json()).toMatchObject({ pinned: true, source: "manual", startsAt: at(7, "17:30") });
+		const created = await res.json();
+		expect(created).toMatchObject({ pinned: true, source: "manual", startsAt: at(7, "17:30") });
+		expect(await (await ctx.owner.get(`/v1/blocks/${created.id}`)).json()).toEqual(created);
+		expect((await ctx.other.get(`/v1/blocks/${created.id}`)).status).toBe(404);
 	});
 
 	it("rejects off-grid times, reversed spans and unknown types with 422", async () => {
