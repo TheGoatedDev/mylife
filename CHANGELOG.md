@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/TheGoatedDev/mylife/compare/v1.5.0...v1.6.0) (2026-12-06)
+
+
+### Features
+
+* **web:** bolder fast strip and side-by-side columns for overlapping items ([#30](https://github.com/TheGoatedDev/mylife/issues/30)) ([ac2a162](https://github.com/TheGoatedDev/mylife/commit/ac2a1620183965fcae3124b38c1a2d240efb4a8f))
+
 ## [1.5.0](https://github.com/TheGoatedDev/mylife/compare/v1.4.0...v1.5.0) (2026-12-06)
 
 
