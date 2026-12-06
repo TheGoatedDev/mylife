@@ -83,6 +83,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 				toast.error(problemMessage(e, "Couldn't save the plan."));
 				if (problemOf(e)?.code === "plan_changed") void runPreview();
 			});
+	// Mid-week the planner keeps what's past and plans from now.
+	const thisWeek = days.some((d) => isSameDay(d, today));
 	const replaced = new Set(plan?.removed ?? []);
 	const ghosts = (plan?.proposed ?? []).map((p) => ({ ...p, start: new Date(p.startsAt), end: new Date(p.endsAt) }));
 	const busy = busyList.data
@@ -188,7 +190,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 				</Button>
 				<Button size="lg" onClick={runPreview} disabled={preview.isPending}>
 					<CalendarRange />
-					{preview.isPending ? "Planning…" : "Plan week"}
+					{preview.isPending ? "Planning…" : thisWeek ? "Plan rest of week" : "Plan week"}
 				</Button>
 			</header>
 
@@ -199,8 +201,9 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						className="flex flex-wrap items-center gap-3 rounded-lg bg-tide-soft px-4 py-2.5 text-cream-100"
 					>
 						<p className="mr-auto">
-							<b className="font-semibold">Preview.</b> {plan.proposed.length} blocks added, {plan.removed.length}{" "}
-							replaced, {plan.unfit.length} didn't fit. Nothing is saved yet.
+							<b className="font-semibold">Preview{thisWeek && ` from ${format(today, "EEE HH:mm")}`}.</b>{" "}
+							{plan.proposed.length} blocks added, {plan.removed.length} replaced, {plan.unfit.length} didn't fit.
+							Nothing is saved yet.
 						</p>
 						<Button variant="ghost" onClick={() => setPlan(null)}>
 							Discard

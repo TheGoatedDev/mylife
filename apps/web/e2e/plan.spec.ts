@@ -62,3 +62,26 @@ test("Accept saves the plan and keeps pinned blocks", async ({ page, request }) 
 	// Posted as 18:00 UTC: 18:00 or 19:00 London depending on the season.
 	await expect(page.getByRole("button", { name: /^Workout 1[89]:00–[12][90]:00, Tue/ })).toBeVisible();
 });
+
+test("an event takes the only slot: the plan drops the block it covered", async ({ page, request }) => {
+	// Sat 10:00-11:00 London, whatever the season: post local wall time via the page's timezone.
+	const sat = await page.evaluate((d) => {
+		const s = new Date(`${d}T10:00:00`);
+		return { startsAt: s.toISOString(), endsAt: new Date(s.getTime() + 3_600_000).toISOString() };
+	}, day(5));
+	const ev = await (await request.post("/v1/events", { data: { title: "Market", ...sat } })).json();
+	await page.goto(weekUrl);
+	await page.getByRole("button", { name: "Plan week" }).click();
+	const status = page.getByRole("status").filter({ hasText: "Preview." });
+	await expect(status).toContainText("0 blocks added, 1 replaced, 1 didn't fit");
+	await expect(page.getByRole("list", { name: "Didn't fit" })).toContainText("Novel: 3 of 3 this week didn't fit");
+	await page.getByRole("button", { name: "Discard" }).click();
+	await request.delete(`/v1/events/${ev.id}`);
+});
+
+test("this week plans the rest of the week from now", async ({ page }) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Plan rest of week" }).click();
+	await expect(page.getByRole("status").filter({ hasText: /^Preview from \w{3} \d\d:\d\d\./ })).toBeVisible();
+	await page.getByRole("button", { name: "Discard" }).click();
+});
