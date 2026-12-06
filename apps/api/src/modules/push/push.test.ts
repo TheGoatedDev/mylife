@@ -75,6 +75,27 @@ describe("push", () => {
 		expect(sent).toHaveLength(2); // moved: reminded again
 	});
 
+	it("reminds before an event with Remind me on", async () => {
+		const start = new Date(Math.ceil((Date.now() + 8 * 60_000) / 900_000) * 900_000);
+		const now = new Date(start.getTime() - 8 * 60_000);
+		await ctx.owner.post("/v1/events", {
+			title: "Dentist",
+			startsAt: start.toISOString(),
+			endsAt: new Date(start.getTime() + 3_600_000).toISOString(),
+		});
+		await ctx.owner.post("/v1/events", {
+			title: "Quiet",
+			remind: false,
+			startsAt: start.toISOString(),
+			endsAt: new Date(start.getTime() + 3_600_000).toISOString(),
+		});
+		sent.length = 0;
+		await sendDueReminders(ctx.db, pusher, now);
+		expect(sent).toEqual([
+			{ endpoint: device(1).endpoint, title: expect.stringMatching(/^Dentist at \d\d:\d\d$/), body: "Starts in 8 min" },
+		]);
+	});
+
 	it("reads as off without VAPID keys", async () => {
 		const off = await setupApp();
 		expect(await (await off.owner.get("/v1/push/config")).json()).toEqual({ publicKey: null });

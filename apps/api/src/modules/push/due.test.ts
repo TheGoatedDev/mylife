@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueBlocks } from "./due";
+import { dueBlocks, dueEvents } from "./due";
 
 const now = new Date("2027-01-04T17:26:00Z");
 const at = (hm: string) => new Date(`2027-01-04T${hm}:00Z`);
@@ -37,5 +37,22 @@ describe("dueBlocks", () => {
 	it("reminds stacked blocks like any other", () => {
 		const due = dueBlocks([block("proj", "p", "17:30"), block("bike", "w", "17:30")], types, now);
 		expect(due.map((b) => b.id)).toEqual(["proj", "bike"]);
+	});
+});
+
+describe("dueEvents", () => {
+	const ev = (id: string, start: string, remind = true, notifiedStartsAt: Date | null = null) => ({
+		id,
+		remind,
+		startsAt: at(start),
+		notifiedStartsAt,
+	});
+	it("reminds 10 minutes ahead, only with Remind me on, once per start time", () => {
+		const due = dueEvents(
+			[ev("soon", "17:35"), ev("later", "17:40"), ev("off", "17:30", false), ev("done", "17:30", true, at("17:30"))],
+			now,
+		);
+		expect(due.map((e) => e.id)).toEqual(["soon"]);
+		expect(dueEvents([ev("moved", "17:30", true, at("17:00"))], now).map((e) => e.id)).toEqual(["moved"]);
 	});
 });

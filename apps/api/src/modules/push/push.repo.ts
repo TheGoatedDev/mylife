@@ -1,4 +1,4 @@
-import { blocks, type Db, pushSubscriptions } from "@mylife/db";
+import { blocks, type Db, events, pushSubscriptions } from "@mylife/db";
 import { and, eq, gt, lte } from "drizzle-orm";
 
 export async function saveSubscription(db: Db, userId: string, s: { endpoint: string; p256dh: string; auth: string }) {
@@ -30,3 +30,13 @@ export const upcomingBlocks = (db: Db, now: Date) =>
 
 export const markReminded = (db: Db, id: string, startsAt: Date) =>
 	db.update(blocks).set({ notifiedStartsAt: startsAt }).where(eq(blocks.id, id));
+
+/** Events starting in (now, now + 2 h]. */
+export const upcomingEvents = (db: Db, now: Date) =>
+	db
+		.select()
+		.from(events)
+		.where(and(gt(events.startsAt, now), lte(events.startsAt, new Date(now.getTime() + 2 * 3_600_000))));
+
+export const markEventReminded = (db: Db, id: string, startsAt: Date) =>
+	db.update(events).set({ notifiedStartsAt: startsAt }).where(eq(events.id, id));

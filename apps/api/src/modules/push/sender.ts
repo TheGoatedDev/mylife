@@ -2,7 +2,7 @@ import { blockTypes, type Db } from "@mylife/db";
 import { event, withEvent } from "@mylife/telemetry";
 import { inArray } from "drizzle-orm";
 import { getOrCreateSettings } from "@/modules/settings";
-import { dueBlocks } from "./due";
+import { dueBlocks, dueEvents } from "./due";
 import * as repo from "./push.repo";
 import type { Pusher, PushSub } from "./pusher";
 
@@ -24,7 +24,7 @@ export async function sendToUser(db: Db, pusher: Pusher, userId: string, payload
 	return { sent, failed, removed };
 }
 
-/** One cron run: remind every block whose lead time has come, once per start time. */
+/** One cron run: remind every block and event whose lead time has come, once per start time. */
 export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 	return withEvent(
 		"cron push.reminders",
@@ -33,8 +33,15 @@ export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 			const upcoming = await repo.upcomingBlocks(db, now);
 			const typeIds = [...new Set(upcoming.map((b) => b.blockTypeId))];
 			const types = typeIds.length ? await db.select().from(blockTypes).where(inArray(blockTypes.id, typeIds)) : [];
-			const due = dueBlocks(upcoming, types, now);
 			const names = new Map(types.map((t) => [t.id, t.name]));
+			const due = [
+				...dueBlocks(upcoming, types, now).map((b) => ({
+					...b,
+					title: names.get(b.blockTypeId) ?? "Block",
+					mark: repo.markReminded,
+				})),
+				...dueEvents(await repo.upcomingEvents(db, now), now).map((e) => ({ ...e, mark: repo.markEventReminded })),
+			];
 			let sent = 0;
 			let failed = 0;
 			let removed = 0;
@@ -47,12 +54,12 @@ export function sendDueReminders(db: Db, pusher: Pusher, now = new Date()) {
 				}).format(b.startsAt);
 				const mins = Math.max(1, Math.round((b.startsAt.getTime() - now.getTime()) / 60_000));
 				const r = await sendToUser(db, pusher, b.userId, {
-					title: `${names.get(b.blockTypeId) ?? "Block"} at ${local}`,
+					title: `${b.title} at ${local}`,
 					body: `Starts in ${mins} min`,
 					tag: b.id,
 					url: `/?week=${b.startsAt.toISOString().slice(0, 10)}`, // any date in the week works
 				});
-				await repo.markReminded(db, b.id, b.startsAt);
+				await b.mark(db, b.id, b.startsAt);
 				sent += r.sent;
 				failed += r.failed;
 				removed += r.removed;

@@ -3,6 +3,7 @@ import { event } from "@mylife/telemetry";
 import { Hono } from "hono";
 import { listBlockTypes } from "@/modules/block-types";
 import { listBlocks } from "@/modules/blocks";
+import { listEvents } from "@/modules/events";
 import { validationHook } from "@/shared/http";
 import { errors, json } from "@/shared/openapi";
 import { requireUser } from "@/shared/require-user";
@@ -78,19 +79,24 @@ export const icsFeed = new Hono<AppEnv>().get("/ics/:file", async (c) => {
 	const userId = await repo.ownerOfToken(c.var.db, token);
 	if (!userId) return c.text("Not found", 404);
 	const now = new Date();
-	const [blocks, types] = await Promise.all([
-		listBlocks(c.var.db, userId, new Date(now.getTime() - 7 * DAY), new Date(now.getTime() + 60 * DAY)),
+	const window = [new Date(now.getTime() - 7 * DAY), new Date(now.getTime() + 60 * DAY)] as const;
+	const [blocks, events, types] = await Promise.all([
+		listBlocks(c.var.db, userId, ...window),
+		listEvents(c.var.db, userId, ...window),
 		listBlockTypes(c.var.db, userId),
 	]);
 	const names = new Map(types.map((t) => [t.id, t.name]));
 	event.set({ "user.id": userId, "app.ics_out.block_count": blocks.length });
 	const body = buildIcs(
-		blocks.map((b) => ({
-			id: b.id,
-			name: names.get(b.blockTypeId) ?? "Block",
-			start: new Date(b.startsAt),
-			end: new Date(b.endsAt),
-		})),
+		[
+			...blocks.map((b) => ({
+				id: b.id,
+				name: names.get(b.blockTypeId) ?? "Block",
+				startsAt: b.startsAt,
+				endsAt: b.endsAt,
+			})),
+			...events.map((e) => ({ id: e.id, name: e.title, startsAt: e.startsAt, endsAt: e.endsAt })),
+		].map((x) => ({ id: x.id, name: x.name, start: new Date(x.startsAt), end: new Date(x.endsAt) })),
 		now,
 	);
 	return c.body(body, 200, { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=300" });
