@@ -16,7 +16,7 @@ type BlockType = {
 	notifyLeadMin: number;
 };
 type Block = { id: string; blockTypeId: string; startsAt: string; endsAt: string; pinned: boolean; source: string };
-type Busy = { startsAt: string; endsAt: string; allDay: boolean };
+type Busy = { startsAt: string; endsAt: string; allDay: boolean; title?: string };
 type Event = { id: string; title: string; startsAt: string; endsAt: string; remind: boolean };
 type Clash = { blockId: string; fixable: boolean; with: { kind: "event" | "busy"; title?: string } };
 type Violation = { message: string };
@@ -152,7 +152,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"get_week",
 		"mylife:read",
-		"Blocks, one-off events, busy time (from Proton), rule warnings and clashes for one week, by day.",
+		"Blocks, one-off events, busy time (from connected calendars), rule warnings and clashes for one week, by day.",
 		{
 			date: date.optional().describe("Any day in the week; default today"),
 		},
@@ -183,7 +183,9 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 						.filter((b) => when(b.startsAt, zone).date === d)
 						.map((b) => ({
 							at: b.startsAt,
-							t: b.allDay ? "all day: busy" : `${when(b.startsAt, zone).hm}–${when(b.endsAt, zone).hm} busy`,
+							t: b.allDay
+								? `all day: ${b.title ?? "busy"}`
+								: `${when(b.startsAt, zone).hm}–${when(b.endsAt, zone).hm} ${b.title ? `${b.title} (busy)` : "busy"}`,
 						})),
 					...events
 						.filter((e) => when(e.startsAt, zone).date === d)
@@ -231,12 +233,19 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"get_calendar_feeds",
 		"mylife:read",
-		"Status of the Proton busy feed (in) and the MyLife feed link (out).",
+		"Calendars MyLife reads busy time from (with ids and status), and the MyLife feed link (out).",
 		{},
 		read,
 		async () => {
-			const [feedIn, feedOut] = await Promise.all([api("GET", "/v1/calendar-feed"), api("GET", "/v1/calendar-out")]);
-			return `Proton busy feed: ${JSON.stringify(feedIn)}\nMyLife feed link: ${JSON.stringify(feedOut)}`;
+			const [feedsIn, feedOut] = await Promise.all([
+				api<{ data: { id: string; name: string }[] }>("GET", "/v1/calendar-feeds").then((r) => r.data),
+				api("GET", "/v1/calendar-out"),
+			]);
+			return [
+				feedsIn.length ? "Calendars in:" : "No calendars connected.",
+				...feedsIn.map((f) => `- ${JSON.stringify(f)}`),
+				`MyLife feed link: ${JSON.stringify(feedOut)}`,
+			].join("\n");
 		},
 	);
 
@@ -504,36 +513,44 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	);
 
 	tool(
-		"set_proton_feed",
+		"add_calendar",
 		"mylife:write",
-		"Set the Proton Calendar busy-only share link and fetch it.",
-		{ url: z.url() },
-		{ idempotentHint: true },
-		async ({ url }) => `Proton feed set: ${JSON.stringify(await api("PUT", "/v1/calendar-feed", { url }))}`,
+		"Connect a calendar by its iCal (.ics) link from any provider (Proton, Google, Outlook, iCloud…). It is fetched first; its busy time then counts for planning.",
+		{ name: z.string().min(1).max(40).describe('e.g. "Work"'), url: z.url() },
+		{},
+		async (a) => `Calendar added: ${JSON.stringify(await api("POST", "/v1/calendar-feeds", a))}`,
 	);
 	tool(
-		"refresh_proton_feed",
+		"rename_calendar",
 		"mylife:write",
-		"Fetch the Proton busy feed now.",
-		{},
+		"Rename a connected calendar (ids from get_calendar_feeds).",
+		{ id: z.string(), name: z.string().min(1).max(40) },
 		{ idempotentHint: true },
-		async () => `Refreshed: ${JSON.stringify(await api("POST", "/v1/calendar-feed/refresh"))}`,
+		async ({ id, name }) => `Renamed: ${JSON.stringify(await api("PATCH", `/v1/calendar-feeds/${id}`, { name }))}`,
 	);
 	tool(
-		"remove_proton_feed",
+		"refresh_calendar",
 		"mylife:write",
-		"Disconnect the Proton busy feed (busy time disappears).",
-		{},
+		"Fetch a connected calendar now.",
+		{ id: z.string() },
+		{ idempotentHint: true },
+		async ({ id }) => `Refreshed: ${JSON.stringify(await api("POST", `/v1/calendar-feeds/${id}/refresh`))}`,
+	);
+	tool(
+		"remove_calendar",
+		"mylife:write",
+		"Disconnect a calendar (its busy time disappears).",
+		{ id: z.string() },
 		{ destructiveHint: true, idempotentHint: true },
-		async () => {
-			await api("DELETE", "/v1/calendar-feed");
-			return "Proton feed removed.";
+		async ({ id }) => {
+			await api("DELETE", `/v1/calendar-feeds/${id}`);
+			return `Calendar ${id} removed.`;
 		},
 	);
 	tool(
 		"rotate_feed_link",
 		"mylife:write",
-		"Make a new MyLife feed link for Proton. The old link stops working.",
+		"Make a new MyLife feed link for calendar apps. The old link stops working.",
 		{},
 		{ destructiveHint: true },
 		async () => {

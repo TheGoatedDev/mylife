@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from "./axe";
 test("make a feed link, copy it, replace it and turn it off", async ({ page, context, request }) => {
 	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 	await page.goto("/settings");
-	const section = page.getByRole("region", { name: "Show my plan in Proton" });
+	const section = page.getByRole("region", { name: "Show my plan in your calendar app" });
 	await section.getByRole("button", { name: /^Make a (feed|new) link$/ }).click();
 	const first = await section.getByLabel("Feed link").inputValue();
 	expect(first).toMatch(/\/ics\/[A-Za-z0-9_-]{43}\.ics$/);

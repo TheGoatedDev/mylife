@@ -51,4 +51,37 @@ describe("parseBusy", () => {
 	it("rejects text that is not a calendar", () => {
 		expect(() => parseBusy("<html>not a calendar</html>", window.from, window.to)).toThrow();
 	});
+
+	it("keeps titles when the feed shares them; busy-only links give none", () => {
+		const titled = [
+			"BEGIN:VCALENDAR",
+			"VERSION:2.0",
+			"BEGIN:VEVENT",
+			"UID:standup@t",
+			"DTSTART:20270105T093000Z",
+			"DTEND:20270105T100000Z",
+			"RRULE:FREQ=DAILY;COUNT=2",
+			"SUMMARY:Team standup",
+			"END:VEVENT",
+			"BEGIN:VEVENT",
+			"UID:standup@t",
+			"RECURRENCE-ID:20270106T093000Z",
+			"DTSTART:20270106T093000Z",
+			"DTEND:20270106T100000Z",
+			"SUMMARY:Standup (demo day)",
+			"END:VEVENT",
+			"BEGIN:VEVENT",
+			"UID:blank@t",
+			"DTSTART:20270107T093000Z",
+			"DTEND:20270107T100000Z",
+			"END:VEVENT",
+			"END:VCALENDAR",
+		].join("\r\n");
+		expect(parseBusy(titled, window.from, window.to).intervals.map((i) => i.title)).toEqual([
+			"Team standup",
+			"Standup (demo day)",
+			undefined,
+		]);
+		expect(parseBusy(fixture, window.from, window.to).intervals.every((i) => i.title === undefined)).toBe(true);
+	});
 });

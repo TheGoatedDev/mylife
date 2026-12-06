@@ -35,7 +35,10 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 		listEvents(db, userId, from, to),
 	]);
 
-	const busyTime = [...busy.filter((b) => !b.allDay).map(span), ...events.map((e) => ({ ...span(e), title: e.title }))];
+	const busyTime = [
+		...busy.filter((b) => !b.allDay).map((b) => ({ ...span(b), title: b.title })),
+		...events.map((e) => ({ ...span(e), title: e.title })),
+	];
 	// Future, unpinned solver blocks are replaced ("clashes": only those over busy time); the rest stay and count.
 	const future = blocks.filter((b) => b.source === "solver" && !b.pinned && new Date(b.startsAt) >= now);
 	const clashing = new Set(

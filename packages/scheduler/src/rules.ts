@@ -31,8 +31,8 @@ export function allowance(rules: Rule[], a: string, b: string) {
  * Blocks overlapping busy time without an allowance that covers it. `partly`: an allowance exists but needs the
  * block fully inside (or around) the busy time and it isn't. `with` is the first busy span that clashes.
  */
-export function findClashes(blocks: Placed[], busy: Busy[], rules: Rule[]) {
-	const out: { block: Placed; with: Busy; partly: boolean }[] = [];
+export function findClashes<B extends Busy>(blocks: Placed[], busy: B[], rules: Rule[]) {
+	const out: { block: Placed; with: B; partly: boolean }[] = [];
 	for (const x of blocks) {
 		const allow = allowance(rules, x.blockTypeId, BUSY);
 		const hit = busy.find(

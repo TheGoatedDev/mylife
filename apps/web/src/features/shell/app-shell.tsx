@@ -1,10 +1,10 @@
-import { useGetCalendarFeed } from "@mylife/api-client";
+import { useListCalendarFeeds } from "@mylife/api-client";
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import { CalendarDays, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { feedStatus } from "@/features/settings/feed-status";
+import { feedsSummary } from "@/features/settings/feed-status";
 import { Moon } from "@/features/week/moon";
 import { cn } from "@/lib/utils";
 
@@ -59,11 +59,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 	);
 }
 
-/** Proton feed health in the rail; amber when it needs attention (DESIGN.md: feed card). */
+/** Calendar feed health in the rail; amber when one needs attention (DESIGN.md: feed card). */
 function FeedCard() {
-	const { data: feed } = useGetCalendarFeed();
-	if (!feed) return null;
-	const status = feedStatus(feed);
+	const { data } = useListCalendarFeeds();
+	if (!data) return null;
+	const status = feedsSummary(data.data);
 	return (
 		<Link
 			to="/settings"
@@ -77,9 +77,9 @@ function FeedCard() {
 					)}
 					aria-hidden
 				/>
-				Proton busy
+				Calendars
 			</span>
-			{feed.configured ? status.text : "Connect your calendar"}
+			{status.text}
 		</Link>
 	);
 }

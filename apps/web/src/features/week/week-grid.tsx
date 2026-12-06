@@ -17,8 +17,8 @@ export type GridProps = {
 	today: Date;
 	grid: Grid;
 	blocks: Block[];
-	/** Timed busy time from Proton: drawn behind blocks, not interactive. */
-	busy: Span[];
+	/** Timed busy time from connected calendars (titled when shared): drawn over blocks, not interactive. */
+	busy: (Span & { title?: string })[];
 	/** One-off events: drawn over blocks; click opens the editor. */
 	events: Event[];
 	/** Ids of blocks that break a rule: drawn with an amber ring. */
@@ -220,7 +220,7 @@ export function WeekGrid({
 									)}
 									style={{ top: place.top, height: place.height - 2 }}
 								>
-									<strong className="block font-semibold">Busy</strong>{" "}
+									<strong className="block truncate font-semibold">{s.title ?? "Busy"}</strong>{" "}
 									<span className="block truncate">{short ? time(s.start) : `${time(s.start)}–${time(s.end)}`}</span>
 								</div>
 							);

@@ -581,11 +581,35 @@
           }
         }
       },
+      "CalendarFeedList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarFeed"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
       "CalendarFeed": {
         "type": "object",
         "properties": {
-          "configured": {
-            "type": "boolean"
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           },
           "urlHint": {
             "type": "string"
@@ -613,12 +637,20 @@
           }
         },
         "required": [
-          "configured"
+          "id",
+          "name",
+          "urlHint",
+          "eventCount"
         ]
       },
       "CalendarFeedInput": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
           "url": {
             "type": "string",
             "maxLength": 2048,
@@ -626,8 +658,24 @@
           }
         },
         "required": [
+          "name",
           "url"
         ]
+      },
+      "CalendarFeedPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          }
+        }
       },
       "BusyEventList": {
         "type": "object",
@@ -666,6 +714,9 @@
           },
           "allDay": {
             "type": "boolean"
+          },
+          "title": {
+            "type": "string"
           }
         },
         "required": [
@@ -2293,16 +2344,55 @@
         }
       }
     },
-    "/v1/calendar-feed": {
+    "/v1/calendar-feeds": {
       "get": {
-        "operationId": "getCalendarFeed",
-        "summary": "Status of the Proton busy feed",
+        "operationId": "listCalendarFeeds",
+        "summary": "Calendars whose busy time MyLife reads, with their status",
         "tags": [
-          "calendar-feed"
+          "calendar-feeds"
         ],
         "responses": {
           "200": {
-            "description": "Feed status",
+            "description": "Calendars",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCalendarFeed",
+        "summary": "Add a calendar's iCal link (fetched before it is saved; 10 at most)",
+        "tags": [
+          "calendar-feeds"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarFeedInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved and fetched",
             "content": {
               "application/json": {
                 "schema": {
@@ -2320,28 +2410,60 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflicts with current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
-      },
-      "put": {
-        "operationId": "replaceCalendarFeed",
-        "summary": "Set the Proton busy-only share link (fetched before it is saved)",
+      }
+    },
+    "/v1/calendar-feeds/{id}": {
+      "patch": {
+        "operationId": "updateCalendarFeed",
+        "summary": "Rename a calendar, or give it a new link (fetched before it is saved)",
         "tags": [
-          "calendar-feed"
+          "calendar-feeds"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/merge-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/CalendarFeedInput"
+                "$ref": "#/components/schemas/CalendarFeedPatch"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Saved and fetched",
+            "description": "Updated",
             "content": {
               "application/json": {
                 "schema": {
@@ -2352,6 +2474,16 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2374,9 +2506,19 @@
       },
       "delete": {
         "operationId": "deleteCalendarFeed",
-        "summary": "Remove the feed and its busy events",
+        "summary": "Remove a calendar and its busy time",
         "tags": [
-          "calendar-feed"
+          "calendar-feeds"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
         ],
         "responses": {
           "204": {
@@ -2391,16 +2533,36 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/v1/calendar-feed/refresh": {
+    "/v1/calendar-feeds/{id}/refresh": {
       "post": {
         "operationId": "refreshCalendarFeed",
-        "summary": "Fetch the feed now",
+        "summary": "Fetch a calendar now",
         "tags": [
-          "calendar-feed"
+          "calendar-feeds"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
         ],
         "responses": {
           "200": {
@@ -2449,7 +2611,7 @@
     "/v1/busy-events": {
       "get": {
         "operationId": "listBusyEvents",
-        "summary": "Busy time from the feed overlapping a range (42 days at most)",
+        "summary": "Busy time from every calendar overlapping a range (42 days at most)",
         "tags": [
           "busy-events"
         ],

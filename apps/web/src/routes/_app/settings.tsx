@@ -1,7 +1,7 @@
 import {
-	getCalendarFeedSuspenseQueryOptions,
 	getCalendarOutSuspenseQueryOptions,
 	getPushConfigSuspenseQueryOptions,
+	listCalendarFeedsSuspenseQueryOptions,
 	listConnectedClientsSuspenseQueryOptions,
 } from "@mylife/api-client";
 import { createFileRoute } from "@tanstack/react-router";
@@ -13,7 +13,7 @@ import { RemindersSection } from "@/features/settings/reminders-section";
 export const Route = createFileRoute("/_app/settings")({
 	loader: ({ context }) =>
 		Promise.all([
-			context.queryClient.ensureQueryData(getCalendarFeedSuspenseQueryOptions()),
+			context.queryClient.ensureQueryData(listCalendarFeedsSuspenseQueryOptions()),
 			context.queryClient.ensureQueryData(getCalendarOutSuspenseQueryOptions()),
 			context.queryClient.ensureQueryData(getPushConfigSuspenseQueryOptions()),
 			context.queryClient.ensureQueryData(listConnectedClientsSuspenseQueryOptions()),

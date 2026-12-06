@@ -319,4 +319,19 @@ describe("MCP", () => {
 		const r = await owner.callTool({ name: "move_block", arguments: { id: b.id, start: "10:00" } });
 		expect(textOf(r)).toMatch(/^Moved to/);
 	});
+
+	it("lists and manages connected calendars", async () => {
+		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
+		expect(textOf(await owner.callTool({ name: "get_calendar_feeds", arguments: {} }))).toContain(
+			"No calendars connected.",
+		);
+		const bad = await owner.callTool({ name: "remove_calendar", arguments: { id: "nope" } });
+		expect(bad.isError).toBe(true);
+		expect(textOf(bad)).toContain("Calendar not found");
+		const names = (await owner.listTools()).tools.map((t) => t.name);
+		expect(names).toEqual(
+			expect.arrayContaining(["add_calendar", "rename_calendar", "refresh_calendar", "remove_calendar"]),
+		);
+		expect(names.some((n) => n.includes("proton"))).toBe(false);
+	});
 });

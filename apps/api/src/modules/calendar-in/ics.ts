@@ -1,6 +1,6 @@
 import ICAL from "ical.js";
 
-export type BusyInterval = { uid: string; start: Date; end: Date; allDay: boolean };
+export type BusyInterval = { uid: string; start: Date; end: Date; allDay: boolean; title?: string };
 
 const MAX_OCCURRENCES = 2000; // per recurring event, guards against unbounded rules
 
@@ -10,6 +10,12 @@ const toInstant = (t: ICAL.Time) => (t.isDate ? new Date(Date.UTC(t.year, t.mont
 const isBusy = (c: ICAL.Component) =>
 	c.getFirstPropertyValue("status")?.toString().toUpperCase() !== "CANCELLED" &&
 	c.getFirstPropertyValue("transp")?.toString().toUpperCase() !== "TRANSPARENT";
+
+/** The event's title; busy-only links (Proton) send "Busy" or nothing, which reads as no title. */
+const titleOf = (c: ICAL.Component) => {
+	const t = c.getFirstPropertyValue("summary")?.toString().trim();
+	return t && t.toLowerCase() !== "busy" ? t : undefined;
+};
 
 /**
  * Busy intervals overlapping [from, to) from an iCalendar feed: recurring events expanded
@@ -37,16 +43,17 @@ export function parseBusy(text: string, from: Date, to: Date) {
 
 	const intervals: BusyInterval[] = [];
 	let recurringExpanded = 0;
-	const push = (uid: string, start: ICAL.Time, end: ICAL.Time) => {
+	const push = (uid: string, start: ICAL.Time, end: ICAL.Time, c: ICAL.Component) => {
 		const s = toInstant(start);
 		const e = toInstant(end);
-		if (s < to && e > from) intervals.push({ uid, start: s, end: e, allDay: start.isDate });
+		const title = titleOf(c);
+		if (s < to && e > from) intervals.push({ uid, start: s, end: e, allDay: start.isDate, ...(title && { title }) });
 	};
 
 	for (const event of [...masters.values(), ...orphans]) {
 		if (!isBusy(event.component)) continue;
 		if (!event.isRecurring() || event.isRecurrenceException()) {
-			push(event.uid, event.startDate, event.endDate);
+			push(event.uid, event.startDate, event.endDate, event.component);
 			continue;
 		}
 		const it = event.iterator();
@@ -55,7 +62,7 @@ export function parseBusy(text: string, from: Date, to: Date) {
 			if (toInstant(occ.startDate) >= to && toInstant(next) >= to) break;
 			if (!isBusy(occ.item.component)) continue;
 			const before = intervals.length;
-			push(event.uid, occ.startDate, occ.endDate);
+			push(event.uid, occ.startDate, occ.endDate, occ.item.component);
 			if (intervals.length > before) recurringExpanded++;
 		}
 	}

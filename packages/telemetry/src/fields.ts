@@ -44,6 +44,7 @@ export interface EventFields {
 	"app.ics_in.recurring_expanded_count": number;
 	"app.ics_in.fetch_status": "ok" | "error";
 	"app.ics_in.feed_count": number;
+	"app.ics_in.feed_id": string;
 	"app.busy_event.count": number;
 	// Calendar out (feed for Proton). Never record the token.
 	"app.ics_out.block_count": number;

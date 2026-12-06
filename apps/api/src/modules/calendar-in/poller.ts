@@ -15,7 +15,7 @@ export function pollFeeds(db: Db, opts: { allowHttp: boolean }) {
 			const feeds = await listFeeds(db);
 			event.set({ "app.ics_in.feed_count": feeds.length });
 			for (const feed of feeds)
-				await syncFeed(db, feed.userId, feed.url, opts).catch((err) => {
+				await syncFeed(db, feed, opts).catch((err) => {
 					if (!(err instanceof FeedError)) throw err;
 				});
 		},

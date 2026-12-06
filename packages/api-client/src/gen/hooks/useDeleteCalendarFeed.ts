@@ -9,35 +9,44 @@ import type { UseMutationOptions, UseMutationResult, QueryClient } from '@tansta
 import { deleteCalendarFeed } from '../clients/deleteCalendarFeed'
 import { mutationOptions, useMutation } from '@tanstack/react-query'
 
-export const deleteCalendarFeedMutationKey = () => [{ url: '/v1/calendar-feed' }] as const
+type DeleteCalendarFeedOptions = {
+  body?: never;
+  path: ({
+  id: string;
+});
+  query?: never;
+  headers?: never;
+}
+
+export const deleteCalendarFeedMutationKey = () => [{ url: '/v1/calendar-feeds/:id' }] as const
 
 export function deleteCalendarFeedMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteCalendarFeedMutationKey()
-  return mutationOptions<unknown, ResponseErrorConfig<Problem>, undefined, TContext>({
+  return mutationOptions<unknown, ResponseErrorConfig<Problem | Problem>, DeleteCalendarFeedOptions, TContext>({
     mutationKey,
-    mutationFn: async(_) => {
-      return deleteCalendarFeed({ ...config, throwOnError: true })
+    mutationFn: async({ path }) => {
+      return deleteCalendarFeed({ ...config, path, throwOnError: true })
     },
   })
 }
 
 /**
- * `DELETE /v1/calendar-feed`
- * @summary Remove the feed and its busy events
+ * `DELETE /v1/calendar-feeds/{id}`
+ * @summary Remove a calendar and its busy time
  */
 export function useDeleteCalendarFeed<TContext>(options: {
-  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem>, undefined, TContext> & { client?: QueryClient },
+  mutation?: UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem>, DeleteCalendarFeedOptions, TContext> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>,
 } = {}) {
   const { mutation = {}, client: config = {} } = options ?? {}
   const { client: queryClient, ...mutationOptions } = mutation;
   const mutationKey = mutationOptions.mutationKey ?? deleteCalendarFeedMutationKey()
 
-  const baseOptions = deleteCalendarFeedMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem>, undefined, TContext>
+  const baseOptions = deleteCalendarFeedMutationOptions(config) as UseMutationOptions<unknown, ResponseErrorConfig<Problem | Problem>, DeleteCalendarFeedOptions, TContext>
 
-  return useMutation<unknown, ResponseErrorConfig<Problem>, undefined, TContext>({
+  return useMutation<unknown, ResponseErrorConfig<Problem | Problem>, DeleteCalendarFeedOptions, TContext>({
     ...baseOptions,
     mutationKey,
     ...mutationOptions,
-  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem>, undefined, TContext>
+  }, queryClient) as UseMutationResult<unknown, ResponseErrorConfig<Problem | Problem>, DeleteCalendarFeedOptions, TContext>
 }
