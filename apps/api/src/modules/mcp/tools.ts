@@ -14,8 +14,27 @@ type BlockType = {
 	defaultDurationMin: number;
 	notify: boolean;
 	notifyLeadMin: number;
+	kcalPerHour?: number | null;
 };
-type Block = { id: string; blockTypeId: string; startsAt: string; endsAt: string; pinned: boolean; source: string };
+type Block = {
+	id: string;
+	blockTypeId: string;
+	startsAt: string;
+	endsAt: string;
+	pinned: boolean;
+	source: string;
+	doneAt?: string | null;
+	kcal?: number | null;
+};
+type Reward = { id: string; name: string; kcal: number; price: number };
+type Redemption = {
+	id: string;
+	name: string;
+	price: number;
+	emailStatus: "sent" | "failed" | "off";
+	createdAt: string;
+};
+type Balance = { earned: number; spent: number; balance: number };
 type Busy = { startsAt: string; endsAt: string; allDay: boolean; title?: string };
 type Event = { id: string; title: string; startsAt: string; endsAt: string; remind: boolean };
 type Clash = { blockId: string; fixable: boolean; with: { kind: "event" | "busy"; title?: string } };
@@ -177,7 +196,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 						.filter((b) => when(b.startsAt, zone).date === d)
 						.map((b) => ({
 							at: b.startsAt,
-							t: `${when(b.startsAt, zone).hm}–${when(b.endsAt, zone).hm} ${nameOf(list, b.blockTypeId)}${b.pinned ? "" : " (planned)"} (id ${b.id})`,
+							t: `${when(b.startsAt, zone).hm}–${when(b.endsAt, zone).hm} ${nameOf(list, b.blockTypeId)}${b.doneAt ? ` (done, ${b.kcal ?? 0} kcal)` : b.pinned ? "" : " (planned)"} (id ${b.id})`,
 						})),
 					...busy
 						.filter((b) => when(b.startsAt, zone).date === d)
@@ -202,6 +221,35 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 			}
 			if (warnings.length) lines.push("Warnings:", ...warnings.map((w) => `- ${w.message}`));
 			if (clashes.length) lines.push(...clashLines(clashes, blocks, list, zone));
+			return lines.join("\n");
+		},
+	);
+
+	tool(
+		"get_rewards",
+		"mylife:read",
+		"The kcal balance (earned by done workouts, spent on takeaways), the reward menu with prices, and recent redemptions.",
+		{},
+		read,
+		async () => {
+			const [b, menu, history] = await Promise.all([
+				api<Balance>("GET", "/v1/rewards/balance"),
+				api<{ data: Reward[] }>("GET", "/v1/rewards"),
+				api<{ data: Redemption[] }>("GET", "/v1/redemptions"),
+			]);
+			const lines = [
+				`Balance: ${b.balance} kcal (earned ${b.earned}, spent ${b.spent}).`,
+				"Menu:",
+				...(menu.data.length
+					? menu.data.map(
+							(r) => `- ${r.name}: ${r.price} kcal${r.price <= b.balance ? "" : " (not enough yet)"} (id ${r.id})`,
+						)
+					: ["- empty"]),
+				"Recent redemptions:",
+				...(history.data.length
+					? history.data.slice(0, 5).map((h) => `- ${h.createdAt.slice(0, 10)} ${h.name} −${h.price} kcal`)
+					: ["- none"]),
+			];
 			return lines.join("\n");
 		},
 	);
@@ -339,6 +387,65 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	);
 
 	tool(
+		"complete_block",
+		"mylife:write",
+		"Mark a started block done (a workout happened) to earn kcal for rewards. kcal defaults to the type's kcal-per-hour rate × the block's length. Done blocks are locked until uncompleted.",
+		{ id: z.string(), kcal: z.number().int().min(0).max(5000).optional() },
+		{ idempotentHint: true },
+		async ({ id, kcal }) => {
+			const [list, zone] = await Promise.all([types(), tz()]);
+			const b = await api<Block>("GET", `/v1/blocks/${id}`);
+			const rate = list.find((t) => t.id === b.blockTypeId)?.kcalPerHour ?? 0;
+			const earn = kcal ?? Math.round((rate * (Date.parse(b.endsAt) - Date.parse(b.startsAt))) / 3_600_000);
+			await api("POST", `/v1/blocks/${id}/done`, { kcal: earn });
+			const { balance } = await api<Balance>("GET", "/v1/rewards/balance");
+			return `Done: ${nameOf(list, b.blockTypeId)} ${span(b, zone)} earned ${earn} kcal. Balance ${balance} kcal.`;
+		},
+	);
+
+	tool(
+		"uncomplete_block",
+		"mylife:write",
+		"Un-mark a done block and take its kcal back. Refused if that kcal is already spent.",
+		{ id: z.string() },
+		{ idempotentHint: true },
+		async ({ id }) => {
+			const b = await api<Block>("DELETE", `/v1/blocks/${id}/done`);
+			const { balance } = await api<Balance>("GET", "/v1/rewards/balance");
+			return `Block ${b.id} is no longer done. Balance ${balance} kcal.`;
+		},
+	);
+
+	tool(
+		"add_reward",
+		"mylife:write",
+		"Add a takeaway to the reward menu with its meal kcal (look the meal's kcal up on the restaurant's menu first). Its price is kcal × the owner's multiplier.",
+		{ name: z.string().min(1).max(60), kcal: z.number().int().min(1).max(10_000), url: z.url().optional() },
+		{},
+		async (a) => {
+			const r = await api<Reward>("POST", "/v1/rewards", a);
+			return `Added ${r.name}: costs ${r.price} kcal (id ${r.id}).`;
+		},
+	);
+
+	tool(
+		"redeem_reward",
+		"mylife:write",
+		"Spend kcal on a reward (by name or id). Refused when the balance is short. Emails the owner, cc'ing their list.",
+		{ reward: z.string() },
+		{},
+		async ({ reward }) => {
+			const menu = (await api<{ data: Reward[] }>("GET", "/v1/rewards")).data;
+			const r = menu.find((x) => x.id === reward || x.name.toLowerCase() === reward.toLowerCase());
+			if (!r) throw new Error(`No reward "${reward}". Menu: ${menu.map((x) => x.name).join(", ") || "empty"}`);
+			const red = await api<Redemption>("POST", `/v1/rewards/${r.id}/redeem`, {});
+			const { balance } = await api<Balance>("GET", "/v1/rewards/balance");
+			const mail = { sent: " Email sent.", failed: " The email didn't send.", off: "" }[red.emailStatus];
+			return `Redeemed ${red.name} for ${red.price} kcal. Balance ${balance} kcal.${mail}`;
+		},
+	);
+
+	tool(
 		"accept_plan",
 		"mylife:write",
 		"Accept the proposal from plan_week: replaces the week's future planned (unpinned) blocks. Fails if anything changed since the preview.",
@@ -465,6 +572,14 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 		defaultDurationMin: z.number().int().min(15).max(720).optional(),
 		notify: z.boolean().optional(),
 		notifyLeadMin: z.number().int().min(0).max(120).optional(),
+		kcalPerHour: z
+			.number()
+			.int()
+			.min(1)
+			.max(3000)
+			.nullable()
+			.optional()
+			.describe("kcal burned per hour; prefills what a done block earns. null: earns nothing"),
 	};
 	tool(
 		"add_block_type",
