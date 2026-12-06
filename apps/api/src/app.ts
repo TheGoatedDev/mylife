@@ -29,6 +29,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 		c.set("auth", deps.auth);
 		c.set("config", deps.config);
 		c.set("pusher", deps.pusher);
+		c.set("mailer", deps.mailer);
 		await next();
 	});
 	app.onError(onError);

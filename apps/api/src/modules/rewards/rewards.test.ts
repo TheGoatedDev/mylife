@@ -41,12 +41,12 @@ describe("rewards", () => {
 	it("prices the menu with the multiplier and keeps it per user", async () => {
 		const pizza = await (await ctx.owner.post("/v1/rewards", { name: " Pizza ", kcal: 1501 })).json();
 		expect(pizza).toMatchObject({ name: "Pizza", kcal: 1501, price: 1501, url: null });
-		expect((await ctx.owner.put("/v1/reward-settings", { multiplier: 0.5 })).status).toBe(200);
+		expect((await ctx.owner.put("/v1/reward-settings", { multiplier: 0.5, cc: [] })).status).toBe(200);
 		const menu = (await (await ctx.owner.get("/v1/rewards")).json()).data;
 		expect(menu).toEqual([expect.objectContaining({ id: pizza.id, price: 751 })]);
 		expect((await (await ctx.other.get("/v1/rewards")).json()).data).toEqual([]);
 		expect((await ctx.other.post(`/v1/rewards/${pizza.id}/redeem`, {})).status).toBe(404);
-		await ctx.owner.put("/v1/reward-settings", { multiplier: 1 });
+		await ctx.owner.put("/v1/reward-settings", { multiplier: 1, cc: [] });
 		await ctx.owner.del(`/v1/rewards/${pizza.id}`);
 	});
 
@@ -54,7 +54,7 @@ describe("rewards", () => {
 		const res = await ctx.owner.post("/v1/rewards", { name: "", kcal: 0, url: "ftp://x" });
 		const paths = (await res.json()).errors.map((e: { path: string }) => e.path);
 		expect(paths).toEqual(expect.arrayContaining(["name", "kcal", "url"]));
-		expect((await ctx.owner.put("/v1/reward-settings", { multiplier: 0 })).status).toBe(422);
+		expect((await ctx.owner.put("/v1/reward-settings", { multiplier: 0, cc: [] })).status).toBe(422);
 		expect((await ctx.owner.post("/v1/rewards/lookup", { url: "ftp://x.test/menu" })).status).toBe(422);
 		const unreachable = await ctx.owner.post("/v1/rewards/lookup", { url: "http://127.0.0.1:1/menu" });
 		expect((await unreachable.json()).errors).toEqual([{ path: "url", message: "Couldn't reach that link" }]);
@@ -89,5 +89,66 @@ describe("rewards", () => {
 		expect(await balance()).toBe(1100);
 		expect((await ctx.owner.del(`/v1/blocks/${doneId}/done`)).status).toBe(200);
 		expect(await balance()).toBe(700);
+	});
+});
+
+describe("redeem email", () => {
+	it("emails the owner with the cc list, and keeps the redeem when sending fails", async () => {
+		const sent: { to: string; cc: string[]; subject: string }[] = [];
+		let fail = false;
+		const app = await setupApp({
+			mailer: {
+				async send(mail) {
+					if (fail) throw new Error("resend: validation_error");
+					sent.push(mail);
+				},
+			},
+		});
+		const type = await (
+			await app.owner.post("/v1/block-types", {
+				name: "Swim",
+				kind: "body",
+				defaultDurationMin: 60,
+				notify: false,
+				notifyLeadMin: 5,
+			})
+		).json();
+		const b = await (
+			await app.owner.post("/v1/blocks", { blockTypeId: type.id, startsAt: hoursAgo(3), endsAt: hoursAgo(2) })
+		).json();
+		await app.owner.post(`/v1/blocks/${b.id}/done`, { kcal: 2000 });
+
+		const bad = await app.owner.put("/v1/reward-settings", { multiplier: 1, cc: ["nope"] });
+		expect((await bad.json()).errors[0]).toMatchObject({ path: "cc.0", message: "Check the email address" });
+		await app.owner.put("/v1/reward-settings", { multiplier: 1, cc: ["Sam@Example.com", "alex@example.com"] });
+		expect(await (await app.owner.get("/v1/reward-settings")).json()).toEqual({
+			multiplier: 1,
+			cc: ["sam@example.com", "alex@example.com"],
+		});
+
+		const fries = await (await app.owner.post("/v1/rewards", { name: "Fries", kcal: 500 })).json();
+		const ok = await (await app.owner.post(`/v1/rewards/${fries.id}/redeem`, {})).json();
+		expect(ok.emailStatus).toBe("sent");
+		expect(sent).toEqual([
+			expect.objectContaining({
+				to: "owner@example.com",
+				cc: ["sam@example.com", "alex@example.com"],
+				subject: "owner@example.com redeemed Fries",
+			}),
+		]);
+
+		fail = true;
+		const failed = await app.owner.post(`/v1/rewards/${fries.id}/redeem`, {});
+		expect(failed.status).toBe(201);
+		expect((await failed.json()).emailStatus).toBe("failed");
+		const history = (await (await app.owner.get("/v1/redemptions")).json()).data;
+		expect(history.map((h: { emailStatus: string }) => h.emailStatus)).toEqual(["failed", "sent"]);
+		expect((await (await app.owner.get("/v1/rewards/balance")).json()).balance).toBe(1000);
+	});
+
+	it("is off without a mailer", async () => {
+		const kebab = await (await ctx.owner.post("/v1/rewards", { name: "Wrap", kcal: 1 })).json();
+		await earn(10, 8);
+		expect((await (await ctx.owner.post(`/v1/rewards/${kebab.id}/redeem`, {})).json()).emailStatus).toBe("off");
 	});
 });

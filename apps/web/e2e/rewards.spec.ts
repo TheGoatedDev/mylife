@@ -83,7 +83,17 @@ test("add rewards, reprice the menu, redeem when there's enough and refund from 
 	await expect(history.getByText("Pizza")).toBeVisible();
 	await expect(history.getByText("−750 kcal")).toBeVisible();
 
+	const cc = page.getByLabel("Email to cc");
+	await cc.fill("not-an-email");
+	await page.getByRole("button", { name: "Add cc" }).click();
+	await expect(page.getByText("Check the email address")).toBeVisible();
+	await cc.fill("Sam@Example.com");
+	await page.getByRole("button", { name: "Add cc" }).click();
+	await expect(page.getByText("sam@example.com")).toBeVisible();
+
 	await page.reload();
+	await page.getByRole("button", { name: "Stop cc'ing sam@example.com" }).click();
+	await expect(page.getByText("sam@example.com")).toHaveCount(0);
 	await history.getByRole("button", { name: /^Delete Pizza on .* and refund it$/ }).click();
 	await expect(page.getByTestId("kcal-balance")).toHaveText("1,200 kcal");
 	await expect(page.getByText("Nothing redeemed yet.")).toBeVisible();

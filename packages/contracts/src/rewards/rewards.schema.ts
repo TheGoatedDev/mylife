@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const MAX_REWARD_KCAL = 10_000;
+export const MAX_REWARD_CC = 10;
 
 const menuUrl = z
 	.url({ protocol: /^https?$/, message: "Use a web link (https://…)" })
@@ -33,7 +34,14 @@ export const rewardSchema = z
 export type Reward = z.infer<typeof rewardSchema>;
 
 export const redemptionSchema = z
-	.object({ id: z.string(), name: z.string(), price: z.number().int(), createdAt: z.iso.datetime() })
+	.object({
+		id: z.string(),
+		name: z.string(),
+		price: z.number().int(),
+		/** The redeem email: sent, failed (the redeem still counts), or off (email isn't set up). */
+		emailStatus: z.enum(["sent", "failed", "off"]),
+		createdAt: z.iso.datetime(),
+	})
 	.meta({ id: "Redemption" });
 export type Redemption = z.infer<typeof redemptionSchema>;
 
@@ -41,6 +49,11 @@ export const rewardSettingsSchema = z
 	.object({
 		/** Price = meal kcal × multiplier. */
 		multiplier: z.number().min(0.1, "At least 0.1").max(5, "5 at most"),
+		/** Always cc'd on the redeem email. */
+		cc: z
+			.array(z.email("Check the email address"))
+			.max(MAX_REWARD_CC, `${MAX_REWARD_CC} addresses at most`)
+			.refine((a) => new Set(a).size === a.length, "That address is already on the list"),
 	})
 	.meta({ id: "RewardSettings" });
 export type RewardSettings = z.infer<typeof rewardSettingsSchema>;
