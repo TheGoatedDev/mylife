@@ -1,7 +1,7 @@
 import { useListCalendarFeeds } from "@mylife/api-client";
 import { authClient } from "@mylife/auth/client";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { CalendarDays, Gift, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
+import { CalendarDays, Gift, Hourglass, LayoutGrid, ListChecks, LogOut, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { feedsSummary } from "@/features/settings/feed-status";
@@ -13,6 +13,7 @@ const nav = [
 	{ to: "/", label: "Week", icon: CalendarDays },
 	{ to: "/rules", label: "Rules", icon: ListChecks },
 	{ to: "/block-types", label: "Block types", icon: LayoutGrid },
+	{ to: "/fasting", label: "Fasting", icon: Hourglass },
 	{ to: "/rewards", label: "Rewards", icon: Gift },
 	{ to: "/settings", label: "Settings", icon: Settings },
 ] as const;

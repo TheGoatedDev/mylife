@@ -8,6 +8,7 @@ import { blockRoutes } from "@/modules/blocks";
 import { calendarInRoutes } from "@/modules/calendar-in";
 import { calendarOutRoutes, icsFeed } from "@/modules/calendar-out";
 import { eventRoutes } from "@/modules/events";
+import { fastRoutes } from "@/modules/fasts";
 import { mountMcp } from "@/modules/mcp";
 import { oauthClientRoutes } from "@/modules/oauth-clients";
 import { planningRoutes } from "@/modules/planning";
@@ -44,6 +45,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/v1", blockTypeRoutes);
 	app.route("/v1", blockRoutes);
 	app.route("/v1", eventRoutes);
+	app.route("/v1", fastRoutes);
 	app.route("/v1", calendarInRoutes);
 	app.route("/v1", calendarOutRoutes);
 	app.route("/", icsFeed);
