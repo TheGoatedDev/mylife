@@ -19,6 +19,8 @@ export const blockTypeInputSchema = z
 			.multipleOf(15, "Use steps of 15 minutes"),
 		notify: z.boolean(),
 		notifyLeadMin: z.number().int().min(0).max(120, "2 hours at most"),
+		/** Prefills the kcal earned when a block is marked done; null (or absent) earns nothing. */
+		kcalPerHour: z.number().int().min(1, "At least 1").max(3000, "3000 at most").nullable().optional(),
 	})
 	.meta({ id: "BlockTypeInput" });
 export type BlockTypeInput = z.infer<typeof blockTypeInputSchema>;

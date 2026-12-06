@@ -1,4 +1,5 @@
 export type { Block, BlockSourceEnumKey } from './Block'
+export type { BlockDone } from './BlockDone'
 export type { BlockInput } from './BlockInput'
 export type { BlockKindKey } from './BlockKind'
 export type { BlockList } from './BlockList'

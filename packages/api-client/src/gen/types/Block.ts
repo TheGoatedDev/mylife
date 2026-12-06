@@ -25,4 +25,10 @@ export type Block = {
   endsAt: string;
   pinned: boolean;
   source: BlockSourceEnumKey;
+  /**
+   * @description
+   * Format: `date-time`
+   */
+  doneAt: string | null;
+  kcal: number | null;
 }

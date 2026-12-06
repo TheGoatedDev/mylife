@@ -64,6 +64,13 @@
       "when": 1796558072106,
       "tag": "0008_narrow_deadpool",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796564951414,
+      "tag": "0009_mixed_ikaris",
+      "breakpoints": true
     }
   ]
 }

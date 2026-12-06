@@ -53,7 +53,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const days = weekDays(weekParam, today);
 	const first = days[0] as Date;
 	const last = days[6] as Date;
-	const { blocks, create, update, remove } = useWeekBlocks(first);
+	const { blocks, create, update, remove, markDone, unmarkDone } = useWeekBlocks(first);
 	const weekEvents = useWeekEvents(first);
 	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
 	const { data: violations } = useListRuleViolationsSuspense({ query: weekRange(first) });
@@ -122,6 +122,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 			kind: "block",
 			id: b.id,
 			blockTypeId: b.blockTypeId,
+			doneAt: b.doneAt,
+			kcal: b.kcal,
 			span: { start: new Date(b.startsAt), end: new Date(b.endsAt) },
 			anchor: el,
 			returnFocus: el,
@@ -436,6 +438,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 				editing={editing}
 				types={typeList.data}
 				onClose={() => setEditing(null)}
+				onDone={markDone}
+				onUndone={unmarkDone}
 				onDelete={(e) => {
 					if (!e.id) return;
 					if (e.kind === "event") weekEvents.remove(e.id);

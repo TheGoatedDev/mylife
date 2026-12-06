@@ -20,6 +20,8 @@ const block = (id: string, h: number): Block => ({
 	endsAt: new Date(2027, 3, 13, h + 1).toISOString(),
 	pinned: true,
 	source: "manual",
+	doneAt: null,
+	kcal: null,
 });
 
 describe("WeekGrid", () => {

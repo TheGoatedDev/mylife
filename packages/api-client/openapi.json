@@ -244,6 +244,14 @@
             "minimum": 0,
             "maximum": 120
           },
+          "kcalPerHour": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3000
+          },
           "id": {
             "type": "string"
           },
@@ -299,6 +307,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 120
+          },
+          "kcalPerHour": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3000
           }
         },
         "required": [
@@ -332,6 +348,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 120
+          },
+          "kcalPerHour": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3000
           }
         }
       },
@@ -382,6 +406,19 @@
               "manual",
               "solver"
             ]
+          },
+          "doneAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "kcal": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -390,7 +427,9 @@
           "startsAt",
           "endsAt",
           "pinned",
-          "source"
+          "source",
+          "doneAt",
+          "kcal"
         ]
       },
       "BlockInput": {
@@ -482,6 +521,19 @@
             "format": "date-time"
           }
         }
+      },
+      "BlockDone": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          }
+        },
+        "required": [
+          "kcal"
+        ]
       },
       "EventList": {
         "type": "object",
@@ -2061,6 +2113,146 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/blocks/{id}/done": {
+      "post": {
+        "operationId": "markBlockDone",
+        "summary": "Mark a started block done and earn its kcal; pins and locks it",
+        "tags": [
+          "blocks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockDone"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Block"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unmarkBlockDone",
+        "summary": "Un-mark a done block and take its kcal back (refused if the balance would drop below 0)",
+        "tags": [
+          "blocks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Not done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Block"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with current state",
             "content": {
               "application/problem+json": {
                 "schema": {

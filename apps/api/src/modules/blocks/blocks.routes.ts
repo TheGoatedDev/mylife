@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import {
+	blockDoneSchema,
 	blockInputSchema,
 	blockPatchSchema,
 	blockRangeSchema,
@@ -87,6 +88,39 @@ const deleteRoute = createRoute({
 	responses: { 204: { description: "Deleted" }, 401: errors[401], 404: errors[404] },
 });
 
+const doneRoute = createRoute({
+	method: "post",
+	path: "/blocks/{id}/done",
+	operationId: "markBlockDone",
+	summary: "Mark a started block done and earn its kcal; pins and locks it",
+	tags,
+	middleware,
+	request: { params: idParam, body: { required: true, ...json(blockDoneSchema) } },
+	responses: {
+		200: { description: "Done", ...json(blockSchema) },
+		401: errors[401],
+		404: errors[404],
+		409: errors[409],
+		422: errors[422],
+	},
+});
+
+const undoneRoute = createRoute({
+	method: "delete",
+	path: "/blocks/{id}/done",
+	operationId: "unmarkBlockDone",
+	summary: "Un-mark a done block and take its kcal back (refused if the balance would drop below 0)",
+	tags,
+	middleware,
+	request: { params: idParam },
+	responses: {
+		200: { description: "Not done", ...json(blockSchema) },
+		401: errors[401],
+		404: errors[404],
+		409: errors[409],
+	},
+});
+
 const violationsRoute = createRoute({
 	method: "get",
 	path: "/rule-violations",
@@ -113,6 +147,7 @@ async function requireBlockType(db: Deps["db"], userId: string, id: string) {
 
 const minutes = (b: { startsAt: string; endsAt: string }) => (Date.parse(b.endsAt) - Date.parse(b.startsAt)) / 60_000;
 const notFound = () => new ProblemError(404, "Block not found", { code: "block_not_found" });
+const locked = () => new ProblemError(409, "This block is done. Undo done to change it.", { code: "block_done" });
 
 export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook })
 	.openapi(listRoute, async (c) => {
@@ -205,6 +240,7 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		event.set({ "app.block.id": id });
 		const current = await repo.findBlock(c.var.db, c.var.user.id, id);
 		if (!current) throw notFound();
+		if (current.doneAt) throw locked();
 		const next = { ...current, ...patch };
 		const issue = blockSpanIssue(next.startsAt, next.endsAt);
 		if (issue) throw invalid("endsAt", issue);
@@ -218,6 +254,33 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		event.set({ "app.api.operation_id": "deleteBlock" });
 		const { id } = c.req.valid("param");
 		event.set({ "app.block.id": id });
-		if (!(await repo.deleteBlock(c.var.db, c.var.user.id, id))) throw notFound();
+		const current = await repo.findBlock(c.var.db, c.var.user.id, id);
+		if (!current) throw notFound();
+		if (current.doneAt) throw locked();
+		await repo.deleteBlock(c.var.db, c.var.user.id, id);
 		return c.body(null, 204);
+	})
+	.openapi(doneRoute, async (c) => {
+		event.set({ "app.api.operation_id": "markBlockDone" });
+		const { id } = c.req.valid("param");
+		const { kcal } = c.req.valid("json");
+		event.set({ "app.block.id": id, "app.kcal.amount": kcal });
+		const current = await repo.findBlock(c.var.db, c.var.user.id, id);
+		if (!current) throw notFound();
+		if (Date.parse(current.startsAt) > Date.now())
+			throw new ProblemError(409, "You can mark a block done once it has started.", { code: "block_not_started" });
+		const updated = await repo.setDone(c.var.db, c.var.user.id, id, kcal);
+		if (!updated) throw notFound();
+		return c.json(updated, 200);
+	})
+	.openapi(undoneRoute, async (c) => {
+		event.set({ "app.api.operation_id": "unmarkBlockDone" });
+		const { id } = c.req.valid("param");
+		event.set({ "app.block.id": id });
+		const current = await repo.findBlock(c.var.db, c.var.user.id, id);
+		if (!current) throw notFound();
+		event.set({ "app.kcal.amount": current.kcal ?? 0 });
+		const updated = await repo.setDone(c.var.db, c.var.user.id, id, null);
+		if (!updated) throw notFound();
+		return c.json(updated, 200);
 	});
