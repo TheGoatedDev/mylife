@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/TheGoatedDev/mylife/compare/v1.3.1...v1.4.0) (2026-12-06)
+
+
+### Features
+
+* **web:** default the place picker to a one-off event ([#25](https://github.com/TheGoatedDev/mylife/issues/25)) ([8118d53](https://github.com/TheGoatedDev/mylife/commit/8118d534c806e57b0aec67a34db82965bc0fed06))
+
 ## [1.3.1](https://github.com/TheGoatedDev/mylife/compare/v1.3.0...v1.3.1) (2026-12-06)
 
 
