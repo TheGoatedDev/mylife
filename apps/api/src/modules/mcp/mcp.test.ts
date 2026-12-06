@@ -311,8 +311,8 @@ describe("MCP", () => {
 		const b = await (
 			await ctx.owner.post("/v1/blocks", {
 				blockTypeId: type,
-				startsAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 11) + "09:00:00.000Z",
-				endsAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 11) + "09:30:00.000Z",
+				startsAt: `${new Date(Date.now() + 86_400_000).toISOString().slice(0, 11)}09:00:00.000Z`,
+				endsAt: `${new Date(Date.now() + 86_400_000).toISOString().slice(0, 11)}09:30:00.000Z`,
 			})
 		).json();
 		const owner = await mcpClient(ctx, (await connect(ctx, ctx.owner, "mylife:read mylife:write")).accessToken);
