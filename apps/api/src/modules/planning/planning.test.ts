@@ -56,7 +56,7 @@ describe("plans", () => {
 		expect(await stale.json()).toMatchObject({ code: "plan_changed" });
 
 		const res = await ctx.owner.post("/v1/plans/accept", { week, planHash });
-		expect(await res.json()).toEqual({ placed: 4, removed: 0 });
+		expect(await res.json()).toEqual({ placed: 4, removed: 0, fasts: 0 });
 		const { data } = await (await ctx.owner.get(range)).json();
 		expect(data.map((b: B) => [b.source, b.pinned])).toEqual(Array(4).fill(["solver", false]));
 	});

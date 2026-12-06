@@ -1,6 +1,6 @@
 import { FAST_HISTORY_LIMIT, type Fast, type FastPatch } from "@mylife/contracts";
 import { type Db, fasts } from "@mylife/db";
-import { and, asc, desc, eq, gt, isNull, lt, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, or } from "drizzle-orm";
 
 type Row = typeof fasts.$inferSelect;
 const iso = (d: Date | null) => d?.toISOString() ?? null;
@@ -85,4 +85,39 @@ export async function updateFast(db: Db, userId: string, id: string, patch: Fast
 export async function deleteFast(db: Db, userId: string, id: string) {
 	const rows = await db.delete(fasts).where(owned(userId, id)).returning({ id: fasts.id });
 	return rows.length > 0;
+}
+
+/** Accepting a plan: drop the planned fasts it replaces and save the new ones (actual = planned until edited). */
+export async function replaceSolverFasts(
+	db: Db,
+	userId: string,
+	removeIds: string[],
+	items: { start: Date; end: Date; goalMin: number }[],
+) {
+	await db.transaction(async (tx) => {
+		if (removeIds.length)
+			await tx
+				.delete(fasts)
+				.where(
+					and(
+						eq(fasts.userId, userId),
+						eq(fasts.source, "solver"),
+						eq(fasts.pinned, false),
+						inArray(fasts.id, removeIds),
+					),
+				);
+		if (items.length)
+			await tx.insert(fasts).values(
+				items.map((i) => ({
+					userId,
+					startsAt: i.start,
+					endsAt: i.end,
+					plannedStartsAt: i.start,
+					plannedEndsAt: i.end,
+					goalMin: i.goalMin,
+					source: "solver" as const,
+					pinned: false,
+				})),
+			);
+	});
 }

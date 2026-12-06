@@ -1,0 +1,1 @@
+ALTER TABLE "block_types" ADD COLUMN "eating" boolean DEFAULT false NOT NULL;

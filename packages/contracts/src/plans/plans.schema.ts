@@ -21,6 +21,12 @@ export const planSchema = z
 		),
 		/** Future solver blocks the plan replaces. */
 		removed: z.array(z.string()),
+		/** Planned fasts from fast rules; they count as done unless the owner edits them. */
+		proposedFasts: z.array(
+			z.object({ startsAt: z.iso.datetime(), endsAt: z.iso.datetime(), goalMin: z.number().int() }),
+		),
+		/** Future planned fasts (not started, not edited) the plan replaces. */
+		removedFasts: z.array(z.string()),
 		unfit: z.array(z.object({ ruleId: z.string(), blockTypeId: z.string(), missing: z.number(), message: z.string() })),
 	})
 	.meta({ id: "Plan" });
@@ -29,7 +35,7 @@ export type Plan = z.infer<typeof planSchema>;
 export const planAcceptSchema = planRequestSchema.extend({ planHash: z.string().min(1) }).meta({ id: "PlanAccept" });
 
 export const planResultSchema = z
-	.object({ placed: z.number().int(), removed: z.number().int() })
+	.object({ placed: z.number().int(), removed: z.number().int(), fasts: z.number().int() })
 	.meta({ id: "PlanResult" });
 
 /** A future block over busy time or an event. `fixable`: a planner block "Fix clashes" can move. */

@@ -31,4 +31,5 @@ export type BlockTypePatch = {
    * @maximum 3000
    */
   kcalPerHour?: number | null;
+  eating?: boolean;
 }

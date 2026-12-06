@@ -27,6 +27,8 @@ export const blockTypes = pgTable(
 		notifyLeadMin: integer("notify_lead_min").notNull().default(5),
 		/** Prefills the kcal earned when a block of this type is marked done; null earns nothing. */
 		kcalPerHour: integer("kcal_per_hour"),
+		/** A meal: planned fasts keep blocks of this type out. */
+		eating: boolean("eating").notNull().default(false),
 		...timestamps,
 	},
 	(t) => [unique("block_types_user_name").on(t.userId, t.name)],

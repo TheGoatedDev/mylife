@@ -145,3 +145,49 @@ describe("solve", () => {
 		expect(fmt(solve(input))).toEqual(fmt(solve(input)));
 	});
 });
+
+describe("solve fasts", () => {
+	const eatTypes = [...types, { id: "lunch", defaultDurationMin: 60, eating: true }];
+	const fastRule = (over: Partial<Extract<Rule["params"], { type: "fast" }>> = {}) =>
+		rule("f", { type: "fast", hours: 16, days: ["mon", "tue"], startBy: "20:00", ...over });
+	const fastsOf = (r: ReturnType<typeof solve>) =>
+		r.fasts.map(
+			(f) => `${f.start.toISOString().slice(5, 16)}-${f.end.toISOString().slice(5, 16)}${f.shifted ? " shifted" : ""}`,
+		);
+
+	it("plans a fast from its start-by time on each of its days", () => {
+		const r = solve(base({ rules: [fastRule()] }));
+		expect(fastsOf(r)).toEqual(["01-04T20:00-01-05T12:00", "01-05T20:00-01-06T12:00"]);
+		expect(r.fasts[0]).toMatchObject({ ruleId: "f", goalMin: 960 });
+	});
+
+	it("keeps eating blocks out of fasts and lets other blocks overlap them", () => {
+		const r = solve(
+			base({
+				types: eatTypes,
+				awake: all("07:00", "23:00"),
+				rules: [
+					fastRule({ days: ["mon"] }),
+					quota("l", "lunch", 1, 1, { period: "day", days: ["tue"] }),
+					quota("w", "w", 1, 2, { period: "day", days: ["tue"] }),
+				],
+			}),
+		);
+		expect(fmt(r)).toEqual(["lunch 01-05T12:00", "w 01-05T07:00"]);
+	});
+
+	it("pushes a fast past a kept eating block and skips one already kept or in the past", () => {
+		const dinner = { id: "d", blockTypeId: "lunch", ...span(4, "20:30", "21:30") };
+		const r = solve(
+			base({
+				types: eatTypes,
+				now: at(4, "12:00"),
+				fixed: [dinner],
+				fixedFasts: [span(5, "20:00", "23:59")],
+				rules: [fastRule({ days: ["sun", "mon", "tue"] })],
+			}),
+		);
+		// Mon pushed to 21:30; Tue overlaps a kept fast; Sun 10 Jan is in the week too.
+		expect(fastsOf(r)).toEqual(["01-04T21:30-01-05T13:30 shifted", "01-10T20:00-01-11T12:00"]);
+	});
+});

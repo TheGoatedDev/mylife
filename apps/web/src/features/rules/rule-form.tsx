@@ -21,6 +21,7 @@ const kinds: { kind: Kind; label: string; hint: string }[] = [
 	{ kind: "gap", label: "Keep apart", hint: "Two block types need time between them." },
 	{ kind: "window", label: "Time window", hint: "A block type belongs to certain hours and days." },
 	{ kind: "overlap-allow", label: "Can overlap", hint: "Two block types (or busy time) may run at the same time." },
+	{ kind: "fast", label: "Fast", hint: "“Plan week” plans a fast and keeps eating block types out of it." },
 ];
 
 /** Every field any rule type uses; the schema picks the ones for the chosen type. */
@@ -41,6 +42,7 @@ type Draft = {
 	lengthMin: number;
 	gapMaxMin: number;
 	cap: number;
+	hours: number;
 };
 
 const NONE = "none";
@@ -78,6 +80,8 @@ const toParams = (d: Draft): unknown => {
 				gapMaxMin: d.gapMaxMin,
 				...(Number.isNaN(d.cap) ? {} : { capMinPerDay: d.cap }),
 			};
+		case "fast":
+			return { type: d.type, hours: d.hours, days: d.days, startBy: d.start };
 	}
 };
 
@@ -90,6 +94,7 @@ const labels: Record<Kind, { a: string; b?: string; gap?: string }> = {
 	quota: { a: "Block type" },
 	container: { a: "Block type", b: "Split by (optional)" },
 	"repeat-inside": { a: "Repeat", b: "Inside" },
+	fast: { a: "" },
 };
 
 export function RuleForm({
@@ -120,6 +125,7 @@ export function RuleForm({
 		lengthMin: 60,
 		gapMaxMin: 60,
 		cap: Number.NaN,
+		hours: 16,
 	});
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [saving, setSaving] = useState(false);
@@ -127,8 +133,14 @@ export function RuleForm({
 	const l = labels[d.type];
 	// The form's "a"/"b"/"gapMin" map to differently named params per type; show errors on the field the user sees.
 	const field = (path: string) =>
-		({ blockTypeId: "a", followerTypeId: "b", precederTypeId: "b", containerTypeId: "b", minGapMin: "gapMin" })[path] ??
-		path;
+		({
+			blockTypeId: "a",
+			followerTypeId: "b",
+			precederTypeId: "b",
+			containerTypeId: "b",
+			minGapMin: "gapMin",
+			startBy: "start",
+		})[path] ?? path;
 
 	const submit = async (e: { preventDefault(): void }) => {
 		e.preventDefault();
@@ -183,6 +195,7 @@ export function RuleForm({
 										type: k.kind,
 										gapMin: k.kind === "gap" ? 60 : k.kind === "repeat-inside" ? 30 : 0,
 										...(k.kind === "container" && { b: NONE }),
+										...(k.kind === "fast" && { start: "20:00" }),
 									});
 									setErrors({});
 								}}
@@ -196,26 +209,58 @@ export function RuleForm({
 				</div>
 			</fieldset>
 
-			<div className="grid gap-4 sm:grid-cols-2">
-				{typeSelect("rule-a", "a", l.a, d.type === "overlap-allow")}
-				{l.b && typeSelect("rule-b", "b", l.b, d.type === "overlap-allow", d.type === "container")}
-				{l.gap && (
-					<Field data-invalid={Boolean(errors.gapMin)}>
-						<FieldLabel htmlFor="rule-gap">{l.gap}</FieldLabel>
+			{d.type === "fast" ? (
+				<div className="grid gap-4 sm:grid-cols-2">
+					<Field data-invalid={Boolean(errors.hours)}>
+						<FieldLabel htmlFor="rule-hours">Hours</FieldLabel>
 						<Input
-							id="rule-gap"
+							id="rule-hours"
 							type="number"
 							inputMode="numeric"
-							step={15}
-							min={0}
-							value={Number.isNaN(d.gapMin) ? "" : d.gapMin}
-							onChange={(e) => set({ gapMin: e.target.valueAsNumber })}
-							aria-invalid={Boolean(errors.gapMin)}
+							min={12}
+							max={72}
+							value={Number.isNaN(d.hours) ? "" : d.hours}
+							onChange={(e) => set({ hours: e.target.valueAsNumber })}
+							aria-invalid={Boolean(errors.hours)}
 						/>
-						{errors.gapMin && <FieldError>{errors.gapMin}</FieldError>}
+						{errors.hours && <FieldError>{errors.hours}</FieldError>}
 					</Field>
-				)}
-			</div>
+					<Field data-invalid={Boolean(errors.start)}>
+						<FieldLabel htmlFor="rule-start-by">Start by</FieldLabel>
+						<Input
+							id="rule-start-by"
+							type="time"
+							step={900}
+							value={d.start}
+							onChange={(e) => set({ start: e.target.value })}
+							aria-invalid={Boolean(errors.start)}
+						/>
+						<FieldDescription>A meal you pinned later pushes the fast back.</FieldDescription>
+						{errors.start && <FieldError>{errors.start}</FieldError>}
+					</Field>
+				</div>
+			) : (
+				<div className="grid gap-4 sm:grid-cols-2">
+					{typeSelect("rule-a", "a", l.a, d.type === "overlap-allow")}
+					{l.b && typeSelect("rule-b", "b", l.b, d.type === "overlap-allow", d.type === "container")}
+					{l.gap && (
+						<Field data-invalid={Boolean(errors.gapMin)}>
+							<FieldLabel htmlFor="rule-gap">{l.gap}</FieldLabel>
+							<Input
+								id="rule-gap"
+								type="number"
+								inputMode="numeric"
+								step={15}
+								min={0}
+								value={Number.isNaN(d.gapMin) ? "" : d.gapMin}
+								onChange={(e) => set({ gapMin: e.target.valueAsNumber })}
+								aria-invalid={Boolean(errors.gapMin)}
+							/>
+							{errors.gapMin && <FieldError>{errors.gapMin}</FieldError>}
+						</Field>
+					)}
+				</div>
+			)}
 
 			{d.type === "overlap-allow" && (
 				<label htmlFor="rule-full" className="flex items-center gap-3 text-sm font-medium">
@@ -311,7 +356,7 @@ export function RuleForm({
 				</div>
 			)}
 
-			{(d.type === "window" || d.type === "container") && (
+			{(d.type === "window" || d.type === "container" || d.type === "fast") && (
 				<div className="grid gap-4">
 					<fieldset>
 						<legend className="mb-2 text-sm font-medium">Days</legend>
@@ -335,29 +380,31 @@ export function RuleForm({
 						</div>
 						{errors.days && <FieldError>{errors.days}</FieldError>}
 					</fieldset>
-					<div className="grid grid-cols-2 gap-3 sm:max-w-sm">
-						<Field>
-							<FieldLabel htmlFor="rule-start">From</FieldLabel>
-							<Input
-								id="rule-start"
-								type="time"
-								step={900}
-								value={d.start}
-								onChange={(e) => set({ start: e.target.value })}
-							/>
-						</Field>
-						<Field data-invalid={Boolean(errors.end)}>
-							<FieldLabel htmlFor="rule-end">To</FieldLabel>
-							<Input
-								id="rule-end"
-								type="time"
-								step={900}
-								value={d.end}
-								onChange={(e) => set({ end: e.target.value })}
-							/>
-							{errors.end && <FieldError>{errors.end}</FieldError>}
-						</Field>
-					</div>
+					{d.type !== "fast" && (
+						<div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+							<Field>
+								<FieldLabel htmlFor="rule-start">From</FieldLabel>
+								<Input
+									id="rule-start"
+									type="time"
+									step={900}
+									value={d.start}
+									onChange={(e) => set({ start: e.target.value })}
+								/>
+							</Field>
+							<Field data-invalid={Boolean(errors.end)}>
+								<FieldLabel htmlFor="rule-end">To</FieldLabel>
+								<Input
+									id="rule-end"
+									type="time"
+									step={900}
+									value={d.end}
+									onChange={(e) => set({ end: e.target.value })}
+								/>
+								{errors.end && <FieldError>{errors.end}</FieldError>}
+							</Field>
+						</div>
+					)}
 					{d.type === "window" && (
 						<>
 							<label htmlFor="rule-hard" className="flex items-center gap-3 text-sm font-medium">

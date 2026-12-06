@@ -46,6 +46,7 @@ const EVENT_TYPE: BlockType = {
 	defaultDurationMin: 60,
 	notify: true,
 	notifyLeadMin: 10,
+	eating: false,
 	createdAt: "",
 	updatedAt: "",
 };
@@ -65,7 +66,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const fixable = clashes.data.filter((c) => c.fixable).length;
 	const now = useNow();
 	const { data: fastList } = useListFastsSuspense({ query: weekRange(first) });
-	const fasts = fastList.data.map((f) => ({ id: f.id, ...fastStrip(f, now) }));
+	const savedFasts = fastList.data.map((f) => ({ id: f.id, ...fastStrip(f, now) }));
 
 	// "Plan week": a preview is shown over the week until it is accepted or discarded (or the week changes).
 	const queryClient = useQueryClient();
@@ -87,8 +88,9 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/blocks" }] }),
 					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/rule-violations" }] }),
 					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/clashes" }] }),
+					queryClient.invalidateQueries({ queryKey: [{ url: "/v1/fasts" }] }),
 				]);
-				toast.success(`Plan saved: ${r.placed} blocks`);
+				toast.success(`Plan saved: ${r.placed} blocks${r.fasts ? `, ${r.fasts} fasts` : ""}`);
 			})
 			.catch((e) => {
 				toast.error(problemMessage(e, "Couldn't save the plan."));
@@ -98,6 +100,18 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const thisWeek = days.some((d) => isSameDay(d, today));
 	const replaced = new Set(plan?.removed ?? []);
 	const ghosts = (plan?.proposed ?? []).map((p) => ({ ...p, start: new Date(p.startsAt), end: new Date(p.endsAt) }));
+	// In a preview, fasts the plan replaces drop out and its new ones show dashed.
+	const fasts = plan
+		? [
+				...savedFasts.filter((f) => !plan.removedFasts.includes(f.id)),
+				...plan.proposedFasts.map((f) => ({
+					id: `ghost-${f.startsAt}`,
+					planned: { start: new Date(f.startsAt), end: new Date(f.endsAt) },
+					actual: null,
+					ghost: true,
+				})),
+			]
+		: savedFasts;
 	const busy = busyList.data
 		.filter((b) => !b.allDay)
 		.map((b) => ({ start: new Date(b.startsAt), end: new Date(b.endsAt), title: b.title }));
@@ -234,8 +248,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					>
 						<p className="mr-auto">
 							<b className="font-semibold">Preview{thisWeek && ` from ${format(today, "EEE HH:mm")}`}.</b>{" "}
-							{plan.proposed.length} blocks added, {plan.removed.length} replaced, {plan.unfit.length} didn't fit.
-							Nothing is saved yet.
+							{plan.proposed.length} blocks added, {plan.removed.length} replaced, {plan.unfit.length} didn't fit
+							{plan.proposedFasts.length > 0 && `, ${plan.proposedFasts.length} fasts planned`}. Nothing is saved yet.
 						</p>
 						<Button variant="ghost" onClick={() => setPlan(null)}>
 							Discard

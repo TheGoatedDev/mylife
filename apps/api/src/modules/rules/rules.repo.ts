@@ -20,6 +20,8 @@ export function typeIdsOf(p: RuleParams): string[] {
 			case "gap":
 			case "overlap-allow":
 				return [p.a, p.b];
+			case "fast":
+				return [];
 		}
 	})();
 	return [...new Set(ids.filter((id) => id !== BUSY))];

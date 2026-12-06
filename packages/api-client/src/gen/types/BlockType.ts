@@ -31,6 +31,7 @@ export type BlockType = {
    * @maximum 3000
    */
   kcalPerHour?: number | null;
+  eating: boolean;
   id: string;
   /**
    * @description

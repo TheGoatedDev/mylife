@@ -7,6 +7,7 @@ import { listBlockTypes } from "@/modules/block-types";
 import { listBlocks } from "@/modules/blocks";
 import { listBusy } from "@/modules/calendar-in";
 import { listEvents } from "@/modules/events";
+import { listFasts } from "@/modules/fasts";
 import { listRules } from "@/modules/rules";
 import { getOrCreateSettings } from "@/modules/settings";
 
@@ -29,10 +30,11 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 	const dates = weekDates(week);
 	const from = instantAt(week, 0, settings.timezone);
 	const to = instantAt(weekDates(dates[6] as string)[1] as string, 0, settings.timezone);
-	const [blocks, busy, events] = await Promise.all([
+	const [blocks, busy, events, fasts] = await Promise.all([
 		listBlocks(db, userId, from, to),
 		listBusy(db, userId, from, to),
 		listEvents(db, userId, from, to),
+		listFasts(db, userId, from, to),
 	]);
 
 	const busyTime = [
@@ -57,6 +59,19 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 		companions.some((x) => x.blockTypeId === b.blockTypeId && x.start.getTime() === Date.parse(b.startsAt));
 	const replaceable = mode === "clashes" ? future.filter((b) => clashing.has(b.id) || isCompanion(b)) : future;
 	const kept = blocks.filter((b) => !replaceable.includes(b));
+	// Planned fasts not started or edited are replanned with the rest; "clashes" leaves every fast alone.
+	const replaceableFasts =
+		mode === "rest" ? fasts.filter((f) => f.source === "solver" && !f.pinned && new Date(f.startsAt) >= now) : [];
+	const keptFasts = fasts
+		.filter((f) => !replaceableFasts.includes(f))
+		.map((f) => {
+			const start = new Date(f.startsAt);
+			// A running manual fast has no end yet: assume it runs to its goal.
+			const end = f.endsAt
+				? new Date(f.endsAt)
+				: new Date(Math.max(now.getTime(), start.getTime() + f.goalMin * 60_000));
+			return { start, end };
+		});
 	const result = solve({
 		weekDates: dates,
 		now,
@@ -72,7 +87,9 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 		})),
 		// shortcut: all-day busy (holidays, OOO) does not block time; revisit if plans land on days off.
 		busy: busyTime,
+		fixedFasts: keptFasts,
 	});
+	const newFasts = mode === "rest" ? result.fasts : [];
 
 	const name = new Map(types.map((t) => [t.id, t.name]));
 	const amount = new Map(rules.map((r) => [r.id, r.params.type === "quota" ? r.params.amount : 0]));
@@ -83,12 +100,23 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 		stacked: p.stacked,
 	}));
 	const removed = replaceable.map((b) => b.id);
+	const proposedFasts = newFasts.map((f) => ({
+		startsAt: f.start.toISOString(),
+		endsAt: f.end.toISOString(),
+		goalMin: f.goalMin,
+	}));
+	const removedFasts = replaceableFasts.map((f) => f.id);
 	const plan: Plan = {
 		week,
 		mode,
-		planHash: createHash("sha256").update(JSON.stringify({ mode, proposed, removed })).digest("hex").slice(0, 16),
+		planHash: createHash("sha256")
+			.update(JSON.stringify({ mode, proposed, removed, proposedFasts, removedFasts }))
+			.digest("hex")
+			.slice(0, 16),
 		proposed,
 		removed,
+		proposedFasts,
+		removedFasts,
 		unfit: result.unfit.map((u) => {
 			const of =
 				u.unit === "blocks"
@@ -112,6 +140,8 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 		"app.solver.removed_count": removed.length,
 		"app.solver.unfit_count": plan.unfit.length,
 		"app.solver.stacked_count": proposed.filter((p) => p.stacked).length,
+		"app.solver.fast_placed_count": newFasts.length,
+		"app.solver.fast_shifted_count": newFasts.filter((f) => f.shifted).length,
 		"app.solver.horizon_days": 7,
 		"app.solver.goal_count": rules.filter((r) => r.params.type === "quota").length,
 		"app.solver.container_count": rules.filter((r) => r.params.type === "container").length,
@@ -119,5 +149,5 @@ export async function computePlan(db: Db, userId: string, week: string, mode: Pl
 			rules.some((r) => r.params.type === "repeat-inside" && r.params.blockTypeId === p.blockTypeId),
 		).length,
 	});
-	return { plan, apply: { removeIds: removed, items: result.proposed } };
+	return { plan, apply: { removeIds: removed, items: result.proposed, removeFastIds: removedFasts, fasts: newFasts } };
 }

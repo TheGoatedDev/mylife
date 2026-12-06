@@ -84,6 +84,16 @@ export const ruleParamsSchema = z
 				message: "Pick a different block type",
 			})
 			.meta({ id: "RepeatInsideRule" }),
+		// "Plan week" puts a `hours`-long fast from `startBy` on `days` (later if a kept eating block is in the way),
+		// and keeps blocks of eating types out of it. Other blocks overlap a fast freely.
+		z
+			.object({
+				type: z.literal("fast"),
+				hours: z.number().int().min(12, "At least 12 hours").max(72, "72 hours at most"),
+				days: z.array(z.enum(weekdays)).min(1, "Pick at least one day"),
+				startBy: time,
+			})
+			.meta({ id: "FastRule" }),
 		// Blocks of `a` and `b` (or busy time) may overlap. Any other overlap is a warning.
 		// With `full`, only when the `a` block sits entirely inside the `b` block (Bike within Project work, not half over it).
 		z

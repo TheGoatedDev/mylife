@@ -27,7 +27,7 @@ export type GridProps = {
 	ghosts?: (Span & { blockTypeId: string; stacked: boolean })[];
 	replaced?: Set<string>;
 	/** Fasts as a thin strip on each day's left edge: plan faint, actual solid. */
-	fasts?: { id: string; planned: Span | null; actual: Span | null }[];
+	fasts?: { id: string; planned: Span | null; actual: Span | null; ghost?: boolean }[];
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
@@ -216,7 +216,7 @@ export function WeekGrid({
 								const span = f[part];
 								const place = span && placeInDay(span.start, span.end, day, grid);
 								if (!span || !place) return null;
-								const label = `Fast ${part === "planned" ? "planned" : "so far"} ${format(span.start, "EEE HH:mm")}–${format(span.end, "EEE HH:mm")}`;
+								const label = `${f.ghost ? "Plan adds fast" : `Fast ${part === "planned" ? "planned" : "so far"}`} ${format(span.start, "EEE HH:mm")}–${format(span.end, "EEE HH:mm")}`;
 								return (
 									<div
 										key={`fast-${f.id}-${part}`}
@@ -225,7 +225,11 @@ export function WeekGrid({
 										className={cn(
 											// Over blocks (their 6px text padding stays clear), under busy time, events and plan ghosts.
 											"absolute left-0 z-[4] w-[3px] rounded-full",
-											part === "planned" ? "bg-tide/35" : "bg-tide",
+											part === "actual"
+												? "bg-tide"
+												: f.ghost
+													? "z-10 bg-[repeating-linear-gradient(to_bottom,var(--tide)_0_6px,transparent_6px_10px)]"
+													: "bg-tide/35",
 										)}
 										style={{ top: place.top, height: place.height }}
 									>

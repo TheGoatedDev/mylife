@@ -21,6 +21,8 @@ export const blockTypeInputSchema = z
 		notifyLeadMin: z.number().int().min(0).max(120, "2 hours at most"),
 		/** Prefills the kcal earned when a block is marked done; null (or absent) earns nothing. */
 		kcalPerHour: z.number().int().min(1, "At least 1").max(3000, "3000 at most").nullable().optional(),
+		/** A meal: "Plan week" keeps blocks of eating types out of planned fasts. */
+		eating: z.boolean().optional(),
 	})
 	.meta({ id: "BlockTypeInput" });
 export type BlockTypeInput = z.infer<typeof blockTypeInputSchema>;
@@ -29,6 +31,6 @@ export const blockTypePatchSchema = blockTypeInputSchema.partial().meta({ id: "B
 export type BlockTypePatch = z.infer<typeof blockTypePatchSchema>;
 
 export const blockTypeSchema = blockTypeInputSchema
-	.extend({ id: z.string(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime() })
+	.extend({ eating: z.boolean(), id: z.string(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime() })
 	.meta({ id: "BlockType" });
 export type BlockType = z.infer<typeof blockTypeSchema>;

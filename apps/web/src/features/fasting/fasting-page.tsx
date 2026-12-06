@@ -1,4 +1,11 @@
-import { type Fast, useDeleteFast, useListFastsSuspense, useStartFast, useUpdateFast } from "@mylife/api-client";
+import {
+	type Fast,
+	useDeleteFast,
+	useListFastsSuspense,
+	useListRulesSuspense,
+	useStartFast,
+	useUpdateFast,
+} from "@mylife/api-client";
 import { DEFAULT_FAST_GOAL_MIN, FAST_PRESET_HOURS } from "@mylife/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -97,8 +104,10 @@ function RunningFast({ fast, now }: { fast: Fast; now: Date }) {
 function StartFast() {
 	const refresh = useRefreshFasts();
 	const start = useStartFast();
-	// shortcut: default is 16 h until the fast rule exists (slice 3 uses its hours).
-	const [goalMin, setGoalMin] = useState(DEFAULT_FAST_GOAL_MIN);
+	const { data: rules } = useListRulesSuspense();
+	const rule = rules.data.find((r) => r.params.type === "fast")?.params;
+	const [goalMin, setGoalMin] = useState(rule?.type === "fast" ? rule.hours * 60 : DEFAULT_FAST_GOAL_MIN);
+	const presets = [...new Set([goalMin / 60, ...FAST_PRESET_HOURS])].sort((a, b) => a - b);
 	return (
 		<section aria-labelledby="start-fast" className="grid gap-4 rounded-lg bg-card p-5">
 			<h2 id="start-fast" className="text-base font-semibold text-cream-100">
@@ -106,7 +115,7 @@ function StartFast() {
 			</h2>
 			<fieldset className="flex flex-wrap items-center gap-2">
 				<legend className="mb-2 text-sm text-muted-foreground">Goal</legend>
-				{FAST_PRESET_HOURS.map((h) => (
+				{presets.map((h) => (
 					<Button
 						key={h}
 						size="sm"

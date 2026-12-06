@@ -43,6 +43,9 @@ export interface EventFields {
 	"app.fast.id": string;
 	"app.fast.source": "manual" | "solver";
 	"app.fast.goal_min": number;
+	"app.solver.fast_placed_count": number;
+	/** Planned fasts started later than their start-by time because a kept eating block was in the way. */
+	"app.solver.fast_shifted_count": number;
 	// Calendar in (Proton busy feed)
 	"app.ics_in.event_count": number;
 	"app.ics_in.recurring_expanded_count": number;
@@ -73,7 +76,8 @@ export interface EventFields {
 		| "overlap-allow"
 		| "quota"
 		| "container"
-		| "repeat-inside";
+		| "repeat-inside"
+		| "fast";
 	"app.rules.violation_count": number;
 	"app.blocks.companion_count": number;
 	// Solver ("Plan week")

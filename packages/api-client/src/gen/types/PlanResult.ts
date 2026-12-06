@@ -6,4 +6,5 @@
 export type PlanResult = {
   placed: number;
   removed: number;
+  fasts: number;
 }

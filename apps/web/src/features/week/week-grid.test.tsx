@@ -10,6 +10,7 @@ const type: BlockType = {
 	defaultDurationMin: 60,
 	notify: true,
 	notifyLeadMin: 5,
+	eating: false,
 	createdAt: "",
 	updatedAt: "",
 };

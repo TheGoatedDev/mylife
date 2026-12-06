@@ -31,4 +31,5 @@ export type BlockTypeInput = {
    * @maximum 3000
    */
   kcalPerHour?: number | null;
+  eating?: boolean;
 }

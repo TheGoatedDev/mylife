@@ -15,6 +15,7 @@ export const emptyBlockType: BlockTypeInput = {
 	notify: true,
 	notifyLeadMin: 5,
 	kcalPerHour: null,
+	eating: false,
 };
 
 export function BlockTypeForm({
@@ -124,6 +125,26 @@ export function BlockTypeForm({
 							</p>
 							{fieldState.error && <FieldError errors={[fieldState.error]} />}
 						</Field>
+					)}
+				/>
+				<Controller
+					name="eating"
+					control={form.control}
+					render={({ field }) => (
+						<div className="grid content-start gap-1.5">
+							<label htmlFor="bt-eating" className="flex items-center gap-3 text-sm font-medium">
+								<Switch
+									id="bt-eating"
+									checked={field.value ?? false}
+									onCheckedChange={field.onChange}
+									aria-describedby="bt-eating-hint"
+								/>
+								Eating
+							</label>
+							<p id="bt-eating-hint" className="text-xs text-muted-foreground">
+								A meal: “Plan week” keeps it out of planned fasts.
+							</p>
+						</div>
 					)}
 				/>
 				<div className="grid gap-3">

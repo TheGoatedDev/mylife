@@ -9,11 +9,16 @@ export type SolveInput = {
 	timezone: string;
 	awake: Record<Weekday, { start: string; end: string }>;
 	rules: Rule[];
-	types: { id: string; defaultDurationMin: number }[];
+	/** `eating`: blocks of this type stay out of planned fasts. */
+	types: { id: string; defaultDurationMin: number; eating?: boolean }[];
 	/** Blocks that stay: pinned, or already started. They block time and count toward goals. */
 	fixed: Placed[];
 	busy: Span[];
+	/** Fasts that stay (pinned, or already started): no planned fast overlaps them, and eating blocks keep out. */
+	fixedFasts?: Span[];
 };
+/** A planned fast; `shifted` when a kept eating block pushed it past its start-by time. */
+export type ProposedFast = Span & { ruleId: string; goalMin: number; shifted: boolean };
 export type Proposed = Span & { blockTypeId: string; stacked: boolean };
 export type Unfit = {
 	ruleId: string;
@@ -45,8 +50,9 @@ const lessThan = (a: number[], b: number[]) => {
  * (unless the pair may overlap), honouring gap rules, with its follows/precedes companions fitting too.
  * Best = in a soft window, then stacked on an allowed partner, then the day with fewest of that type, then earliest.
  */
-export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[] } {
+export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]; fasts: ProposedFast[] } {
 	const { weekDates, now, timezone, awake, rules, types, fixed, busy } = input;
+	const eating = new Set(types.filter((t) => t.eating).map((t) => t.id));
 	const length = new Map(types.map((t) => [t.id, t.defaultDurationMin]));
 	const params = rules.map((r) => r.params);
 	/** May `item` overlap `other` (of type `otherType`)? A full-only allowance needs its `a` block inside its `b` block. */
@@ -80,6 +86,33 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 	const proposed: Proposed[] = [];
 	const unfit: Unfit[] = [];
 
+	// 1b. Fasts go in before goals, so meals plan around them. Only eating blocks care; everything else overlaps.
+	const fastSpans: Span[] = [...(input.fixedFasts ?? [])];
+	const fasts: ProposedFast[] = [];
+	for (const r of rules) {
+		const p = r.params;
+		if (p.type !== "fast") continue;
+		for (const date of weekDates) {
+			let start = instantAt(date, hm(p.startBy), timezone);
+			if (!p.days.includes(localDay(start, timezone).day)) continue;
+			const len = p.hours * 60 * MIN;
+			const mealIn = (from: Date) =>
+				fixed.find(
+					(b) => eating.has(b.blockTypeId) && overlaps(b, { start: from, end: new Date(from.getTime() + len) }),
+				);
+			let shifted = false;
+			// A kept meal in the way pushes the fast to start when it ends (each push moves later, so this ends).
+			for (let meal = mealIn(start); meal; meal = mealIn(start)) {
+				start = meal.end;
+				shifted = true;
+			}
+			const fast = { start, end: new Date(start.getTime() + len) };
+			if (start < now || fastSpans.some((f) => overlaps(f, fast))) continue;
+			fastSpans.push(fast);
+			fasts.push({ ...fast, ruleId: r.id, goalMin: p.hours * 60, shifted });
+		}
+	}
+
 	/** Can `item` go in, given everything placed so far plus `extra`? Returns whether it stacks. */
 	function fits(item: Item, extra: Item[]): { ok: boolean; stacked: boolean } {
 		const l = localDay(item.start, timezone);
@@ -90,6 +123,7 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 			return { ok: false, stacked: false };
 		if (windows(item.blockTypeId, true).some((w) => !inWindow(item, w))) return { ok: false, stacked: false };
 		if (busy.some((b) => overlaps(item, b) && !mayOverlap(item, b, BUSY))) return { ok: false, stacked: false };
+		if (eating.has(item.blockTypeId) && fastSpans.some((f) => overlaps(item, f))) return { ok: false, stacked: false };
 		let stacked = false;
 		for (const other of [...placed, ...extra]) {
 			if (overlaps(item, other)) {
@@ -190,7 +224,7 @@ export function solve(input: SolveInput): { proposed: Proposed[]; unfit: Unfit[]
 			}
 		}
 	}
-	return { proposed, unfit };
+	return { proposed, unfit, fasts };
 
 	function bestSlot(typeId: string, len: number, dates: string[]) {
 		const soft = windows(typeId, false);

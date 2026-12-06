@@ -28,6 +28,9 @@ describe("ruleText", () => {
 			),
 		).toBe("Workout only 07:00–20:00, Mon–Fri");
 		expect(ruleText({ type: "overlap-allow", a: "p", b: "busy" }, name)).toBe("Project work can overlap busy time");
+		expect(
+			ruleText({ type: "fast", hours: 16, days: ["mon", "tue", "wed", "thu", "fri"], startBy: "20:00" }, name),
+		).toBe("Fast 16 h from 20:00, Mon–Fri; meals stay outside it");
 		expect(ruleText({ type: "overlap-allow", a: "w", b: "p", full: true }, name)).toBe(
 			"Workout can run inside Project work (fully inside only)",
 		);

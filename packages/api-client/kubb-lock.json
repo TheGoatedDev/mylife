@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "0bd847c4aa8cd0c12931bdabe6a6700cf179cb85afc62f404bdf4517416463e7",
+      "hash": "f86892e3dd07915145f43bfe81febf3b1dc9429f190dce63452d750980c43551",
       "sources": [
         "openapi.json"
       ]
@@ -606,20 +606,20 @@
       "output": "23de004c6bc542a4b0226dbd83289c08afaf72f0da94f520764bfc6b3f962a28"
     },
     "src/gen/types/BlockType.ts": {
-      "source": "0765ce90bbce6ec372ba4fe3a1b3cf853f9b6b9e1372eaa4a34b6f61360cb78e",
-      "output": "99109df16f519c7f5d0a0a086bfa73cb0cabf57648a36d411a05d2af7e5f159a"
+      "source": "053a3594315973ecee7f2443c9f2c62926e93b41c0b189d2f5bc5e3a9bfd908c",
+      "output": "e3b1852a5b6c952f96f7ba0a43028d13894a7c2971a36cbe359d75f5b05173eb"
     },
     "src/gen/types/BlockTypeInput.ts": {
-      "source": "136a1273ed988282190a73aedee72494f93a88ff47f6dec9612ec59fdc5043c6",
-      "output": "43e85ba47fdd67f59b55fa95d48621a2a5cf61712b29b36acb33560bf2b7746d"
+      "source": "37af5d0c1ea184a41d1eab403820b5298b1b1b379877cbade05ce3dc174d885c",
+      "output": "452a2aae3d050bb6c49cba7e628c27db323035777f6714b0f132382c50fa82d7"
     },
     "src/gen/types/BlockTypeList.ts": {
       "source": "0b03c8c7b62301358cd6b9cce047c50b290a5e9b4317b1f47e95aaf21f6b4686",
       "output": "3a0419a44782393350e6e3bf227f2232ad28a9c8027418b3b510dc019126f345"
     },
     "src/gen/types/BlockTypePatch.ts": {
-      "source": "111a147a7f5a7a6440b342b3e629e8c8aceb668c3855e42526e89cd0d2c9e84e",
-      "output": "3b6a5a385897b44c607953ed53707d96f5c72c2ad268d59819c16565b5704aa4"
+      "source": "578ae3cead1ea28eea631dedd64d64385523a1ffc6748c6f9c856e133fbdac78",
+      "output": "ebc8e30e1ad7780c1911aaa1addf8d2401bd8ac6b53b10d7ba9c1f07803d08b3"
     },
     "src/gen/types/BusyEvent.ts": {
       "source": "97c9193dd2c2efd5e08cf212dab2e720f2e5ce194a3f505caec7f90583f3917e",
@@ -701,6 +701,10 @@
       "source": "e3f5695cf532328eb5b4372bb50a8684b160fb9a366bbd36290533ee58639be4",
       "output": "be1a554474927dc52ab7b03277ad4c953090431549beeab8de6cd8a21dda1aad"
     },
+    "src/gen/types/FastRule.ts": {
+      "source": "bbd2bce4ee709641cadfcc949b4060d7c8f94cb627db61567b8fbf8083926cb1",
+      "output": "8e124ee306c71714d3a35cc38fdea165b287427137210762494592ff33408e3f"
+    },
     "src/gen/types/FastStart.ts": {
       "source": "5966dcae37e2391564acc4fd78d295d3b05032ce7bdd9f0365be9633eae7365b",
       "output": "062f19ff0c77fbd302d1de3d8fb6c35be5ca1b564807c195b2594bce2a236aae"
@@ -730,8 +734,8 @@
       "output": "762797c7304ddda4e84ec1c3c067b32b233ae9c26d34e3cf431c09be4799684a"
     },
     "src/gen/types/Plan.ts": {
-      "source": "219bc17ebf86b7c6bfebd19ab09e6e90c7ac9379e53f31102b6e5e2c011f55c2",
-      "output": "753bc8d716839c1502ddc49b256bac2a91263c704f2ce4464225fa17b150d31f"
+      "source": "02fafc8af592640601272382405e0bf582f952831ea5900945606f6624076e1d",
+      "output": "8ad087c9e71e45b97fdbede35b38308e4e7aebbe33b0afa2d1b32f2aa35bc8a1"
     },
     "src/gen/types/PlanAccept.ts": {
       "source": "d53a0a4526c3e10d956876db9f1df41e81a3854335d24d22d3420558477e186a",
@@ -746,8 +750,8 @@
       "output": "aaa82242fc31695a983c56dcf45a7df3b9df4c382be4af3f696431eea2f45814"
     },
     "src/gen/types/PlanResult.ts": {
-      "source": "87009a9f12551d44822cea429b881c2aba8a142be1b417e5f67cbc5dbacc4fe3",
-      "output": "c696d96e8aef380dd7b2dde43668d9975a55e57652272b1544058651d9ea60a9"
+      "source": "34d6969e79931206fced177feb826d498382abd6de827db39ae506b2b62935ba",
+      "output": "c0d0ec6ccd619d9aa1cc1e47c57d450602fe7489f1746ef5621d1e264d03b538"
     },
     "src/gen/types/PrecedesRule.ts": {
       "source": "14a69772c9b30adeb89893d0b1d4d96ac8ce7075e88a4c28d502bff9c8fa67e6",
@@ -814,8 +818,8 @@
       "output": "1d7c3dbc9f1b3603c02df5a00f42f5a40d59355b26cfd133400017651ea441a8"
     },
     "src/gen/types/RuleParams.ts": {
-      "source": "67d8d236c594029ebe49c4c47fc10149cb86e0e3c6670d84d7ede2ac0416e63c",
-      "output": "0651e234dc5e5ef76ecf2a0cb91ebf337980e2c7aec17a7d429fe2b7de02c285"
+      "source": "b35063dbd7658d2cf4ca71cd954dd1376d0edbec338c9e2efe50c5188398c2b1",
+      "output": "ddcd4037862c6eb92e3fd1220467c5f499ee4b5b8a7eff6ed9f467fa86caa97f"
     },
     "src/gen/types/RuleViolation.ts": {
       "source": "ce64545c45c037ff64f124c741a3451448197f073fe314db224fbb1c6c7bf0fe",
@@ -834,8 +838,8 @@
       "output": "ffa54fc554f1a31532ce0e4e4cb84b4b5fcdeb6e1ef1373538474f44bb289877"
     },
     "src/gen/types/index.ts": {
-      "source": "b7391a1f65a13a224efbd0cd04a51cabd1fde899e8acde37fff1394736953212",
-      "output": "45c7f9bb290d78d187d161ee2884b38c3cd7b0d1624f7c090fea372fc882d31b"
+      "source": "94d7a274c25547085bbba86eadcd437aecd391f7b529c652636c30aa1db8412c",
+      "output": "4307bafc1e22121184bde344753ad03bd7966840c0a74d925a3ada3ed3062693"
     }
   }
 }

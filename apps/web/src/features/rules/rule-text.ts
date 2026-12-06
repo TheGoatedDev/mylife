@@ -33,6 +33,8 @@ export function ruleText(p: RuleParams, name: (id: string) => string) {
 		}
 		case "container":
 			return `${n(p.blockTypeId)} ${p.start}–${p.end}, ${daysText(p.days)}${p.cutBy.length ? `, split by ${p.cutBy.map(n).join(", ")}` : ""}`;
+		case "fast":
+			return `Fast ${p.hours} h from ${p.startBy}, ${daysText(p.days)}; meals stay outside it`;
 		case "repeat-inside":
 			return `${n(p.blockTypeId)} repeats inside ${n(p.containerTypeId)}: ${mins(p.lengthMin)} blocks, ${p.gapMin}–${p.gapMaxMin} min breaks${p.capMinPerDay ? `, at most ${mins(p.capMinPerDay)} a day` : ""}`;
 	}
