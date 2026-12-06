@@ -1,0 +1,242 @@
+import {
+	type Reward,
+	useCreateReward,
+	useDeleteRedemption,
+	useDeleteReward,
+	useGetKcalBalanceSuspense,
+	useGetRewardSettingsSuspense,
+	useListRedemptionsSuspense,
+	useListRewardsSuspense,
+	usePutRewardSettings,
+	useRedeemReward,
+	useUpdateReward,
+} from "@mylife/api-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { problemMessage } from "@/lib/problem";
+import { RewardForm } from "./reward-form";
+
+export const kcal = (n: number) => `${n.toLocaleString("en-GB")} kcal`;
+
+export function RewardsPage() {
+	const queryClient = useQueryClient();
+	const { data: balance } = useGetKcalBalanceSuspense();
+	const { data: menu } = useListRewardsSuspense();
+	const { data: history } = useListRedemptionsSuspense();
+	const [editing, setEditing] = useState<string | "new" | null>(null);
+	const [error, setError] = useState<string>();
+
+	// Balance, menu prices and history all move together; refetch everything after any change.
+	const refresh = () =>
+		Promise.all(
+			["/v1/rewards", "/v1/rewards/balance", "/v1/redemptions", "/v1/reward-settings"].map((url) =>
+				queryClient.invalidateQueries({ queryKey: [{ url }] }),
+			),
+		);
+	const create = useCreateReward();
+	const update = useUpdateReward();
+	const remove = useDeleteReward();
+	const redeem = useRedeemReward();
+	const refund = useDeleteRedemption();
+
+	const close = () => {
+		setEditing(null);
+		setError(undefined);
+	};
+	const undo = (id: string) =>
+		refund
+			.mutateAsync({ path: { id } })
+			.then(refresh)
+			.catch((e) => toast.error(problemMessage(e)));
+	const redeemOne = (r: Reward) =>
+		redeem
+			.mutateAsync({ path: { id: r.id } })
+			.then(async (red) => {
+				await refresh();
+				toast.success(`Enjoy your ${r.name}! −${kcal(red.price)}`, {
+					action: { label: "Undo", onClick: () => void undo(red.id) },
+				});
+			})
+			.catch((e) => toast.error(problemMessage(e)));
+
+	return (
+		<div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-6 md:px-6">
+			<header className="grid gap-4">
+				<h1 className="text-xl font-semibold tracking-tight text-cream-100">Rewards</h1>
+				<section aria-label="kcal balance" className="flex flex-wrap items-end gap-x-8 gap-y-3 rounded-lg bg-card p-5">
+					<div className="mr-auto">
+						<p className="text-sm text-muted-foreground">Balance</p>
+						<p className="text-3xl font-semibold tabular-nums text-cream-100" data-testid="kcal-balance">
+							{kcal(balance.balance)}
+						</p>
+						<p className="text-xs text-muted-foreground">
+							{kcal(balance.earned)} earned · {kcal(balance.spent)} spent
+						</p>
+					</div>
+					<MultiplierForm onSaved={refresh} />
+				</section>
+			</header>
+
+			<section aria-labelledby="menu-heading" className="grid gap-3">
+				<div className="flex items-center gap-3">
+					<h2 id="menu-heading" className="mr-auto text-base font-semibold text-cream-100">
+						Menu
+					</h2>
+					{editing !== "new" && (
+						<Button onClick={() => setEditing("new")}>
+							<Plus />
+							Add reward
+						</Button>
+					)}
+				</div>
+				{editing === "new" && (
+					<div className="rounded-lg bg-card p-5">
+						<RewardForm
+							submitLabel="Add reward"
+							serverError={error}
+							onCancel={close}
+							onSubmit={(body) =>
+								create
+									.mutateAsync({ body })
+									.then(refresh)
+									.then(close)
+									.catch((e) => setError(problemMessage(e)))
+							}
+						/>
+					</div>
+				)}
+				{menu.data.length === 0 && editing !== "new" && (
+					<p className="rounded-lg bg-card px-5 py-8 text-sm text-muted-foreground">
+						No rewards yet. Add a takeaway and the kcal its meal has.
+					</p>
+				)}
+				<ul className="grid gap-2">
+					{menu.data.map((r) =>
+						editing === r.id ? (
+							<li key={r.id} className="rounded-lg bg-card p-5">
+								<RewardForm
+									initial={{ name: r.name, kcal: r.kcal, url: r.url }}
+									submitLabel="Save"
+									serverError={error}
+									onCancel={close}
+									onSubmit={(body) =>
+										update
+											.mutateAsync({ path: { id: r.id }, body })
+											.then(refresh)
+											.then(close)
+											.catch((e) => setError(problemMessage(e)))
+									}
+								/>
+							</li>
+						) : (
+							<li key={r.id} className="flex items-center gap-3 rounded-lg bg-card px-4 py-3">
+								<div className="mr-auto min-w-0">
+									<p className="truncate font-semibold text-cream-100">{r.name}</p>
+									<p className="text-xs text-muted-foreground" id={`price-${r.id}`}>
+										{kcal(r.price)}
+										{r.price !== r.kcal && ` (meal ${kcal(r.kcal)})`}
+										{r.price > balance.balance && ` · ${kcal(r.price - balance.balance)} to go`}
+									</p>
+								</div>
+								<Button
+									disabled={r.price > balance.balance || redeem.isPending}
+									aria-describedby={`price-${r.id}`}
+									onClick={() => redeemOne(r)}
+								>
+									Redeem {r.name}
+								</Button>
+								<Button variant="ghost" size="icon-lg" aria-label={`Edit ${r.name}`} onClick={() => setEditing(r.id)}>
+									<Pencil />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-lg"
+									aria-label={`Delete ${r.name}`}
+									onClick={() =>
+										remove
+											.mutateAsync({ path: { id: r.id } })
+											.then(refresh)
+											.catch((e) => toast.error(problemMessage(e)))
+									}
+								>
+									<Trash2 />
+								</Button>
+							</li>
+						),
+					)}
+				</ul>
+			</section>
+
+			<section aria-labelledby="history-heading" className="grid gap-3">
+				<h2 id="history-heading" className="text-base font-semibold text-cream-100">
+					History
+				</h2>
+				{history.data.length === 0 ? (
+					<p className="text-sm text-muted-foreground">Nothing redeemed yet.</p>
+				) : (
+					<ul className="grid gap-1">
+						{history.data.map((h) => (
+							<li key={h.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm">
+								<span className="w-28 shrink-0 text-muted-foreground">
+									{format(new Date(h.createdAt), "EEE d MMM HH:mm")}
+								</span>
+								<span className="mr-auto truncate text-cream-100">{h.name}</span>
+								<span className="tabular-nums text-muted-foreground">−{kcal(h.price)}</span>
+								<Button
+									variant="ghost"
+									size="icon-lg"
+									aria-label={`Delete ${h.name} on ${format(new Date(h.createdAt), "EEE d MMM HH:mm")} and refund it`}
+									onClick={() => undo(h.id)}
+								>
+									<Undo2 />
+								</Button>
+							</li>
+						))}
+					</ul>
+				)}
+			</section>
+		</div>
+	);
+}
+
+function MultiplierForm({ onSaved }: { onSaved: () => Promise<unknown> }) {
+	const { data } = useGetRewardSettingsSuspense();
+	const save = usePutRewardSettings();
+	const [value, setValue] = useState(String(data.multiplier));
+	return (
+		<form
+			className="flex items-end gap-2"
+			onSubmit={(e) => {
+				e.preventDefault();
+				save
+					.mutateAsync({ body: { multiplier: Number(value) } })
+					.then(onSaved)
+					.then(() => toast.success("Menu repriced"))
+					.catch((err) => toast.error(problemMessage(err)));
+			}}
+		>
+			<label className="grid gap-1 text-sm text-muted-foreground" htmlFor="rw-multiplier">
+				Price multiplier
+				<Input
+					id="rw-multiplier"
+					type="number"
+					inputMode="decimal"
+					step={0.1}
+					min={0.1}
+					max={5}
+					className="w-24"
+					value={value}
+					onChange={(e) => setValue(e.target.value)}
+				/>
+			</label>
+			<Button type="submit" variant="secondary" disabled={save.isPending || Number(value) === data.multiplier}>
+				Save
+			</Button>
+		</form>
+	);
+}
