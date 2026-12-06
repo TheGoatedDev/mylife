@@ -31,12 +31,12 @@ export const goalHit = (f: Pick<Fast, "startsAt" | "endsAt" | "goalMin">, now: D
 /** The running fast, if any, from a list. */
 export const runningOf = (fasts: Fast[], now: Date) => fasts.find((f) => isRunning(f, now));
 
-/** Current time, ticking every `ms`. */
+/** Current time on every render; also re-renders every `ms` so running timers move. */
 export function useNow(ms = 30_000) {
-	const [now, setNow] = useState(() => new Date());
+	const [, setTick] = useState(0);
 	useEffect(() => {
-		const id = setInterval(() => setNow(new Date()), ms);
+		const id = setInterval(() => setTick((t) => t + 1), ms);
 		return () => clearInterval(id);
 	}, [ms]);
-	return now;
+	return new Date();
 }

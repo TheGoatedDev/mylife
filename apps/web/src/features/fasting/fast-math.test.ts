@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { elapsedMin, goalHit, hoursText, isRunning, plannedMin } from "./fast-math";
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { elapsedMin, goalHit, hoursText, isRunning, plannedMin, useNow } from "./fast-math";
 
 const now = new Date("2026-12-06T12:00:00Z");
 const fast = (startsAt: string, endsAt: string | null, goalMin = 960) => ({ startsAt, endsAt, goalMin });
@@ -25,5 +26,17 @@ describe("fast math", () => {
 		expect(plannedMin({ plannedStartsAt: null, plannedEndsAt: null })).toBeNull();
 		expect(goalHit(fast("2026-12-05T20:00:00Z", "2026-12-06T12:00:00Z"), now)).toBe(true);
 		expect(goalHit(fast("2026-12-05T20:00:00Z", "2026-12-06T10:00:00Z"), now)).toBe(false);
+	});
+});
+
+describe("useNow", () => {
+	it("is current on every render, not only on its ticks (a fast started a second ago must show)", () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		vi.setSystemTime(new Date("2026-12-06T12:00:00Z"));
+		const { result, rerender } = renderHook(() => useNow());
+		vi.setSystemTime(new Date("2026-12-06T12:00:10Z"));
+		rerender();
+		expect(result.current.toISOString()).toBe("2026-12-06T12:00:10.000Z");
+		vi.useRealTimers();
 	});
 });
