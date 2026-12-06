@@ -37,6 +37,8 @@ export interface EventFields {
 	"app.block.duration_min": number;
 	"app.block.count": number;
 	"app.blocks.range_days": number;
+	// One-off events (title is never recorded)
+	"app.event.id": string;
 	// Calendar in (Proton busy feed)
 	"app.ics_in.event_count": number;
 	"app.ics_in.recurring_expanded_count": number;

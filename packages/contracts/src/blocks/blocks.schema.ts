@@ -7,7 +7,7 @@ const onSlot = (iso: string) => {
 	const d = new Date(iso);
 	return d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0 && d.getUTCMinutes() % SLOT_MIN === 0;
 };
-const slotTime = z.iso.datetime().refine(onSlot, `Times snap to ${SLOT_MIN} minutes`);
+export const slotTime = z.iso.datetime().refine(onSlot, `Times snap to ${SLOT_MIN} minutes`);
 
 /** Checks a block's start/end pair; used by the create schema and by PATCH after merging. */
 export function blockSpanIssue(startsAt: string, endsAt: string): string | undefined {

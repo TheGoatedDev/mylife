@@ -1,6 +1,6 @@
 import type { Block, BlockType } from "@mylife/api-client";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { byStartThenLongest, stackLayout, WeekGrid } from "./week-grid";
 
 const type: BlockType = {
@@ -31,18 +31,58 @@ describe("WeekGrid", () => {
 				grid={{ startHour: 7, endHour: 23, hourPx: 44 }}
 				blocks={[block("tmp-123", 9), block("real", 12)]}
 				busy={[]}
+				events={[]}
 				warned={new Set()}
 				types={new Map([["t", type]])}
 				placeType={type}
 				onCreate={() => {}}
 				onChange={() => {}}
 				onOpen={() => {}}
+				onOpenEvent={() => {}}
 			/>,
 		);
 		const pending = screen.getByRole("button", { name: /^Workout 09:00–10:00/ }) as HTMLButtonElement;
 		expect(pending.disabled).toBe(true);
 		expect(pending.getAttribute("aria-label")).toMatch(/saving/);
 		expect((screen.getByRole("button", { name: /^Workout 12:00–13:00/ }) as HTMLButtonElement).disabled).toBe(false);
+	});
+});
+
+describe("WeekGrid events", () => {
+	it("opens an event on click and never starts drawing a block from it", () => {
+		const onOpenEvent = vi.fn();
+		const onCreate = vi.fn();
+		render(
+			<WeekGrid
+				days={Array.from({ length: 7 }, (_, i) => new Date(2027, 3, 12 + i))}
+				today={new Date(2027, 3, 12)}
+				grid={{ startHour: 7, endHour: 23, hourPx: 44 }}
+				blocks={[]}
+				busy={[]}
+				events={[
+					{
+						id: "e1",
+						title: "Dentist",
+						remind: true,
+						startsAt: new Date(2027, 3, 13, 14).toISOString(),
+						endsAt: new Date(2027, 3, 13, 15).toISOString(),
+					},
+				]}
+				warned={new Set()}
+				types={new Map([["t", type]])}
+				placeType={type}
+				onCreate={onCreate}
+				onChange={() => {}}
+				onOpen={() => {}}
+				onOpenEvent={onOpenEvent}
+			/>,
+		);
+		const ev = screen.getByRole("button", { name: /^Dentist 14:00–15:00, Tue 13, event/ });
+		fireEvent.pointerDown(ev, { button: 0 });
+		fireEvent.pointerUp(ev);
+		fireEvent.click(ev);
+		expect(onCreate).not.toHaveBeenCalled();
+		expect(onOpenEvent).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), ev);
 	});
 });
 
