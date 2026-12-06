@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/TheGoatedDev/mylife/compare/v1.3.0...v1.3.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **email:** render the redeem email under tsx in production ([f27cd57](https://github.com/TheGoatedDev/mylife/commit/f27cd577833fcecdbce716bc0437819d2ae4b7b2))
+
 ## [1.3.0](https://github.com/TheGoatedDev/mylife/compare/v1.2.0...v1.3.0) (2026-12-06)
 
 
