@@ -1,7 +1,7 @@
 import type { Block, BlockType } from "@mylife/api-client";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { byStartThenLongest, stackLayout, WeekGrid } from "./week-grid";
+import { columnLayout, WeekGrid } from "./week-grid";
 
 const type: BlockType = {
 	id: "t",
@@ -89,14 +89,23 @@ describe("WeekGrid events", () => {
 	});
 });
 
-describe("stackLayout", () => {
-	const s = (from: number, to: number) => ({ start: new Date(2027, 0, 4, from), end: new Date(2027, 0, 4, to) });
-	it("puts the longer block underneath when two start together, whatever order they arrive in", () => {
-		const pad = s(8, 9);
-		const work = s(8, 12);
-		const sorted = [pad, work].sort(byStartThenLongest);
-		expect(sorted).toEqual([work, pad]);
-		expect(stackLayout(sorted)).toEqual(["under", "stack"]);
+describe("columnLayout", () => {
+	const box = (key: string, top: number, bottom: number) => ({ key, top, height: bottom - top });
+	it("puts overlapping items side by side and leaves lone items full width", () => {
+		const out = columnLayout([box("pad", 0, 44), box("work", 0, 176), box("meet", 88, 132), box("gym", 200, 244)]);
+		expect(out.get("work")).toEqual({ col: 0, cols: 2 });
+		expect(out.get("pad")).toEqual({ col: 1, cols: 2 });
+		// The meeting reuses the pad's column once the pad has ended.
+		expect(out.get("meet")).toEqual({ col: 1, cols: 2 });
+		expect(out.get("gym")).toEqual({ col: 0, cols: 1 });
+	});
+	it("opens a third column when three items run at once", () => {
+		const out = columnLayout([box("a", 0, 100), box("b", 10, 100), box("c", 20, 100)]);
+		expect([...out.values()]).toEqual([
+			{ col: 0, cols: 3 },
+			{ col: 1, cols: 3 },
+			{ col: 2, cols: 3 },
+		]);
 	});
 });
 

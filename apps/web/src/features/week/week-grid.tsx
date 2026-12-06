@@ -61,13 +61,13 @@ export function WeekGrid({
 	onOpen,
 	onOpenEvent,
 }: GridProps) {
-	const cols = useRef<(HTMLElement | null)[]>([]);
+	const colEls = useRef<(HTMLElement | null)[]>([]);
 	const [drag, setDrag] = useState<Drag | null>(null);
 	const rows = grid.endHour - grid.startHour;
 
 	/** Day column and minute under the pointer. */
 	const hit = (e: PointerEvent) => {
-		const rects = cols.current.map((c) => c?.getBoundingClientRect());
+		const rects = colEls.current.map((c) => c?.getBoundingClientRect());
 		let day = rects.findIndex((r) => r && e.clientX >= r.left && e.clientX < r.right);
 		if (day < 0) day = e.clientX < (rects[0]?.left ?? 0) ? 0 : days.length - 1;
 		const rect = rects[day] as DOMRect;
@@ -116,7 +116,7 @@ export function WeekGrid({
 		setDrag(null);
 		const span = previewSpan(drag);
 		if (drag.mode === "create" && span) {
-			const col = cols.current[drag.day]?.getBoundingClientRect();
+			const col = colEls.current[drag.day]?.getBoundingClientRect();
 			const place = col && placeInDay(span.start, span.end, days[drag.day] as Date, grid);
 			onCreate(span, col && place ? new DOMRect(col.x, col.y + place.top, col.width, place.height) : new DOMRect());
 		}
@@ -167,12 +167,26 @@ export function WeekGrid({
 					.map((b) => ({ b, place: placeInDay(b.span.start, b.span.end, day, grid) }))
 					.filter((x): x is { b: (typeof shown)[number]; place: { top: number; height: number } } => Boolean(x.place))
 					.sort((x, y) => byStartThenLongest(x.b.span, y.b.span));
-				const stacked = stackLayout(inDay.map((x) => x.b.span));
+				const busyIn = busy.flatMap((s) => {
+					const place = placeInDay(s.start, s.end, day, grid);
+					return place ? [{ s, place }] : [];
+				});
+				const eventsIn = events.flatMap((ev) => {
+					const start = new Date(ev.startsAt);
+					const end = new Date(ev.endsAt);
+					const place = placeInDay(start, end, day, grid);
+					return place ? [{ ev, start, end, place }] : [];
+				});
+				const cols = columnLayout([
+					...inDay.map(({ b, place }) => ({ key: `b-${b.id}`, ...place })),
+					...busyIn.map(({ s, place }) => ({ key: `busy-${s.start.toISOString()}`, ...place })),
+					...eventsIn.map(({ ev, place }) => ({ key: `e-${ev.id}`, ...place })),
+				]);
 				return (
 					<section
 						key={formatISO(day)}
 						ref={(el) => {
-							cols.current[i] = el;
+							colEls.current[i] = el;
 						}}
 						data-day={i}
 						aria-label={format(day, "EEEE d MMMM")}
@@ -190,7 +204,7 @@ export function WeekGrid({
 								<div
 									key={`ghost-${g.blockTypeId}-${g.start.toISOString()}`}
 									className={cn(
-										"pointer-events-none absolute inset-x-0 z-10 overflow-hidden rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs leading-tight text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px] motion-safe:animate-in motion-safe:fade-in",
+										"pointer-events-none absolute right-0 left-[7px] z-10 overflow-hidden rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs leading-tight text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px] motion-safe:animate-in motion-safe:fade-in",
 										g.stacked && "left-[44%]",
 									)}
 									style={{ top: place.top, height: place.height - 2 }}
@@ -223,13 +237,13 @@ export function WeekGrid({
 										title={label}
 										data-fast={part}
 										className={cn(
-											// Over blocks (their 6px text padding stays clear), under busy time, events and plan ghosts.
-											"absolute left-0 z-[4] w-[3px] rounded-full",
+											// In its own gutter left of blocks, busy time and events (they start at FAST_GUTTER).
+											"absolute left-0 z-[4] w-[5px] rounded-full",
 											part === "actual"
-												? "bg-tide"
+												? "bg-tide shadow-[0_0_6px_var(--tide)]"
 												: f.ghost
 													? "z-10 bg-[repeating-linear-gradient(to_bottom,var(--tide)_0_6px,transparent_6px_10px)]"
-													: "bg-tide/35",
+													: "bg-tide/55",
 										)}
 										style={{ top: place.top, height: place.height }}
 									>
@@ -238,26 +252,28 @@ export function WeekGrid({
 								);
 							}),
 						)}
-						{busy.map((s) => {
-							const place = placeInDay(s.start, s.end, day, grid);
-							if (!place) return null;
+						{busyIn.map(({ s, place }) => {
 							const short = differenceInMinutes(s.end, s.start) <= 45;
 							return (
 								<div
 									key={`busy-${s.start.toISOString()}`}
 									className={cn(
 										// Above blocks so a meeting stays visible over Work; below plan ghosts (z-10).
-										"pointer-events-none absolute inset-x-0 z-[5] overflow-hidden rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 py-0.5 text-2xs leading-tight text-cream-400",
+										"pointer-events-none absolute z-[5] overflow-hidden rounded-sm bg-[repeating-linear-gradient(135deg,var(--night-600)_0_3px,var(--night-700)_3px_7px)] px-1.5 py-0.5 text-2xs leading-tight text-cream-400",
 										short && "flex items-baseline gap-1 pt-px pb-0",
 									)}
-									style={{ top: place.top, height: place.height - 2 }}
+									style={{
+										top: place.top,
+										height: place.height - 2,
+										...colStyle(cols.get(`busy-${s.start.toISOString()}`)),
+									}}
 								>
 									<strong className="block truncate font-semibold">{s.title ?? "Busy"}</strong>{" "}
 									<span className="block truncate">{short ? time(s.start) : `${time(s.start)}–${time(s.end)}`}</span>
 								</div>
 							);
 						})}
-						{inDay.map(({ b, place }, j) => {
+						{inDay.map(({ b, place }) => {
 							const type = types.get(b.blockTypeId);
 							const minutes = differenceInMinutes(b.span.end, b.span.start);
 							const size = minutes < 30 ? "bar" : minutes <= 45 ? "one" : minutes >= 90 ? "long" : "";
@@ -273,10 +289,8 @@ export function WeekGrid({
 									title={`${type?.name ?? "Block"} ${time(b.span.start)}–${time(b.span.end)}`}
 									onClick={(e) => e.detail === 0 && onOpen(b, e.currentTarget)}
 									className={cn(
-										"group absolute right-0 left-0 cursor-grab overflow-hidden rounded-sm px-1.5 py-0.5 text-left text-2xs leading-tight active:cursor-grabbing",
+										"group absolute cursor-grab overflow-hidden rounded-sm px-1.5 py-0.5 text-left text-2xs leading-tight active:cursor-grabbing",
 										type ? kindStyle[type.kind].fill : "bg-night-600 text-cream-200",
-										stacked[j] === "stack" && "left-[44%] shadow-[-3px_0_0_var(--background)]",
-										stacked[j] === "under" && "pr-[calc(56%+4px)]",
 										size === "bar" && "p-0",
 										size === "one" && "flex items-baseline gap-1",
 										isPending(b) && "cursor-progress opacity-70",
@@ -286,7 +300,7 @@ export function WeekGrid({
 											"bg-[repeating-linear-gradient(135deg,var(--night-600)_0_2px,var(--night-800)_2px_6px)] text-cream-400 line-through",
 										drag && drag.mode !== "create" && drag.id === b.id && "z-10 ring-2 ring-cream-100",
 									)}
-									style={{ top: place.top, height: place.height - 2 }}
+									style={{ top: place.top, height: place.height - 2, ...colStyle(cols.get(`b-${b.id}`)) }}
 								>
 									{size !== "bar" && (
 										<>
@@ -309,11 +323,7 @@ export function WeekGrid({
 								</button>
 							);
 						})}
-						{events.map((ev) => {
-							const start = new Date(ev.startsAt);
-							const end = new Date(ev.endsAt);
-							const place = placeInDay(start, end, day, grid);
-							if (!place) return null;
+						{eventsIn.map(({ ev, start, end, place }) => {
 							const short = differenceInMinutes(end, start) <= 45;
 							return (
 								<button
@@ -326,11 +336,11 @@ export function WeekGrid({
 									onClick={(e) => onOpenEvent(ev, e.currentTarget)}
 									className={cn(
 										// Over blocks and busy time: an event is the fixed point the week plans around.
-										"absolute inset-x-0 z-[6] cursor-pointer overflow-hidden rounded-sm border-l-[3px] border-cream-100 bg-night-800 px-1.5 py-0.5 text-left text-2xs leading-tight text-cream-100 outline-1 outline-cream-600 -outline-offset-1",
+										"absolute z-[6] cursor-pointer overflow-hidden rounded-sm border-l-[3px] border-cream-100 bg-night-800 px-1.5 py-0.5 text-left text-2xs leading-tight text-cream-100 outline-1 outline-cream-600 -outline-offset-1",
 										short && "flex items-baseline gap-1 pt-px pb-0",
 										isPending(ev) && "cursor-progress opacity-70",
 									)}
-									style={{ top: place.top, height: place.height - 2 }}
+									style={{ top: place.top, height: place.height - 2, ...colStyle(cols.get(`e-${ev.id}`)) }}
 								>
 									<strong className="block truncate font-semibold">
 										{ev.title}
@@ -366,7 +376,7 @@ function CreatePreview({ span, day, grid, type }: { span: Span; day: Date; grid:
 	if (!place) return null;
 	return (
 		<div
-			className="pointer-events-none absolute inset-x-0 rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px]"
+			className="pointer-events-none absolute right-0 left-[7px] rounded-sm bg-tide-soft px-1.5 py-0.5 text-2xs text-cream-100 outline-[1.5px] outline-tide outline-dashed -outline-offset-[1.5px]"
 			style={{ top: place.top, height: place.height - 2 }}
 		>
 			<strong className="block truncate font-semibold">{type.name}</strong>
@@ -379,15 +389,42 @@ function CreatePreview({ span, day, grid, type }: { span: Span; day: Date; grid:
 export const byStartThenLongest = (a: Span, b: Span) =>
 	a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime();
 
-/** A block that starts while an earlier one is still running sits on the right ("stack"); the earlier one makes room ("under"). */
-export function stackLayout(spans: Span[]): ("stack" | "under" | undefined)[] {
-	const out: ("stack" | "under" | undefined)[] = spans.map(() => undefined);
-	spans.forEach((s, i) => {
-		const base = spans.findIndex((o, j) => j < i && out[j] !== "stack" && o.start < s.end && o.end > s.start);
-		if (base >= 0) {
-			out[i] = "stack";
-			out[base] = "under";
-		}
-	});
+/** Left gutter (px) kept clear for the fast strip. */
+const FAST_GUTTER = 7;
+
+/** Horizontal position of an item in its column, inside the space right of the fast gutter. */
+const colStyle = (c: { col: number; cols: number } | undefined) => {
+	const { col, cols } = c ?? { col: 0, cols: 1 };
+	const gap = cols > 1 ? 2 : 0;
+	return {
+		left: `calc(${FAST_GUTTER}px + (100% - ${FAST_GUTTER}px) * ${col / cols})`,
+		width: `calc((100% - ${FAST_GUTTER}px) / ${cols} - ${gap}px)`,
+	};
+};
+
+/**
+ * Side-by-side columns for items that overlap in time (blocks, busy time, events).
+ * Each run of chained overlaps shares one column count; an item takes the first column free when it starts.
+ */
+export function columnLayout(items: { key: string; top: number; height: number }[]) {
+	const out = new Map<string, { col: number; cols: number }>();
+	const sorted = [...items].sort((a, b) => a.top - b.top || b.height - a.height);
+	let group: { key: string; col: number }[] = [];
+	let ends: number[] = [];
+	let groupEnd = Number.NEGATIVE_INFINITY;
+	const flush = () => {
+		for (const g of group) out.set(g.key, { col: g.col, cols: ends.length });
+		group = [];
+		ends = [];
+	};
+	for (const it of sorted) {
+		if (it.top >= groupEnd) flush();
+		let col = ends.findIndex((e) => e <= it.top);
+		if (col < 0) col = ends.length;
+		ends[col] = it.top + it.height;
+		group.push({ key: it.key, col });
+		groupEnd = Math.max(groupEnd, it.top + it.height);
+	}
+	flush();
 	return out;
 }
