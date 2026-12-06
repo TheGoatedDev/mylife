@@ -17,11 +17,14 @@ type BlockType = {
 };
 type Block = { id: string; blockTypeId: string; startsAt: string; endsAt: string; pinned: boolean; source: string };
 type Busy = { startsAt: string; endsAt: string; allDay: boolean };
+type Event = { id: string; title: string; startsAt: string; endsAt: string; remind: boolean };
+type Clash = { blockId: string; fixable: boolean; with: { kind: "event" | "busy"; title?: string } };
 type Violation = { message: string };
 type Rule = { id: string; params: Record<string, unknown> };
 type Settings = { timezone: string };
 type Plan = {
 	week: string;
+	mode: "rest" | "clashes";
 	planHash: string;
 	proposed: { blockTypeId: string; startsAt: string; endsAt: string; stacked: boolean }[];
 	removed: string[];
@@ -31,6 +34,12 @@ type Plan = {
 const DAY = 86_400_000;
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "HH:MM, 24-hour");
+const planMode = z
+	.enum(["rest", "clashes"])
+	.optional()
+	.describe(
+		'"rest" (default): replan every future planned block. "clashes": move only blocks over events or busy time',
+	);
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 // Rule fields that hold block type ids (the API's names); tools accept a type name in their place.
 const TYPE_FIELDS = ["blockTypeId", "followerTypeId", "precederTypeId", "a", "b", "containerTypeId"] as const;
@@ -109,7 +118,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"whats_next",
 		"mylife:read",
-		"The block happening now (if any) and the next few, in the owner's local time. Also gives today's date.",
+		"The blocks and events happening now (if any) and the next few, in the owner's local time. Also gives today's date.",
 		{
 			count: z.number().int().min(1).max(10).optional(),
 		},
@@ -118,14 +127,20 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 			const [list, zone] = await Promise.all([types(), tz()]);
 			const now = new Date();
 			const to = new Date(now.getTime() + 7 * DAY).toISOString();
-			const blocks = (
-				await api<{ data: Block[] }>("GET", `/v1/blocks?from=${new Date(now.getTime() - DAY).toISOString()}&to=${to}`)
-			).data;
-			const current = blocks.filter(
+			const q = `?from=${new Date(now.getTime() - DAY).toISOString()}&to=${to}`;
+			const [blocks, events] = await Promise.all([
+				api<{ data: Block[] }>("GET", `/v1/blocks${q}`).then((r) => r.data),
+				api<{ data: Event[] }>("GET", `/v1/events${q}`).then((r) => r.data),
+			]);
+			const items = [
+				...blocks.map((b) => ({ ...b, name: nameOf(list, b.blockTypeId) })),
+				...events.map((e) => ({ ...e, name: `${e.title} (event)` })),
+			].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+			const current = items.filter(
 				(b) => Date.parse(b.startsAt) <= now.getTime() && now.getTime() < Date.parse(b.endsAt),
 			);
-			const next = blocks.filter((b) => Date.parse(b.startsAt) > now.getTime()).slice(0, count);
-			const line = (b: Block) => `- ${nameOf(list, b.blockTypeId)} ${span(b, zone)} (id ${b.id})`;
+			const next = items.filter((b) => Date.parse(b.startsAt) > now.getTime()).slice(0, count);
+			const line = (b: (typeof items)[number]) => `- ${b.name} ${span(b, zone)} (id ${b.id})`;
 			return [
 				`Now: ${when(now.toISOString(), zone).label} (${zone})`,
 				current.length ? `Happening now:\n${current.map(line).join("\n")}` : "Nothing happening now.",
@@ -137,7 +152,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"get_week",
 		"mylife:read",
-		"Blocks, busy time (from Proton) and rule warnings for one week, by day.",
+		"Blocks, one-off events, busy time (from Proton), rule warnings and clashes for one week, by day.",
 		{
 			date: date.optional().describe("Any day in the week; default today"),
 		},
@@ -147,10 +162,12 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 			const monday = mondayOf(day ?? when(new Date().toISOString(), zone).date);
 			const { from, to } = weekRange(monday, zone);
 			const q = `?from=${from}&to=${to}`;
-			const [blocks, busy, warnings] = await Promise.all([
+			const [blocks, busy, events, warnings, clashes] = await Promise.all([
 				api<{ data: Block[] }>("GET", `/v1/blocks${q}`).then((r) => r.data),
 				api<{ data: Busy[] }>("GET", `/v1/busy-events${q}`).then((r) => r.data),
+				api<{ data: Event[] }>("GET", `/v1/events${q}`).then((r) => r.data),
 				api<{ data: Violation[] }>("GET", `/v1/rule-violations${q}`).then((r) => r.data),
+				api<{ data: Clash[] }>("GET", `/v1/clashes${q}`).then((r) => r.data),
 			]);
 			const lines = [`Week of ${monday} (${zone})`];
 			for (let i = 0; i < 7; i++) {
@@ -168,6 +185,12 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 							at: b.startsAt,
 							t: b.allDay ? "all day: busy" : `${when(b.startsAt, zone).hm}–${when(b.endsAt, zone).hm} busy`,
 						})),
+					...events
+						.filter((e) => when(e.startsAt, zone).date === d)
+						.map((e) => ({
+							at: e.startsAt,
+							t: `${when(e.startsAt, zone).hm}–${when(e.endsAt, zone).hm} ${e.title} (event, id ${e.id})`,
+						})),
 				].sort((a, b) => a.at.localeCompare(b.at));
 				const head = when(instantAt(d, 12 * 60, zone).toISOString(), zone);
 				lines.push(
@@ -176,6 +199,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 				);
 			}
 			if (warnings.length) lines.push("Warnings:", ...warnings.map((w) => `- ${w.message}`));
+			if (clashes.length) lines.push(...clashLines(clashes, blocks, list, zone));
 			return lines.join("\n");
 		},
 	);
@@ -219,17 +243,18 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	tool(
 		"plan_week",
 		"mylife:read",
-		"Preview the planner's proposal for a week. Changes nothing; pass its planHash to accept_plan.",
+		"Preview the planner's proposal for a week (this week: from now on). Changes nothing; pass its planHash and mode to accept_plan.",
 		{
 			date: date.optional().describe("Any day in the week; default today"),
+			mode: planMode,
 		},
 		read,
-		async ({ date: day }) => {
+		async ({ date: day, mode = "rest" }) => {
 			const [list, zone] = await Promise.all([types(), tz()]);
 			const week = mondayOf(day ?? when(new Date().toISOString(), zone).date);
-			const p = await api<Plan>("POST", "/v1/plans/preview", { week });
+			const p = await api<Plan>("POST", "/v1/plans/preview", { week, mode });
 			return [
-				`Proposal for the week of ${p.week}: ${p.proposed.length} blocks, ${p.removed.length} planned blocks replaced.`,
+				`Proposal (${p.mode}) for the week of ${p.week}: ${p.proposed.length} blocks, ${p.removed.length} planned blocks replaced.`,
 				...p.proposed.map((b) => `- ${nameOf(list, b.blockTypeId)} ${span(b, zone)}${b.stacked ? " (stacked)" : ""}`),
 				...(p.unfit.length ? ["Didn't fit:", ...p.unfit.map((u) => `- ${u.message}`)] : []),
 				`planHash: ${p.planHash}`,
@@ -278,15 +303,7 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 		{ idempotentHint: true },
 		async (a) => {
 			const [list, zone] = await Promise.all([types(), tz()]);
-			const now = new Date();
-			const all = (
-				await api<{ data: Block[] }>(
-					"GET",
-					`/v1/blocks?from=${new Date(now.getTime() - 60 * DAY).toISOString()}&to=${new Date(now.getTime() + 120 * DAY).toISOString()}`,
-				)
-			).data;
-			const b = all.find((x) => x.id === a.id);
-			if (!b) throw new Error(`No block ${a.id} within 60 days back or 120 ahead`);
+			const b = await api<Block>("GET", `/v1/blocks/${a.id}`);
 			const was = when(b.startsAt, zone);
 			const [h, m] = (a.start ?? was.hm).split(":").map(Number) as [number, number];
 			const startsAt = instantAt(a.date ?? was.date, h * 60 + m, zone);
@@ -319,14 +336,82 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 		{
 			date: date.describe("Any day in the week given to plan_week"),
 			planHash: z.string(),
+			mode: planMode.describe("The mode given to plan_week"),
 		},
 		{ destructiveHint: true },
-		async ({ date: day, planHash }) => {
+		async ({ date: day, planHash, mode = "rest" }) => {
 			const r = await api<{ placed: number; removed: number }>("POST", "/v1/plans/accept", {
 				week: mondayOf(day),
+				mode,
 				planHash,
 			});
 			return `Plan accepted: ${r.placed} blocks placed, ${r.removed} replaced.`;
+		},
+	);
+
+	tool(
+		"add_event",
+		"mylife:write",
+		'Add a one-off event ("Dentist"): fixed busy time the planner works around. No block type, no rules. Returns blocks it clashes with.',
+		{
+			title: z.string().min(1).max(80),
+			date,
+			start: time,
+			minutes: z.number().int().min(15).max(1440).optional().describe("Length; default 60"),
+			remind: z.boolean().optional().describe("Push 10 minutes before; default true"),
+		},
+		{},
+		async (a) => {
+			const [list, zone] = await Promise.all([types(), tz()]);
+			const [h, m] = a.start.split(":").map(Number) as [number, number];
+			const startsAt = instantAt(a.date, h * 60 + m, zone);
+			const e = await api<Event>("POST", "/v1/events", {
+				title: a.title,
+				remind: a.remind ?? true,
+				startsAt: startsAt.toISOString(),
+				endsAt: new Date(startsAt.getTime() + (a.minutes ?? 60) * 60_000).toISOString(),
+			});
+			return `Added event ${e.title} ${span(e, zone)} (id ${e.id}).${await clashNote(e, list, zone)}`;
+		},
+	);
+	tool(
+		"move_event",
+		"mylife:write",
+		"Rename, move or resize an event, or turn its reminder on or off. Unset fields stay as they are.",
+		{
+			id: z.string(),
+			title: z.string().min(1).max(80).optional(),
+			date: date.optional(),
+			start: time.optional(),
+			minutes: z.number().int().min(15).max(1440).optional(),
+			remind: z.boolean().optional(),
+		},
+		{ idempotentHint: true },
+		async (a) => {
+			const [list, zone] = await Promise.all([types(), tz()]);
+			const e = await api<Event>("GET", `/v1/events/${a.id}`);
+			const was = when(e.startsAt, zone);
+			const [h, m] = (a.start ?? was.hm).split(":").map(Number) as [number, number];
+			const startsAt = instantAt(a.date ?? was.date, h * 60 + m, zone);
+			const len = a.minutes ?? (Date.parse(e.endsAt) - Date.parse(e.startsAt)) / 60_000;
+			const moved = await api<Event>("PATCH", `/v1/events/${a.id}`, {
+				...(a.title && { title: a.title }),
+				...(a.remind !== undefined && { remind: a.remind }),
+				startsAt: startsAt.toISOString(),
+				endsAt: new Date(startsAt.getTime() + len * 60_000).toISOString(),
+			});
+			return `Event ${moved.title} now ${span(moved, zone)}${moved.remind ? "" : " (no reminder)"}.${await clashNote(moved, list, zone)}`;
+		},
+	);
+	tool(
+		"delete_event",
+		"mylife:write",
+		"Remove a one-off event.",
+		{ id: z.string() },
+		{ destructiveHint: true, idempotentHint: true },
+		async ({ id }) => {
+			await api("DELETE", `/v1/events/${id}`);
+			return `Deleted event ${id}.`;
 		},
 	);
 
@@ -469,6 +554,32 @@ export function registerTools(server: McpServer, api: Api, scopes: ReadonlySet<M
 	);
 
 	/** Companions and warnings on the day of `b`, after a change. */
+	function clashLines(clashes: Clash[], blocks: Block[], list: BlockType[], zone: string) {
+		const byId = new Map(blocks.map((b) => [b.id, b]));
+		const fixable = clashes.some((c) => c.fixable);
+		return [
+			`Clashes${fixable ? ' (plan_week with mode "clashes" moves the planned ones)' : ""}:`,
+			...clashes.map((c) => {
+				const b = byId.get(c.blockId);
+				const what = b ? `${nameOf(list, b.blockTypeId)} ${span(b, zone)}` : c.blockId;
+				return `- ${what} overlaps ${c.with.title ?? "busy time"}${c.fixable ? " (planned, can move)" : " (placed by hand)"}`;
+			}),
+		];
+	}
+
+	/** Blocks on the event's day that it now clashes with, as a note for the reply. */
+	async function clashNote(e: Event, list: BlockType[], zone: string) {
+		const d = when(e.startsAt, zone).date;
+		const from = instantAt(d, 0, zone).toISOString();
+		const to = new Date(Date.parse(from) + DAY).toISOString();
+		const [blocks, clashes] = await Promise.all([
+			api<{ data: Block[] }>("GET", `/v1/blocks?from=${from}&to=${to}`).then((r) => r.data),
+			api<{ data: Clash[] }>("GET", `/v1/clashes?from=${from}&to=${to}`).then((r) => r.data),
+		]);
+		const mine = clashes.filter((c) => c.with.title === e.title);
+		return mine.length ? `\n${clashLines(mine, blocks, list, zone).join("\n")}` : "";
+	}
+
 	async function around(b: Block, list: BlockType[], zone: string) {
 		const d = when(b.startsAt, zone).date;
 		const from = instantAt(d, 0, zone).toISOString();

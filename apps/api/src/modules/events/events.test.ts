@@ -27,6 +27,8 @@ describe("events", () => {
 		expect((await (await ctx.owner.get(range)).json()).data).toEqual([created]);
 		expect((await (await ctx.other.get(range)).json()).data).toEqual([]);
 		expect((await ctx.other.patch(`/v1/events/${created.id}`, { title: "Mine" })).status).toBe(404);
+		expect(await (await ctx.owner.get(`/v1/events/${created.id}`)).json()).toEqual(created);
+		expect((await ctx.other.get(`/v1/events/${created.id}`)).status).toBe(404);
 
 		const moved = await ctx.owner.patch(`/v1/events/${created.id}`, {
 			startsAt: at(8, "15:00"),

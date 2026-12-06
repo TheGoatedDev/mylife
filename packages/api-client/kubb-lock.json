@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "b815f0d186e265e1fb82866525e3e6905eb75402b35a89e63a9f9ba8ad851567",
+      "hash": "6aa3b2efa9f2b73cc668ebe17768bca6f30f400b954778e30b776faccd25fa0e",
       "sources": [
         "openapi.json"
       ]
@@ -113,6 +113,10 @@
       "source": "852a2d1d51abc038f5317bba0137ac2394b34aa02c23884b04c9c424802639d5",
       "output": "1fba96725d89efc380f010eee184bbeddfd0949299175565a2527e04317e7d0b"
     },
+    "src/gen/clients/getBlock.ts": {
+      "source": "0076f0d7fec9f649d17733eab1bb4d1682d114f8c444364783c9a4c745c23915",
+      "output": "ac5edd3eaf84d3a74e21bac157e873267dff09818ebe985a86a5967f92b227ff"
+    },
     "src/gen/clients/getCalendarFeed.ts": {
       "source": "172d2d47eb2f8c3bed4f3551c3f8bbd61b591381fb8daab1e72a5b1c7d20b91a",
       "output": "f32f5d58e918512da630faefa637ea46193fcd244c80a6ca99e57ba459210fbd"
@@ -120,6 +124,10 @@
     "src/gen/clients/getCalendarOut.ts": {
       "source": "339cde5f1bc6d372f84c6f1f839bee9b49e2e7f43bb143d7fb01ac1412bfd3a3",
       "output": "69c013b1d11c7a288ce97233a418d1340ec17492711f30ef71e309e7352dc7c5"
+    },
+    "src/gen/clients/getEvent.ts": {
+      "source": "984ca3fa1149bdae0cc496123732ff23e94e10d6ce895cde760888680a382f0e",
+      "output": "3157dbe9f2db4916b4b0bc2ec21dfdd61d7eabea31413b88cbb8cc1f5ec5e7f2"
     },
     "src/gen/clients/getPushConfig.ts": {
       "source": "f3feec57669276a00c332f39bd7338912018da9aa92efcd428159938d2a0c532",
@@ -130,8 +138,8 @@
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "3cf9fcf0133b3d99b241aab87d28234b976e903aebf686dbf1864ec68c8a3ad1",
-      "output": "abc373cc2fd8b828898176fc2bb4fe0fc4f252eb82f3dd07c17460f1301b903e"
+      "source": "3e63e056a67c77b584839eca28ff7f97d2c96fca0081c2d0c0929674fb934a17",
+      "output": "98d2dbfe5cb9aa8e2a066fb025414f0d723b73fd926ac4fbf66b1a3930e9aaec"
     },
     "src/gen/clients/listBlockTypes.ts": {
       "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
@@ -202,8 +210,8 @@
       "output": "f0c787ba30d6ceb6515ae502138ab4a02172515e8c56167441430a1f85807a5f"
     },
     "src/gen/hooks/index.ts": {
-      "source": "eea11be294750259b7e37429c8b0bd0caeaf4d902cc823a3982d68a15c2c7aed",
-      "output": "5eaf079eb09e928b88f86224cd396a7c63cd26a82cf99610a46050c229cdf4a6"
+      "source": "19d6242cd46f4d388a63623458f38aa82b34bf30eaf868b14587ece367d0e3de",
+      "output": "55d48355baeae1700b13453cd818e6f3b41262ba6477238a5f27cddbda4a78fd"
     },
     "src/gen/hooks/useAcceptPlan.ts": {
       "source": "9e95acc1aed7e319261aad66bc48f5aff6a6a413fc18f6a4d02e88fe2958e7b8",
@@ -261,6 +269,14 @@
       "source": "f30a416c697c46d03e0dab1309d92640a85e3520859ecbc94d151d547dbe2df5",
       "output": "65f5ca23e7a64f86faa09424b7b7b65ced9fb2def4c69188b81bee91af3a7c52"
     },
+    "src/gen/hooks/useGetBlock.ts": {
+      "source": "840d78f8f76743c6f3876670c35a1ed48cbe1d86b3c526852a515779966a46ba",
+      "output": "8bad837dcfec097507750cdeed7dd2dbda5858469009693c9a57da2381a51631"
+    },
+    "src/gen/hooks/useGetBlockSuspense.ts": {
+      "source": "a0f86d0aefaa62810fe47b87aa4646b878c29e724a9afb56cdadd9cc85810cf7",
+      "output": "59d853c5914e411d4d7040bf525e1bbf4023963cdd1bce8765b13f48afa659bb"
+    },
     "src/gen/hooks/useGetCalendarFeed.ts": {
       "source": "5aaf2427900a83a347300a652dd582d31c2b213ce1360525be648cf936a298a1",
       "output": "b5a286f23c91a2540802338ab04d9939392a7c683693905819317ff91679baab"
@@ -276,6 +292,14 @@
     "src/gen/hooks/useGetCalendarOutSuspense.ts": {
       "source": "e1e18af62bf0db1630e7f484506efdfbfc55be86c5193b9c598886de6cebbbb2",
       "output": "683ac46ffc52aee506e2e97b552952f9ce54e0ba42623bbee887a4a6f334aae6"
+    },
+    "src/gen/hooks/useGetEvent.ts": {
+      "source": "e946bf2e8e584e98c21ffce7b16f4370cf30148164a0545195f5f09813897344",
+      "output": "14032d68f202b02ae94b5661b07d6aad67e846ca749e58a515b518a479689240"
+    },
+    "src/gen/hooks/useGetEventSuspense.ts": {
+      "source": "e8dadfd5868b6748df61445ed06f0a74f6019fe2a4c0aad6863ab273d0f40c02",
+      "output": "36530515849c7b1593d53d34e1d33d4a498c4a3f18befb5f1a4cb6d8fe8cf96d"
     },
     "src/gen/hooks/useGetPushConfig.ts": {
       "source": "4dca6d1d7fa50d59e390a3ee40e67cfbff587933d7a657c33d7f859bc269643e",
