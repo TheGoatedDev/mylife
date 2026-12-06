@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.0](https://github.com/TheGoatedDev/mylife/compare/v1.1.1...v1.2.0) (2026-12-06)
+
+
+### Features
+
+* connect any calendar, several at once, with event titles ([e51e85f](https://github.com/TheGoatedDev/mylife/commit/e51e85f8d0d2527d3bc87e9890d9b1cc7779cff5))
+* fix clashes with events and busy time mid-week ([a68c8c4](https://github.com/TheGoatedDev/mylife/commit/a68c8c4bcbf062e0bb0a348e5e95dd450a8200b0))
+* **mcp:** event tools, clashes in get_week, clash-only planning ([18c974c](https://github.com/TheGoatedDev/mylife/commit/18c974c62e69d03970c96e54d22a5d8ab1478213))
+* one-off events on the week grid ([2ccaa57](https://github.com/TheGoatedDev/mylife/commit/2ccaa577245b966bf87d17f8d5db7abc71970462))
+* plan around events and plan the rest of this week ([0d3c6de](https://github.com/TheGoatedDev/mylife/commit/0d3c6de0ffa767ba90fb0198248c98b15212180b))
+* remind before events and publish them in the calendar feed ([9d1ac19](https://github.com/TheGoatedDev/mylife/commit/9d1ac19c6cb12c276a726bb06c37f7b1f2fff7df))
+* **telemetry:** count event reminders in the reminder cron event ([4d974ef](https://github.com/TheGoatedDev/mylife/commit/4d974ef9b62509d1cbfed3864ec40cca326732ce))
+
+
+### Bug Fixes
+
+* **web:** say 1 busy time, not 1 busy times ([9425326](https://github.com/TheGoatedDev/mylife/commit/94253267e79d097e8cabe17538d5cd4c81dab68f))
+
 ## [1.1.1](https://github.com/TheGoatedDev/mylife/compare/v1.1.0...v1.1.1) (2026-12-06)
 
 
