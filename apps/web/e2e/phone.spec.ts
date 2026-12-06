@@ -55,9 +55,18 @@ test("a fast's history row keeps its actions on one line on the phone", async ({
 	await request.delete(`/v1/fasts/${fast.id}`);
 });
 
-test("the nav with seven items fits a 360 px phone", async ({ page }) => {
+test("the phone nav sits behind a … menu that navigates and closes", async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 780 });
-	await page.goto("/fasting");
-	await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+	await page.goto("/");
+	const nav = page.getByRole("navigation", { name: "Main" });
+	await expect(nav.getByRole("link", { name: "Fasting" })).toHaveCount(0);
+	await nav.getByRole("button", { name: "Menu" }).click();
+	const menu = page.getByRole("dialog");
+	await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
+	const { expectNoAxeViolations } = await import("./axe");
+	await expectNoAxeViolations(page, "phone menu open");
+	await menu.getByRole("link", { name: "Fasting" }).click();
+	await expect(page.getByRole("heading", { name: "Fasting", level: 1 })).toBeVisible();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
