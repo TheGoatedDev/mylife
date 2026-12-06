@@ -100,7 +100,8 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 		busyList.data.some((b) => b.allDay && b.startsAt.slice(0, 10) <= iso(d) && iso(d) < b.endsAt.slice(0, 10));
 	const types = new Map(typeList.data.map((t) => [t.id, t]));
 	const [placeTypeId, setPlaceTypeId] = useState<string>();
-	const placeType = placeTypeId === EVENT_TYPE.id ? EVENT_TYPE : (types.get(placeTypeId ?? "") ?? typeList.data[0]);
+	// Defaults to a one-off event; with no block types yet the toolbar shows the "make one" hint instead.
+	const placeType = typeList.data.length ? (types.get(placeTypeId ?? "") ?? EVENT_TYPE) : undefined;
 	const [editing, setEditing] = useState<Editing | null>(null);
 
 	const { start, end } = gridRange(settings.awakeHours);
