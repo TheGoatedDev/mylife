@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/TheGoatedDev/mylife/compare/v1.2.0...v1.3.0) (2026-12-06)
+
+
+### Features
+
+* email redeems through Resend, cc'ing a saved list ([19fd100](https://github.com/TheGoatedDev/mylife/commit/19fd10039e16ac936a273a12afda375c92826fa2))
+* fill a reward's kcal from its menu link ([1a7e717](https://github.com/TheGoatedDev/mylife/commit/1a7e717ec9b370967d8c282e3b8e79a0422776d8))
+* mark started blocks done to earn kcal ([943ca19](https://github.com/TheGoatedDev/mylife/commit/943ca19b86c128ad91b259df83ed8ca0fe7b5dfb))
+* **mcp:** complete workouts and redeem rewards from Claude ([6c6877d](https://github.com/TheGoatedDev/mylife/commit/6c6877ddb2146b63b0c7436bac9833b2d138be6f))
+* rewards page to spend earned kcal on takeaways ([cf57780](https://github.com/TheGoatedDev/mylife/commit/cf5778069c7b36975cc472225a819c712da8c557))
+
+
+### Bug Fixes
+
+* **web:** icon-only sign out on phones so six nav links fit ([29dda1e](https://github.com/TheGoatedDev/mylife/commit/29dda1ebe920b962c77cb0585575b53545426933))
+* **web:** keep rewards sections compact on tall screens ([5d4ba95](https://github.com/TheGoatedDev/mylife/commit/5d4ba958ed7026408906ba6d12801dd86a41d6ec))
+* **web:** rewards page fits a phone without sideways scroll ([947442b](https://github.com/TheGoatedDev/mylife/commit/947442b5fcfe893400b71e0870b40dae8b63874d))
+
 ## [1.2.0](https://github.com/TheGoatedDev/mylife/compare/v1.1.1...v1.2.0) (2026-12-06)
 
 
