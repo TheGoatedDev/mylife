@@ -17,6 +17,14 @@ test("start a fast, see it on the week, refuse a reversed edit, end it", async (
 	await expect(current.getByRole("progressbar", { name: "Fast progress" })).toBeVisible();
 	await expectNoAxeViolations(page, "fasting, running");
 
+	// Forgot to tap Start: move the running fast's start back.
+	await current.getByRole("button", { name: "Edit start" }).click();
+	const ago = new Date(Date.now() - 15 * 3_600_000);
+	const local = new Date(ago.getTime() - ago.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+	await current.getByLabel("Start").fill(local);
+	await current.getByRole("button", { name: "Save" }).click();
+	await expect(current.getByTestId("fast-elapsed")).toHaveText(/^15 h/);
+
 	// Week view shows a chip for the running fast.
 	await page.goto("/");
 	await expect(page.getByRole("status").filter({ hasText: "Fasting" }).first()).toBeVisible();

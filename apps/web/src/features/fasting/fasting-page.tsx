@@ -66,6 +66,7 @@ export function useEndFast() {
 
 function RunningFast({ fast, now }: { fast: Fast; now: Date }) {
 	const end = useEndFast();
+	const [editing, setEditing] = useState(false);
 	const done = elapsedMin(fast, now);
 	const pct = Math.min(100, Math.round((done / fast.goalMin) * 100));
 	return (
@@ -83,10 +84,17 @@ function RunningFast({ fast, now }: { fast: Fast; now: Date }) {
 						{fast.endsAt && ` · ends ${format(new Date(fast.endsAt), "EEE HH:mm")}`}
 					</p>
 				</div>
-				<Button variant={fast.source === "solver" ? "outline" : "default"} onClick={() => end(fast)}>
-					{fast.source === "solver" ? "Broke fast" : "End fast"}
-				</Button>
+				<div className="flex gap-2">
+					<Button variant="ghost" onClick={() => setEditing(true)} disabled={editing}>
+						<Pencil />
+						Edit start
+					</Button>
+					<Button variant={fast.source === "solver" ? "outline" : "default"} onClick={() => end(fast)}>
+						{fast.source === "solver" ? "Broke fast" : "End fast"}
+					</Button>
+				</div>
 			</div>
+			{editing && <FastTimesForm fast={fast} onDone={() => setEditing(false)} />}
 			<div
 				role="progressbar"
 				aria-label="Fast progress"
@@ -145,63 +153,68 @@ function StartFast() {
 
 const local = (iso: string | null) => (iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "");
 
-function HistoryRow({ fast, now }: { fast: Fast; now: Date }) {
+/** Start and end of a fast; an empty end leaves a running fast running. */
+function FastTimesForm({ fast, onDone }: { fast: Fast; onDone: () => void }) {
 	const refresh = useRefreshFasts();
 	const update = useUpdateFast();
-	const remove = useDeleteFast();
-	const [editing, setEditing] = useState(false);
 	const [start, setStart] = useState(local(fast.startsAt));
 	const [end, setEnd] = useState(local(fast.endsAt));
 	const [error, setError] = useState<string>();
+	return (
+		<div className="grid gap-3">
+			<form
+				className="flex flex-wrap items-end gap-3"
+				onSubmit={(e) => {
+					e.preventDefault();
+					update
+						.mutateAsync({
+							path: { id: fast.id },
+							body: {
+								startsAt: new Date(start).toISOString(),
+								...(end && { endsAt: new Date(end).toISOString() }),
+							},
+						})
+						.then(refresh)
+						.then(onDone)
+						.catch((err) => setError(problemMessage(err)));
+				}}
+			>
+				<div className="grid gap-1.5">
+					<Label htmlFor={`fs-${fast.id}`}>Start</Label>
+					<Input id={`fs-${fast.id}`} type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
+				</div>
+				<div className="grid gap-1.5">
+					<Label htmlFor={`fe-${fast.id}`}>End</Label>
+					<Input id={`fe-${fast.id}`} type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
+				</div>
+				<Button type="submit" disabled={update.isPending}>
+					Save
+				</Button>
+				<Button type="button" variant="ghost" onClick={onDone}>
+					Cancel
+				</Button>
+			</form>
+			{error && (
+				<p role="alert" className="text-sm text-destructive">
+					{error}
+				</p>
+			)}
+		</div>
+	);
+}
+
+function HistoryRow({ fast, now }: { fast: Fast; now: Date }) {
+	const refresh = useRefreshFasts();
+	const remove = useDeleteFast();
+	const [editing, setEditing] = useState(false);
 	const when = format(new Date(fast.startsAt), "EEE d MMM HH:mm");
 	const planned = plannedMin(fast);
 	const hit = goalHit(fast, now);
 
 	if (editing)
 		return (
-			<li className="grid gap-3 rounded-lg bg-card p-4">
-				<form
-					className="flex flex-wrap items-end gap-3"
-					onSubmit={(e) => {
-						e.preventDefault();
-						update
-							.mutateAsync({
-								path: { id: fast.id },
-								body: {
-									startsAt: new Date(start).toISOString(),
-									...(end && { endsAt: new Date(end).toISOString() }),
-								},
-							})
-							.then(refresh)
-							.then(() => setEditing(false))
-							.catch((err) => setError(problemMessage(err)));
-					}}
-				>
-					<div className="grid gap-1.5">
-						<Label htmlFor={`fs-${fast.id}`}>Start</Label>
-						<Input
-							id={`fs-${fast.id}`}
-							type="datetime-local"
-							value={start}
-							onChange={(e) => setStart(e.target.value)}
-						/>
-					</div>
-					<div className="grid gap-1.5">
-						<Label htmlFor={`fe-${fast.id}`}>End</Label>
-						<Input id={`fe-${fast.id}`} type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
-					</div>
-					<Button type="submit" disabled={update.isPending}>
-						Save
-					</Button>
-					<Button type="button" variant="ghost" onClick={() => setEditing(false)}>
-						Cancel
-					</Button>
-				</form>
-				{error && (
-					<p role="alert" className="text-sm text-destructive">
-						{error}
-					</p>
-				)}
+			<li className="rounded-lg bg-card p-4">
+				<FastTimesForm fast={fast} onDone={() => setEditing(false)} />
 			</li>
 		);
 
