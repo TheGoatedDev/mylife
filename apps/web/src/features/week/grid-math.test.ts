@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawn, minuteAt, moved, placeInDay, plannedHours, resized, snap } from "./grid-math";
+import { drawn, fastStrip, minuteAt, moved, placeInDay, plannedHours, resized, snap } from "./grid-math";
 
 const g = { startHour: 7, endHour: 23, hourPx: 44 };
 const d = (h: number, m = 0, day = 7) => new Date(2026, 11, day, h, m);
@@ -48,5 +48,38 @@ describe("grid math", () => {
 			{ start: d(8), end: d(9) },
 		];
 		expect(plannedHours(spans, d(0))).toBe(3);
+	});
+});
+
+describe("fast strips", () => {
+	const now = d(12);
+	const fast = (o: Partial<Parameters<typeof fastStrip>[0]>) => ({
+		startsAt: d(20, 0, 6).toISOString(),
+		endsAt: null,
+		plannedStartsAt: null,
+		plannedEndsAt: null,
+		...o,
+	});
+
+	it("draws a running manual fast from its start to now, with no plan", () => {
+		expect(fastStrip(fast({}), now)).toEqual({ planned: null, actual: { start: d(20, 0, 6), end: now } });
+	});
+
+	it("draws a planned fast's plan in full and its actual part only up to now", () => {
+		const planned = { plannedStartsAt: d(20, 0, 6).toISOString(), plannedEndsAt: d(14).toISOString() };
+		expect(fastStrip(fast({ ...planned, endsAt: d(14).toISOString() }), now)).toEqual({
+			planned: { start: d(20, 0, 6), end: d(14) },
+			actual: { start: d(20, 0, 6), end: now },
+		});
+		// Broke early: actual ends at its end.
+		expect(fastStrip(fast({ ...planned, endsAt: d(10).toISOString() }), now).actual).toEqual({
+			start: d(20, 0, 6),
+			end: d(10),
+		});
+		// Not begun yet: plan only.
+		const later = { plannedStartsAt: d(20).toISOString(), plannedEndsAt: d(12, 0, 8).toISOString() };
+		expect(
+			fastStrip(fast({ ...later, startsAt: d(20).toISOString(), endsAt: d(12, 0, 8).toISOString() }), now).actual,
+		).toBeNull();
 	});
 });

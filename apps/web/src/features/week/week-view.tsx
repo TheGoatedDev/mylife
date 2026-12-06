@@ -9,6 +9,7 @@ import {
 	useListBlockTypesSuspense,
 	useListBusyEventsSuspense,
 	useListClashesSuspense,
+	useListFastsSuspense,
 	useListRuleViolationsSuspense,
 	usePreviewPlan,
 } from "@mylife/api-client";
@@ -21,10 +22,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { kindStyle } from "@/features/block-types/kind";
+import { FastChip } from "@/features/fasting/fast-chip";
+import { useNow } from "@/features/fasting/fast-math";
 import { problemMessage, problemOf } from "@/lib/problem";
 import { cn } from "@/lib/utils";
 import { BlockEditor, type Editing } from "./block-editor";
-import { plannedHours } from "./grid-math";
+import { fastStrip, plannedHours } from "./grid-math";
 import { Moon } from "./moon";
 import { type Span, useWeekBlocks, weekRange } from "./use-week-blocks";
 import { useWeekEvents } from "./use-week-events";
@@ -60,6 +63,9 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const warned = new Set(violations.data.flatMap((v) => v.blockIds));
 	const { data: clashes } = useListClashesSuspense({ query: weekRange(first) });
 	const fixable = clashes.data.filter((c) => c.fixable).length;
+	const now = useNow();
+	const { data: fastList } = useListFastsSuspense({ query: weekRange(first) });
+	const fasts = fastList.data.map((f) => ({ id: f.id, ...fastStrip(f, now) }));
 
 	// "Plan week": a preview is shown over the week until it is accepted or discarded (or the week changes).
 	const queryClient = useQueryClient();
@@ -198,6 +204,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 						<ChevronRight />
 					</Link>
 				</Button>
+				<FastChip />
 				<Button size="lg" onClick={() => runPreview()} disabled={preview.isPending}>
 					<CalendarRange />
 					{preview.isPending ? "Planning…" : thisWeek ? "Plan rest of week" : "Plan week"}
@@ -313,6 +320,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 			</div>
 
 			<section aria-label="Today" className="grid gap-4 md:hidden">
+				<FastChip className="justify-self-start" />
 				<div className="flex items-center gap-3">
 					<Moon fraction={todayPlanned / awakeOf(today)} size={32} />
 					<div>
@@ -418,6 +426,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					warned={warned}
 					ghosts={ghosts}
 					replaced={replaced}
+					fasts={fasts}
 					types={types}
 					placeType={placeType}
 					onCreate={(span, at) => {

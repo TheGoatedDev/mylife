@@ -26,6 +26,8 @@ export type GridProps = {
 	/** "Plan week" preview: blocks the plan would add (drawn as dashed ghosts) and ids it would replace. */
 	ghosts?: (Span & { blockTypeId: string; stacked: boolean })[];
 	replaced?: Set<string>;
+	/** Fasts as a thin strip on each day's left edge: plan faint, actual solid. */
+	fasts?: { id: string; planned: Span | null; actual: Span | null }[];
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
@@ -51,6 +53,7 @@ export function WeekGrid({
 	warned,
 	ghosts = [],
 	replaced = new Set(),
+	fasts = [],
 	types,
 	placeType,
 	onCreate,
@@ -208,6 +211,29 @@ export function WeekGrid({
 								</div>
 							);
 						})}
+						{fasts.flatMap((f) =>
+							(["planned", "actual"] as const).map((part) => {
+								const span = f[part];
+								const place = span && placeInDay(span.start, span.end, day, grid);
+								if (!span || !place) return null;
+								const label = `Fast ${part === "planned" ? "planned" : "so far"} ${format(span.start, "EEE HH:mm")}–${format(span.end, "EEE HH:mm")}`;
+								return (
+									<div
+										key={`fast-${f.id}-${part}`}
+										title={label}
+										data-fast={part}
+										className={cn(
+											// Over blocks (their 6px text padding stays clear), under busy time, events and plan ghosts.
+											"absolute left-0 z-[4] w-[3px] rounded-full",
+											part === "planned" ? "bg-tide/35" : "bg-tide",
+										)}
+										style={{ top: place.top, height: place.height }}
+									>
+										<span className="sr-only">{label}</span>
+									</div>
+								);
+							}),
+						)}
 						{busy.map((s) => {
 							const place = placeInDay(s.start, s.end, day, grid);
 							if (!place) return null;
