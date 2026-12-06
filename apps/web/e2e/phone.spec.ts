@@ -54,3 +54,10 @@ test("a fast's history row keeps its actions on one line on the phone", async ({
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await request.delete(`/v1/fasts/${fast.id}`);
 });
+
+test("the nav with seven items fits a 360 px phone", async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 780 });
+	await page.goto("/fasting");
+	await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

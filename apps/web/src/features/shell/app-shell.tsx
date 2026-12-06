@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 						to={to}
 						aria-label={label}
 						activeOptions={{ exact: true, includeSearch: false }}
-						className="flex items-center gap-2.5 rounded-md p-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:px-3 [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
+						className="flex items-center gap-2.5 rounded-md px-1.5 py-2 font-medium text-muted-foreground hover:bg-night-850 hover:text-cream-100 md:px-3 [&.active]:bg-night-800 [&.active]:font-semibold [&.active]:text-cream-100 [&.active_svg]:text-tide"
 					>
 						<Icon className="size-4" />
 						<span className="hidden md:inline">{label}</span>
@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 					<p className="hidden truncate px-2 text-xs text-muted-foreground md:block">{user.email}</p>
 					<Button variant="ghost" onClick={signOut} className="justify-start text-muted-foreground">
 						<LogOut />
-						{/* Icon only on phones: the top bar has no room for the label next to six links. */}
+						{/* Icon only on phones: the top bar has no room for the label next to seven links. */}
 						<span className="sr-only md:not-sr-only">Sign out</span>
 					</Button>
 				</div>
