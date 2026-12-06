@@ -24,6 +24,11 @@ beforeAll(async () => {
 		startsAt: start.toISOString(),
 		endsAt: new Date(start.getTime() + 3_600_000).toISOString(),
 	});
+	await ctx.owner.post("/v1/events", {
+		title: "Dentist",
+		startsAt: new Date(start.getTime() + 2 * 3_600_000).toISOString(),
+		endsAt: new Date(start.getTime() + 3 * 3_600_000).toISOString(),
+	});
 });
 
 describe("calendar feed out", () => {
@@ -38,13 +43,14 @@ describe("calendar feed out", () => {
 		expect(await (await ctx.owner.get("/v1/calendar-out")).json()).toMatchObject({ enabled: true });
 	});
 
-	it("serves the owner's blocks to anyone with the link, and nothing without it", async () => {
+	it("serves the owner's blocks and events to anyone with the link, and nothing without it", async () => {
 		const res = await ctx.app.request(pathOf(first));
 		expect(res.status).toBe(200);
 		expect(res.headers.get("content-type")).toContain("text/calendar");
 		const body = await res.text();
 		expect(body).toContain("SUMMARY:Workout");
-		expect(body.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+		expect(body).toContain("SUMMARY:Dentist");
+		expect(body.match(/BEGIN:VEVENT/g)).toHaveLength(2);
 		expect((await ctx.app.request("/ics/not-a-real-token.ics")).status).toBe(404);
 	});
 
