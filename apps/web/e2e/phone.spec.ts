@@ -24,3 +24,18 @@ test("the phone today view has no axe violations", async ({ page }) => {
 	await expect(page.getByRole("region", { name: "Today" })).toBeVisible();
 	await expectNoAxeViolations(page, "phone today");
 });
+
+test("the phone lists today's events", async ({ page, request }) => {
+	const start = new Date();
+	start.setHours(21, 0, 0, 0);
+	await request.post("/v1/events", {
+		data: {
+			title: "Call Mum",
+			startsAt: start.toISOString(),
+			endsAt: new Date(start.getTime() + 30 * 60_000).toISOString(),
+		},
+	});
+	await page.goto("/");
+	const today = page.getByRole("region", { name: "Today" });
+	await expect(today.getByRole("listitem").filter({ hasText: "Call Mum" })).toContainText("21:00");
+});

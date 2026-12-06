@@ -1,6 +1,6 @@
-import type { Block, BlockType } from "@mylife/api-client";
+import type { Block, BlockType, Event } from "@mylife/api-client";
 import { differenceInMinutes, format, formatISO, isSameDay, startOfDay } from "date-fns";
-import { Pin } from "lucide-react";
+import { Bell, Pin } from "lucide-react";
 import { type PointerEvent, useRef, useState } from "react";
 import { kindStyle } from "@/features/block-types/kind";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ export type GridProps = {
 	blocks: Block[];
 	/** Timed busy time from Proton: drawn behind blocks, not interactive. */
 	busy: Span[];
+	/** One-off events: drawn over blocks; click opens the editor. */
+	events: Event[];
 	/** Ids of blocks that break a rule: drawn with an amber ring. */
 	warned: Set<string>;
 	/** "Plan week" preview: blocks the plan would add (drawn as dashed ghosts) and ids it would replace. */
@@ -27,9 +29,11 @@ export type GridProps = {
 	types: Map<string, BlockType>;
 	/** Type used when drawing a new block; undefined when the owner has none yet. */
 	placeType?: BlockType;
-	onCreate: (span: Span) => void;
+	/** `at`: where the new block was drawn, for anchoring an editor to it. */
+	onCreate: (span: Span, at: DOMRect) => void;
 	onChange: (id: string, span: Span) => void;
 	onOpen: (block: Block, el: HTMLElement) => void;
+	onOpenEvent: (event: Event, el: HTMLElement) => void;
 };
 
 /** Optimistic blocks carry a temporary id until the API answers. */
@@ -43,6 +47,7 @@ export function WeekGrid({
 	grid,
 	blocks,
 	busy,
+	events,
 	warned,
 	ghosts = [],
 	replaced = new Set(),
@@ -51,6 +56,7 @@ export function WeekGrid({
 	onCreate,
 	onChange,
 	onOpen,
+	onOpenEvent,
 }: GridProps) {
 	const cols = useRef<(HTMLElement | null)[]>([]);
 	const [drag, setDrag] = useState<Drag | null>(null);
@@ -68,6 +74,7 @@ export function WeekGrid({
 	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
 		if (e.button !== 0) return;
 		const target = e.target as HTMLElement;
+		if (target.closest("[data-event-id]")) return; // events open on click; they don't drag
 		const el = target.closest<HTMLElement>("[data-block-id]");
 		const { day, min } = hit(e);
 		if (el) {
@@ -103,7 +110,11 @@ export function WeekGrid({
 		if (!drag) return;
 		setDrag(null);
 		const span = previewSpan(drag);
-		if (drag.mode === "create" && span) onCreate(span);
+		if (drag.mode === "create" && span) {
+			const col = cols.current[drag.day]?.getBoundingClientRect();
+			const place = col && placeInDay(span.start, span.end, days[drag.day] as Date, grid);
+			onCreate(span, col && place ? new DOMRect(col.x, col.y + place.top, col.width, place.height) : new DOMRect());
+		}
 		if (drag.mode !== "create") {
 			const block = blocks.find((b) => b.id === drag.id);
 			// Pointer capture makes the grid the event target, so find the block's own element.
@@ -256,6 +267,39 @@ export function WeekGrid({
 										</>
 									)}
 									<span data-resize aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" />
+								</button>
+							);
+						})}
+						{events.map((ev) => {
+							const start = new Date(ev.startsAt);
+							const end = new Date(ev.endsAt);
+							const place = placeInDay(start, end, day, grid);
+							if (!place) return null;
+							const short = differenceInMinutes(end, start) <= 45;
+							return (
+								<button
+									key={ev.id}
+									type="button"
+									data-event-id={ev.id}
+									disabled={isPending(ev)}
+									aria-label={`${ev.title} ${time(start)}–${time(end)}, ${format(start, "EEE d")}, event. Edit`}
+									title={`${ev.title} ${time(start)}–${time(end)}`}
+									onClick={(e) => onOpenEvent(ev, e.currentTarget)}
+									className={cn(
+										// Over blocks and busy time: an event is the fixed point the week plans around.
+										"absolute inset-x-0 z-[6] cursor-pointer overflow-hidden rounded-sm border-l-[3px] border-cream-100 bg-night-800 px-1.5 py-0.5 text-left text-2xs leading-tight text-cream-100 outline-1 outline-cream-600 -outline-offset-1",
+										short && "flex items-baseline gap-1 pt-px pb-0",
+										isPending(ev) && "cursor-progress opacity-70",
+									)}
+									style={{ top: place.top, height: place.height - 2 }}
+								>
+									<strong className="block truncate font-semibold">
+										{ev.title}
+										{ev.remind && <Bell className="ml-1 inline size-2.5 align-[-1px]" aria-hidden />}
+									</strong>{" "}
+									<span className="block truncate opacity-85">
+										{short ? time(start) : `${time(start)}–${time(end)}`}
+									</span>
 								</button>
 							);
 						})}

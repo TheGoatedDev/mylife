@@ -1,5 +1,7 @@
 import {
 	type Block,
+	type BlockType,
+	type Event,
 	type Plan,
 	useAcceptPlan,
 	useGetSettingsSuspense,
@@ -22,7 +24,8 @@ import { cn } from "@/lib/utils";
 import { BlockEditor, type Editing } from "./block-editor";
 import { plannedHours } from "./grid-math";
 import { Moon } from "./moon";
-import { useWeekBlocks, weekRange } from "./use-week-blocks";
+import { type Span, useWeekBlocks, weekRange } from "./use-week-blocks";
+import { useWeekEvents } from "./use-week-events";
 import { WeekGrid } from "./week-grid";
 import { awakeLength, gridRange, weekDays, weekdayKeys, weekTitle } from "./week-math";
 
@@ -30,6 +33,17 @@ const iso = (d: Date) => formatISO(d, { representation: "date" });
 const hours = (n: number) =>
 	Number.isInteger(n) ? `${n}` : `${Math.floor(n)}:${String(Math.round((n % 1) * 60)).padStart(2, "0")}`;
 const HOUR_PX = 44; // keep in step with --hour in styles.css
+/** "Event" in the place picker: drawn like a block type, saved as a one-off event. */
+const EVENT_TYPE: BlockType = {
+	id: "event",
+	name: "Event",
+	kind: "mind",
+	defaultDurationMin: 60,
+	notify: true,
+	notifyLeadMin: 10,
+	createdAt: "",
+	updatedAt: "",
+};
 
 export function WeekView({ weekParam, today = new Date() }: { weekParam?: string; today?: Date }) {
 	const { data: settings } = useGetSettingsSuspense();
@@ -38,6 +52,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 	const first = days[0] as Date;
 	const last = days[6] as Date;
 	const { blocks, create, update, remove } = useWeekBlocks(first);
+	const weekEvents = useWeekEvents(first);
 	const { data: busyList } = useListBusyEventsSuspense({ query: weekRange(first) });
 	const { data: violations } = useListRuleViolationsSuspense({ query: weekRange(first) });
 	const warned = new Set(violations.data.flatMap((v) => v.blockIds));
@@ -78,7 +93,7 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 		busyList.data.some((b) => b.allDay && b.startsAt.slice(0, 10) <= iso(d) && iso(d) < b.endsAt.slice(0, 10));
 	const types = new Map(typeList.data.map((t) => [t.id, t]));
 	const [placeTypeId, setPlaceTypeId] = useState<string>();
-	const placeType = types.get(placeTypeId ?? "") ?? typeList.data[0];
+	const placeType = placeTypeId === EVENT_TYPE.id ? EVENT_TYPE : (types.get(placeTypeId ?? "") ?? typeList.data[0]);
 	const [editing, setEditing] = useState<Editing | null>(null);
 
 	const { start, end } = gridRange(settings.awakeHours);
@@ -97,29 +112,54 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 
 	const openBlock = (b: Block, el: HTMLElement) =>
 		setEditing({
+			kind: "block",
 			id: b.id,
 			blockTypeId: b.blockTypeId,
 			span: { start: new Date(b.startsAt), end: new Date(b.endsAt) },
 			anchor: el,
+			returnFocus: el,
 		});
+	const openEvent = (ev: Event, el: HTMLElement) =>
+		setEditing({
+			kind: "event",
+			id: ev.id,
+			title: ev.title,
+			remind: ev.remind,
+			span: { start: new Date(ev.startsAt), end: new Date(ev.endsAt) },
+			anchor: el,
+			returnFocus: el,
+		});
+	const newEvent = (span: Span, anchor: { getBoundingClientRect(): DOMRect }, returnFocus?: HTMLElement) =>
+		setEditing({ kind: "event", title: "Event", remind: true, span, anchor, returnFocus });
 	const openNew = (el: HTMLElement) => {
 		if (!placeType) return;
 		const day = days.find((d) => isSameDay(d, today)) ?? first;
 		const startAt = set(day, { hours: Math.max(start, 9), minutes: 0, seconds: 0, milliseconds: 0 });
-		setEditing({
-			blockTypeId: placeType.id,
-			span: { start: startAt, end: addMinutes(startAt, placeType.defaultDurationMin) },
-			anchor: el,
-		});
+		const span = { start: startAt, end: addMinutes(startAt, placeType.defaultDurationMin) };
+		if (placeType === EVENT_TYPE) return newEvent(span, el, el);
+		setEditing({ kind: "block", blockTypeId: placeType.id, span, anchor: el, returnFocus: el });
 	};
 
 	const todayBlocks = blocks
 		.filter((b) => isSameDay(new Date(b.startsAt), today))
-		.map((b) => ({ id: b.id, startsAt: b.startsAt, type: types.get(b.blockTypeId) }))
+		.map((b) => ({
+			id: b.id,
+			startsAt: b.startsAt,
+			type: types.get(b.blockTypeId),
+			title: undefined as string | undefined,
+		}))
 		.concat(
 			busy
 				.filter((b) => isSameDay(b.start, today))
-				.map((b) => ({ id: `busy-${b.start.toISOString()}`, startsAt: b.start.toISOString(), type: undefined })),
+				.map((b) => ({
+					id: `busy-${b.start.toISOString()}`,
+					startsAt: b.start.toISOString(),
+					type: undefined,
+					title: undefined,
+				})),
+			weekEvents.events
+				.filter((e) => isSameDay(new Date(e.startsAt), today))
+				.map((e) => ({ id: e.id, startsAt: e.startsAt, type: undefined, title: e.title })),
 		)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	const todayPlanned = plannedHours(spans, today);
@@ -222,6 +262,10 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 										{t.name}
 									</SelectItem>
 								))}
+								<SelectItem value={EVENT_TYPE.id}>
+									<span className="size-2.5 rounded-full border-[1.5px] border-cream-100" aria-hidden />
+									Event (one-off)
+								</SelectItem>
 							</SelectContent>
 						</Select>
 						<Button variant="outline" onClick={(e) => openNew(e.currentTarget)}>
@@ -262,11 +306,14 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 								>
 									<time className="text-xs text-muted-foreground">{format(new Date(b.startsAt), "HH:mm")}</time>
 									<span
-										className={cn("size-2.5 rounded-full", t ? kindStyle[t.kind].swatch : "bg-night-600")}
+										className={cn(
+											"size-2.5 rounded-full",
+											t ? kindStyle[t.kind].swatch : b.title ? "border-[1.5px] border-cream-100" : "bg-night-600",
+										)}
 										aria-hidden
 									/>
-									<span className={cn("font-medium", t ? "text-cream-100" : "text-cream-400")}>
-										{t?.name ?? "Busy"}
+									<span className={cn("font-medium", t || b.title ? "text-cream-100" : "text-cream-400")}>
+										{t?.name ?? b.title ?? "Busy"}
 									</span>
 								</li>
 							);
@@ -339,14 +386,19 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 					grid={grid}
 					blocks={blocks}
 					busy={busy}
+					events={weekEvents.events}
 					warned={warned}
 					ghosts={ghosts}
 					replaced={replaced}
 					types={types}
 					placeType={placeType}
-					onCreate={(span) => placeType && create(placeType.id, span)}
+					onCreate={(span, at) => {
+						if (placeType === EVENT_TYPE) newEvent(span, { getBoundingClientRect: () => at });
+						else if (placeType) create(placeType.id, span);
+					}}
 					onChange={(id, span) => update(id, { startsAt: span.start.toISOString(), endsAt: span.end.toISOString() })}
 					onOpen={openBlock}
+					onOpenEvent={openEvent}
 				/>
 				{blocks.length === 0 && placeType && (
 					<p className="mt-6 text-sm text-muted-foreground">
@@ -359,11 +411,18 @@ export function WeekView({ weekParam, today = new Date() }: { weekParam?: string
 				editing={editing}
 				types={typeList.data}
 				onClose={() => setEditing(null)}
-				onDelete={remove}
-				onSave={(blockTypeId, span) => {
-					if (editing?.id)
-						update(editing.id, { blockTypeId, startsAt: span.start.toISOString(), endsAt: span.end.toISOString() });
-					else create(blockTypeId, span);
+				onDelete={(e) => {
+					if (!e.id) return;
+					if (e.kind === "event") weekEvents.remove(e.id);
+					else remove(e.id);
+				}}
+				onSave={(r) => {
+					const times = { startsAt: r.span.start.toISOString(), endsAt: r.span.end.toISOString() };
+					if (r.kind === "event") {
+						if (editing?.id) weekEvents.update(editing.id, { title: r.title, remind: r.remind, ...times });
+						else weekEvents.create(r.title, r.span, r.remind);
+					} else if (editing?.id) update(editing.id, { blockTypeId: r.blockTypeId, ...times });
+					else create(r.blockTypeId, r.span);
 				}}
 			/>
 		</div>
