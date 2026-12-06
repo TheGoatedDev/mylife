@@ -48,5 +48,5 @@ test("draw an event, name it, edit it and delete it", async ({ page }) => {
 	await editor.getByRole("button", { name: "Delete event" }).click();
 	await expect(moved).toHaveCount(0);
 	await page.reload();
-	await expect(page.getByText("Nothing planned this week yet.")).toBeVisible();
+	await expect(page.getByRole("button", { name: /^Dentist .*, event\./ })).toHaveCount(0);
 });
