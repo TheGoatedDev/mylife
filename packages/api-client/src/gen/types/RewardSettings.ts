@@ -9,4 +9,5 @@ export type RewardSettings = {
    * @maximum 5
    */
   multiplier: number;
+  cc: string[];
 }

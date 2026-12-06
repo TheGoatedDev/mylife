@@ -1559,10 +1559,19 @@
             "type": "number",
             "minimum": 0.1,
             "maximum": 5
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 10
           }
         },
         "required": [
-          "multiplier"
+          "multiplier",
+          "cc"
         ]
       },
       "RewardList": {
@@ -1683,6 +1692,14 @@
           "price": {
             "type": "integer"
           },
+          "emailStatus": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "failed",
+              "off"
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1692,6 +1709,7 @@
           "id",
           "name",
           "price",
+          "emailStatus",
           "createdAt"
         ]
       },

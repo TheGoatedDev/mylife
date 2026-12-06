@@ -6,6 +6,7 @@ import { createApp } from "./app";
 import { env } from "./env";
 import { startFeedPoller } from "./modules/calendar-in";
 import { createPusher, startReminderSender } from "./modules/push";
+import { createMailer } from "./modules/rewards";
 import { serveWeb } from "./web";
 
 await migrateDatabase(env.DATABASE_URL);
@@ -17,7 +18,8 @@ const pusher = createPusher({
 	privateKey: env.VAPID_PRIVATE_KEY,
 	subject: env.VAPID_SUBJECT,
 });
-const app = createApp({ db, auth, config, pusher }, { exposeSpec: env.NODE_ENV !== "production" });
+const mailer = createMailer({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
+const app = createApp({ db, auth, config, pusher, mailer }, { exposeSpec: env.NODE_ENV !== "production" });
 if (env.WEB_DIR) serveWeb(app, env.WEB_DIR);
 startFeedPoller(db, { allowHttp: config.icsAllowHttp });
 if (pusher) startReminderSender(db, pusher);

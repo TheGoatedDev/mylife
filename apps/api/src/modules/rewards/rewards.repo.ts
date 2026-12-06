@@ -1,4 +1,12 @@
-import { type KcalBalance, priceOf, type Reward, type RewardInput, type RewardPatch } from "@mylife/contracts";
+import {
+	type KcalBalance,
+	priceOf,
+	type Redemption,
+	type Reward,
+	type RewardInput,
+	type RewardPatch,
+	type RewardSettings,
+} from "@mylife/contracts";
 import { blocks, type Db, redemptions, rewardSettings, rewards } from "@mylife/db";
 import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 
@@ -13,16 +21,17 @@ const toApi = (r: Row, multiplier: number): Reward => ({
 });
 const owned = (userId: string, id: string) => and(eq(rewards.userId, userId), eq(rewards.id, id));
 
-export async function getMultiplier(db: Db, userId: string) {
+export async function getSettings(db: Db, userId: string): Promise<RewardSettings> {
 	const [row] = await db.select().from(rewardSettings).where(eq(rewardSettings.userId, userId));
-	return row?.multiplier ?? 1;
+	return { multiplier: row?.multiplier ?? 1, cc: row?.cc ?? [] };
 }
+const getMultiplier = async (db: Db, userId: string) => (await getSettings(db, userId)).multiplier;
 
-export async function setMultiplier(db: Db, userId: string, multiplier: number) {
+export async function putSettings(db: Db, userId: string, s: RewardSettings) {
 	await db
 		.insert(rewardSettings)
-		.values({ userId, multiplier })
-		.onConflictDoUpdate({ target: rewardSettings.userId, set: { multiplier } });
+		.values({ userId, ...s })
+		.onConflictDoUpdate({ target: rewardSettings.userId, set: s });
 }
 
 /** kcal earned by done blocks minus kcal spent on redemptions. Reads the blocks table directly to avoid a module cycle. */
@@ -72,12 +81,17 @@ export async function deleteReward(db: Db, userId: string, id: string) {
 	return rows.length > 0;
 }
 
-const toRedemption = (r: typeof redemptions.$inferSelect) => ({
+const toRedemption = (r: typeof redemptions.$inferSelect): Redemption => ({
 	id: r.id,
 	name: r.name,
 	price: r.price,
+	emailStatus: r.emailStatus,
 	createdAt: r.createdAt.toISOString(),
 });
+
+export async function setEmailStatus(db: Db, id: string, emailStatus: Redemption["emailStatus"]) {
+	await db.update(redemptions).set({ emailStatus }).where(eq(redemptions.id, id));
+}
 
 /** Spends the reward's price; null when the balance is short. */
 export async function redeem(db: Db, userId: string, reward: Reward) {

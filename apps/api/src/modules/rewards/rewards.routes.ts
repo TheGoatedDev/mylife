@@ -15,6 +15,7 @@ import { errors, idParam, json, listOf, mergePatch } from "@/shared/openapi";
 import { requireUser } from "@/shared/require-user";
 import type { AppEnv } from "@/shared/types";
 import { lookupMenuKcal, MenuError } from "./menu-kcal";
+import { redeemEmail } from "./redeem-email";
 import * as repo from "./rewards.repo";
 
 const tags = ["rewards"];
@@ -154,6 +155,32 @@ const lookupRoute = createRoute({
 	responses: { 200: { description: "Lookup", ...json(menuLookupSchema) }, 401: errors[401], 422: errors[422] },
 });
 
+/** Emails the owner, cc'ing their list. A failure is reported, never undoes the redeem. */
+async function sendRedeemEmail(
+	v: Pick<AppEnv["Variables"], "db" | "user" | "mailer" | "config">,
+	reward: { name: string },
+	price: number,
+): Promise<"sent" | "failed" | "off"> {
+	if (!v.mailer) return "off";
+	const [{ cc }, { balance }] = await Promise.all([repo.getSettings(v.db, v.user.id), repo.balanceOf(v.db, v.user.id)]);
+	event.set({ "app.email.cc_count": cc.length });
+	try {
+		const mail = await redeemEmail({
+			who: v.user.name || "Someone",
+			reward: reward.name,
+			price,
+			balance,
+			link: `${v.config.publicUrl}/rewards`,
+		});
+		await v.mailer.send({ to: v.user.email, cc, ...mail });
+		return "sent";
+	} catch (err) {
+		// The message carries only the provider's error name, never addresses.
+		console.warn("redeem email failed:", err instanceof Error ? err.message : err);
+		return "failed";
+	}
+}
+
 const notFound = () => new ProblemError(404, "Reward not found", { code: "reward_not_found" });
 
 export const rewardRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook })
@@ -165,13 +192,15 @@ export const rewardRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHoo
 	})
 	.openapi(getSettingsRoute, async (c) => {
 		event.set({ "app.api.operation_id": "getRewardSettings" });
-		return c.json({ multiplier: await repo.getMultiplier(c.var.db, c.var.user.id) }, 200);
+		return c.json(await repo.getSettings(c.var.db, c.var.user.id), 200);
 	})
 	.openapi(putSettingsRoute, async (c) => {
 		event.set({ "app.api.operation_id": "putRewardSettings" });
-		const { multiplier } = c.req.valid("json");
-		await repo.setMultiplier(c.var.db, c.var.user.id, multiplier);
-		return c.json({ multiplier }, 200);
+		const body = c.req.valid("json");
+		const settings = { multiplier: body.multiplier, cc: body.cc.map((a) => a.toLowerCase()) };
+		event.set({ "app.email.cc_count": settings.cc.length });
+		await repo.putSettings(c.var.db, c.var.user.id, settings);
+		return c.json(settings, 200);
 	})
 	.openapi(listRoute, async (c) => {
 		event.set({ "app.api.operation_id": "listRewards" });
@@ -215,7 +244,10 @@ export const rewardRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHoo
 			});
 		}
 		event.set({ "app.redemption.id": redemption.id });
-		return c.json(redemption, 201);
+		const emailStatus = await sendRedeemEmail(c.var, reward, redemption.price);
+		event.set({ "app.email.status": emailStatus });
+		if (emailStatus !== "off") await repo.setEmailStatus(c.var.db, redemption.id, emailStatus);
+		return c.json({ ...redemption, emailStatus }, 201);
 	})
 	.openapi(lookupRoute, async (c) => {
 		event.set({ "app.api.operation_id": "lookupMenuKcal" });

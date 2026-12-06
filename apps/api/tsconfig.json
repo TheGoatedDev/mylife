@@ -1,5 +1,5 @@
 {
 	"extends": "../../tsconfig.base.json",
-	"compilerOptions": { "types": ["node"], "paths": { "@/*": ["./src/*"] } },
+	"compilerOptions": { "types": ["node"], "jsx": "react-jsx", "paths": { "@/*": ["./src/*"] } },
 	"include": ["src", "vitest.config.ts"]
 }

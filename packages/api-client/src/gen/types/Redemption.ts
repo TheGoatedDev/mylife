@@ -3,10 +3,19 @@
 * Do not edit manually.
 */
 
+export const redemptionEmailStatusEnum = {
+  sent: 'sent',
+  failed: 'failed',
+  off: 'off',
+} as const;
+
+export type RedemptionEmailStatusEnumKey = (typeof redemptionEmailStatusEnum)[keyof typeof redemptionEmailStatusEnum]
+
 export type Redemption = {
   id: string;
   name: string;
   price: number;
+  emailStatus: RedemptionEmailStatusEnumKey;
   /**
    * @description
    * Format: `date-time`

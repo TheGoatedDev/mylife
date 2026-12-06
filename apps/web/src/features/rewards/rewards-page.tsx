@@ -13,7 +13,7 @@ import {
 } from "@mylife/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,9 +58,9 @@ export function RewardsPage() {
 			.mutateAsync({ path: { id: r.id } })
 			.then(async (red) => {
 				await refresh();
-				toast.success(`Enjoy your ${r.name}! −${kcal(red.price)}`, {
-					action: { label: "Undo", onClick: () => void undo(red.id) },
-				});
+				const action = { label: "Undo", onClick: () => void undo(red.id) };
+				if (red.emailStatus === "failed") toast.warning(`Redeemed ${r.name}, but the email didn't send.`, { action });
+				else toast.success(`Enjoy your ${r.name}! −${kcal(red.price)}`, { action });
 			})
 			.catch((e) => toast.error(problemMessage(e)));
 
@@ -172,6 +172,8 @@ export function RewardsPage() {
 				</ul>
 			</section>
 
+			<CcSection onSaved={refresh} />
+
 			<section aria-labelledby="history-heading" className="grid gap-3">
 				<h2 id="history-heading" className="text-base font-semibold text-cream-100">
 					History
@@ -186,6 +188,7 @@ export function RewardsPage() {
 									{format(new Date(h.createdAt), "EEE d MMM HH:mm")}
 								</span>
 								<span className="mr-auto truncate text-cream-100">{h.name}</span>
+								{h.emailStatus === "failed" && <span className="text-xs text-amber">email failed</span>}
 								<span className="tabular-nums text-muted-foreground">−{kcal(h.price)}</span>
 								<Button
 									variant="ghost"
@@ -214,7 +217,7 @@ function MultiplierForm({ onSaved }: { onSaved: () => Promise<unknown> }) {
 			onSubmit={(e) => {
 				e.preventDefault();
 				save
-					.mutateAsync({ body: { multiplier: Number(value) } })
+					.mutateAsync({ body: { ...data, multiplier: Number(value) } })
 					.then(onSaved)
 					.then(() => toast.success("Menu repriced"))
 					.catch((err) => toast.error(problemMessage(err)));
@@ -238,5 +241,82 @@ function MultiplierForm({ onSaved }: { onSaved: () => Promise<unknown> }) {
 				Save
 			</Button>
 		</form>
+	);
+}
+
+/** Addresses always cc'd on the redeem email. */
+function CcSection({ onSaved }: { onSaved: () => Promise<unknown> }) {
+	const { data } = useGetRewardSettingsSuspense();
+	const save = usePutRewardSettings();
+	const [email, setEmail] = useState("");
+	const [error, setError] = useState<string>();
+	const put = (cc: string[]) =>
+		save
+			.mutateAsync({ body: { ...data, cc } })
+			.then(onSaved)
+			.then(() => {
+				setEmail("");
+				setError(undefined);
+			})
+			.catch((err) => setError(problemMessage(err)));
+	return (
+		<section aria-labelledby="cc-heading" className="grid gap-3">
+			<div>
+				<h2 id="cc-heading" className="text-base font-semibold text-cream-100">
+					Email
+				</h2>
+				<p className="text-sm text-muted-foreground">Every redeem emails you. These people are always cc'd.</p>
+			</div>
+			{data.cc.length > 0 && (
+				<ul className="flex flex-wrap gap-2">
+					{data.cc.map((a) => (
+						<li key={a} className="flex items-center gap-1 rounded-full bg-card py-1 pr-1 pl-3 text-sm text-cream-100">
+							{a}
+							<Button
+								variant="ghost"
+								size="icon-xs"
+								aria-label={`Stop cc'ing ${a}`}
+								onClick={() => put(data.cc.filter((x) => x !== a))}
+							>
+								<X />
+							</Button>
+						</li>
+					))}
+				</ul>
+			)}
+			<form
+				className="flex gap-2"
+				noValidate
+				onSubmit={(e) => {
+					e.preventDefault();
+					const a = email.trim().toLowerCase();
+					if (a) put([...data.cc, a]);
+				}}
+			>
+				<label htmlFor="rw-cc" className="sr-only">
+					Email to cc
+				</label>
+				<Input
+					id="rw-cc"
+					type="email"
+					inputMode="email"
+					autoComplete="off"
+					placeholder="name@example.com"
+					className="max-w-72"
+					value={email}
+					onChange={(e) => setEmail(e.target.value)}
+					aria-invalid={Boolean(error)}
+					aria-describedby={error ? "rw-cc-error" : undefined}
+				/>
+				<Button type="submit" variant="secondary" disabled={save.isPending}>
+					Add cc
+				</Button>
+			</form>
+			{error && (
+				<p id="rw-cc-error" role="alert" className="text-sm text-danger">
+					{error}
+				</p>
+			)}
+		</section>
 	);
 }
