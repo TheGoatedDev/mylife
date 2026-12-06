@@ -1,8 +1,29 @@
-# MyLife
+<div align="center">
+  <img src="apps/web/public/icon.svg" alt="MyLife logo" width="120" height="120">
+
+  <h1>MyLife</h1>
+
+  <p><strong>Plan your week in rule-based time blocks.</strong></p>
+
+  <p>
+    <a href="https://github.com/TheGoatedDev/mylife/actions/workflows/ci.yml"><img src="https://github.com/TheGoatedDev/mylife/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/TheGoatedDev/mylife/releases"><img src="https://img.shields.io/github/v/release/TheGoatedDev/mylife" alt="Release"></a>
+    <img src="https://img.shields.io/badge/node-%3E%3D24-339933?logo=node.js&logoColor=white" alt="Node 24+">
+    <img src="https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white" alt="pnpm workspace">
+  </p>
+
+  <p>
+    <a href="PRODUCT.md">Product</a> ·
+    <a href="DESIGN.md">Design</a> ·
+    <a href="CHANGELOG.md">Changelog</a>
+  </p>
+</div>
+
+---
 
 A personal system for running one person's life. v1 is a blocking calendar driven by rules: define block types and how they relate (Workout is followed by Shower, Project work can overlap Walking pad), press "Plan week", review the preview and accept it. Single owner, installable PWA with push reminders.
 
-Product: [PRODUCT.md](PRODUCT.md). Design: [DESIGN.md](DESIGN.md).
+## Stack
 
 pnpm and Turborepo workspace.
 
