@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/TheGoatedDev/mylife/compare/v1.1.0...v1.1.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **web:** open the block editor next to the clicked block ([e548553](https://github.com/TheGoatedDev/mylife/commit/e54855306467f9fa5695dee09686f3af49a79010))
+
 ## [1.1.0](https://github.com/TheGoatedDev/mylife/compare/v1.0.2...v1.1.0) (2026-12-05)
 
 
