@@ -39,3 +39,18 @@ test("the phone lists today's events", async ({ page, request }) => {
 	const today = page.getByRole("region", { name: "Today" });
 	await expect(today.getByRole("listitem").filter({ hasText: "Call Mum" })).toContainText("21:00");
 });
+
+test("a fast's history row keeps its actions on one line on the phone", async ({ page, request }) => {
+	for (const f of (await (await request.get("/v1/fasts")).json()).data) await request.delete(`/v1/fasts/${f.id}`);
+	const fast = await (await request.post("/v1/fasts", { data: { goalMin: 960 } })).json();
+	await request.patch(`/v1/fasts/${fast.id}`, {
+		headers: { "Content-Type": "application/merge-patch+json" },
+		data: JSON.stringify({ startsAt: "2026-11-02T03:19:00.000Z", endsAt: "2026-11-02T18:20:00.000Z" }),
+	});
+	await page.goto("/fasting");
+	const edit = await page.getByRole("button", { name: /^Edit fast from Mon 2 Nov/ }).boundingBox();
+	const del = await page.getByRole("button", { name: /^Delete fast from Mon 2 Nov/ }).boundingBox();
+	expect(del?.y).toBe(edit?.y);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	await request.delete(`/v1/fasts/${fast.id}`);
+});

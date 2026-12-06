@@ -219,15 +219,18 @@ function HistoryRow({ fast, now }: { fast: Fast; now: Date }) {
 		);
 
 	return (
-		<li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1.5 text-sm">
-			<span className="shrink-0 text-muted-foreground">{when}</span>
-			<span className="mr-auto min-w-0 tabular-nums text-cream-100">
-				{hoursText(elapsedMin(fast, now))}
-				{planned !== null && <span className="text-muted-foreground"> of {hoursText(planned)} planned</span>}
-			</span>
+		<li className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
+			{/* Date over length: keeps the badge and both buttons on one line at phone width. */}
+			<div className="mr-auto min-w-0">
+				<p className="truncate text-xs text-muted-foreground">{when}</p>
+				<p className="truncate tabular-nums text-cream-100">
+					{hoursText(elapsedMin(fast, now))}
+					{planned !== null && <span className="text-muted-foreground"> of {hoursText(planned)} planned</span>}
+				</p>
+			</div>
 			<span
 				className={cn(
-					"rounded-full px-2 py-0.5 text-xs font-medium",
+					"shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
 					hit ? "bg-tide-soft text-tide" : "bg-amber-soft text-amber",
 				)}
 			>
