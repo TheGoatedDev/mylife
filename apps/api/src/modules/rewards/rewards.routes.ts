@@ -9,13 +9,13 @@ import {
 	rewardSchema,
 	rewardSettingsSchema,
 } from "@mylife/contracts";
+import { redeemEmail } from "@mylife/email";
 import { event } from "@mylife/telemetry";
 import { ProblemError, validationHook } from "@/shared/http";
 import { errors, idParam, json, listOf, mergePatch } from "@/shared/openapi";
 import { requireUser } from "@/shared/require-user";
 import type { AppEnv } from "@/shared/types";
 import { lookupMenuKcal, MenuError } from "./menu-kcal";
-import { redeemEmail } from "./redeem-email";
 import * as repo from "./rewards.repo";
 
 const tags = ["rewards"];
