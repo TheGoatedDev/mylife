@@ -42,3 +42,48 @@ test("mark a past workout done, earning kcal from the type's rate, then undo", a
 	await undone;
 	await expect(block(page, "Spin 18:00–19:00, Mon 2")).toBeVisible();
 });
+
+test("add rewards, reprice the menu, redeem when there's enough and refund from history", async ({ page, request }) => {
+	const type = await (
+		await request.post("/v1/block-types", {
+			data: { name: "Row", kind: "body", defaultDurationMin: 60, notify: false, notifyLeadMin: 5 },
+		})
+	).json();
+	const b = await (
+		await request.post("/v1/blocks", {
+			data: { blockTypeId: type.id, startsAt: "2026-11-03T07:00:00.000Z", endsAt: "2026-11-03T08:00:00.000Z" },
+		})
+	).json();
+	await request.post(`/v1/blocks/${b.id}/done`, { data: { kcal: 1200 } });
+
+	await page.goto("/rewards");
+	await expect(page.getByRole("heading", { name: "Rewards" })).toBeVisible();
+	await expect(page.getByTestId("kcal-balance")).toHaveText("1,200 kcal");
+
+	await page.getByRole("button", { name: "Add reward" }).click();
+	await page.getByRole("button", { name: "Add reward" }).click();
+	await expect(page.getByText("Give it a name")).toBeVisible();
+	await page.getByLabel("Takeaway").fill("Pizza");
+	await page.getByLabel("Meal kcal").fill("1500");
+	await page.getByRole("button", { name: "Add reward" }).click();
+	const pizza = page.getByRole("button", { name: "Redeem Pizza" });
+	await expect(pizza).toBeDisabled();
+	await expect(page.getByText("1,500 kcal · 300 kcal to go")).toBeVisible();
+
+	await page.getByLabel("Price multiplier").fill("0.5");
+	await page.getByRole("button", { name: "Save" }).click();
+	await expect(page.getByText("750 kcal (meal 1,500 kcal)")).toBeVisible();
+	await expect(pizza).toBeEnabled();
+	await expectNoAxeViolations(page, "rewards page");
+
+	await pizza.click();
+	await expect(page.getByTestId("kcal-balance")).toHaveText("450 kcal");
+	const history = page.getByRole("region", { name: "History" });
+	await expect(history.getByText("Pizza")).toBeVisible();
+	await expect(history.getByText("−750 kcal")).toBeVisible();
+
+	await page.reload();
+	await history.getByRole("button", { name: /^Delete Pizza on .* and refund it$/ }).click();
+	await expect(page.getByTestId("kcal-balance")).toHaveText("1,200 kcal");
+	await expect(page.getByText("Nothing redeemed yet.")).toBeVisible();
+});

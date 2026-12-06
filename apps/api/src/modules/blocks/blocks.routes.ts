@@ -13,6 +13,7 @@ import { event } from "@mylife/telemetry";
 import { findBlockType, listBlockTypes } from "@/modules/block-types";
 import { listBusy } from "@/modules/calendar-in";
 import { listEvents } from "@/modules/events";
+import { balanceOf } from "@/modules/rewards";
 import { listRules } from "@/modules/rules";
 import { getOrCreateSettings } from "@/modules/settings";
 import { ProblemError, validationHook } from "@/shared/http";
@@ -280,6 +281,12 @@ export const blockRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationHook
 		const current = await repo.findBlock(c.var.db, c.var.user.id, id);
 		if (!current) throw notFound();
 		event.set({ "app.kcal.amount": current.kcal ?? 0 });
+		const { balance } = await balanceOf(c.var.db, c.var.user.id);
+		if (balance - (current.kcal ?? 0) < 0)
+			throw new ProblemError(409, "That kcal is already spent", {
+				code: "balance_too_low",
+				detail: `Undoing takes back ${current.kcal} kcal but you have ${balance} left. Delete a redemption first.`,
+			});
 		const updated = await repo.setDone(c.var.db, c.var.user.id, id, null);
 		if (!updated) throw notFound();
 		return c.json(updated, 200);

@@ -12,6 +12,7 @@ import { mountMcp } from "@/modules/mcp";
 import { oauthClientRoutes } from "@/modules/oauth-clients";
 import { planningRoutes } from "@/modules/planning";
 import { pushRoutes } from "@/modules/push";
+import { rewardRoutes } from "@/modules/rewards";
 import { ruleRoutes } from "@/modules/rules";
 import { settingsRoutes } from "@/modules/settings";
 import { onError, validationHook } from "@/shared/http";
@@ -49,6 +50,7 @@ export function createApp(deps: Deps, { exposeSpec = false } = {}) {
 	app.route("/v1", planningRoutes);
 	app.route("/v1", pushRoutes);
 	app.route("/v1", oauthClientRoutes);
+	app.route("/v1", rewardRoutes);
 	mountMcp(app, deps);
 
 	if (exposeSpec) app.doc31("/openapi.json", openApiInfo);

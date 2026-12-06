@@ -5,5 +5,6 @@ export * from "./calendar-out";
 export * from "./events";
 export * from "./oauth";
 export * from "./push";
+export * from "./rewards";
 export * from "./rules";
 export * from "./settings";

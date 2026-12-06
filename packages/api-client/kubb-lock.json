@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/gen": {
-      "hash": "24d98bfd7a7437bdac870154f7de20a232842dd0d8c598e5d1faf9189eccfb31",
+      "hash": "d23ece8ee858cc498bb487fabc6f83ed2ba9b919bdc41cd1bd466694d6622e47",
       "sources": [
         "openapi.json"
       ]
@@ -85,6 +85,10 @@
       "source": "d58dfd9bb98fcdcd95de66762a721493f1aadfcda2c000f846819aaae081a5ea",
       "output": "4cf8637abd73114856a48e33fcc8384c5b2635086b32502e72340b449139afe2"
     },
+    "src/gen/clients/createReward.ts": {
+      "source": "0fd485165ce04144dbd714362205bc8957603dcc993ba278ceba25dd7e2acee5",
+      "output": "bab6db14420d0192a492cc824c923b9054c9752e14df9adbb88cfb332f4e3877"
+    },
     "src/gen/clients/createRule.ts": {
       "source": "09190baead7cf5717f4d75a4579bffca70d9882d180cfe278a5c6825d1ac4710",
       "output": "40d329e5b74ec8c8d343d15a758450fef2ed2a31da5c6420b8bb611b13b1823d"
@@ -113,6 +117,14 @@
       "source": "e1e5117aed4a09fd5ea710242ab75caf22641d52cc752484e446afa4687a162a",
       "output": "6ea29428f631a84388df7f96f61a1e946a10c9002fa708042c0ef452dd7651d4"
     },
+    "src/gen/clients/deleteRedemption.ts": {
+      "source": "42197a845536da2aa3becc7688d73a09743d3d6b1c8c44250f574e1878c49280",
+      "output": "2e408df1e9493ab717ccad990c8f249bacdf539958f336bf636579c0be65e64f"
+    },
+    "src/gen/clients/deleteReward.ts": {
+      "source": "95d07b45a81fd020e94a471226dedb49462e7888190b6b0d3198d09379ddc0f1",
+      "output": "6e6cdee5b3fee4c91fe8043b33ceaecffa9fc0d7a6adfd94bb1320b8cfddcbc8"
+    },
     "src/gen/clients/deleteRule.ts": {
       "source": "852a2d1d51abc038f5317bba0137ac2394b34aa02c23884b04c9c424802639d5",
       "output": "1fba96725d89efc380f010eee184bbeddfd0949299175565a2527e04317e7d0b"
@@ -129,17 +141,25 @@
       "source": "984ca3fa1149bdae0cc496123732ff23e94e10d6ce895cde760888680a382f0e",
       "output": "3157dbe9f2db4916b4b0bc2ec21dfdd61d7eabea31413b88cbb8cc1f5ec5e7f2"
     },
+    "src/gen/clients/getKcalBalance.ts": {
+      "source": "5344545122a79305b87761808e0ba45609675fc7b49cdbedc9a7d606f029c7fc",
+      "output": "9968fb0967607aed370633ceac693646a43e56d83b233b51f5cb93209aaf31e2"
+    },
     "src/gen/clients/getPushConfig.ts": {
       "source": "f3feec57669276a00c332f39bd7338912018da9aa92efcd428159938d2a0c532",
       "output": "a18a8772cb7d6598d3045dd59f5dc18aea0983308af63852595a9775c7d2c10c"
+    },
+    "src/gen/clients/getRewardSettings.ts": {
+      "source": "7d8ea655a414006a19af10a955f6ef807e445187385d66bc3c52d6d0a2c3689a",
+      "output": "eacbeabe4cdd69662f6fd13ac8f7b8094ba9adbdc7bde9e3321d7f5ffc625df0"
     },
     "src/gen/clients/getSettings.ts": {
       "source": "cce34ca4807904222d0ec0837ef8644298337748e5b98b0bc9383123324c9962",
       "output": "7dbbf85999f4dd1d1ddf517d255b04c434ba948989b58dce4f348cab688e3732"
     },
     "src/gen/clients/index.ts": {
-      "source": "e5217da3762c90f63348d0b9a31b7d50686b78a4af907fa5a9e6c6d3534deb49",
-      "output": "327538cb15c6d812b2256bba49d59a1e6153fa2417f0e5ee3fda1686be0793ff"
+      "source": "91dd7f452adf546cf909d643c27cff86870668b079f1098d51f69e034976c3c4",
+      "output": "75d0724d482632ae280f2b31d85adb926fa13b783f95bc2f48d871f213c3ec18"
     },
     "src/gen/clients/listBlockTypes.ts": {
       "source": "c227bd295b07671a9a4a05b42133d4212a7f7e3e092cc0aaf38005e82d34a335",
@@ -169,6 +189,14 @@
       "source": "eac4fce2a108a18faf4870c5567ac43ba2aff3e13b542db04f4290239f2472a3",
       "output": "3f90c9e9e8a12b8b7365be6b9ff49bc56d42a68dcc702dd52771855122e2b147"
     },
+    "src/gen/clients/listRedemptions.ts": {
+      "source": "359d176f83218d4f42a82be56a4da69536d0d4e073c9129cfe9fbe1050404887",
+      "output": "7b91ebc245bd70246214b6e0bb60213f017b4418b3241621b0108490bf5c4bbe"
+    },
+    "src/gen/clients/listRewards.ts": {
+      "source": "768abfce186a7790da84e0a1a25c46a277396d9fb07019ef78067d20044434b2",
+      "output": "876192d40a3631de01ce72270d33ee9c41314b0a4c6f71bec0891365cb11fa06"
+    },
     "src/gen/clients/listRuleViolations.ts": {
       "source": "e5789f38d7261be45947023b2828c82a027c46d47fdab33588062ba31698658e",
       "output": "4787b9534b5f1503bd66b91b1d59384c2cb765b2cbbeba05d6ecb59fcb8f82be"
@@ -184,6 +212,14 @@
     "src/gen/clients/previewPlan.ts": {
       "source": "b77d03ed30ac10bae238f28117f0c393fe23569f14c5217f87092d2a76dd05ac",
       "output": "b863b07d60daf9976ce99eb6b3b3b814d33a5de9b8d76446a70a48e23a9ebf4c"
+    },
+    "src/gen/clients/putRewardSettings.ts": {
+      "source": "676f6b7f640c602a4235906894131f5216901c3f9d6184d815360ab08c0322cb",
+      "output": "134a7aa9b156ed9a64aadda836ef5e1ffb6f954e7c651dabbe1b9ea20c058015"
+    },
+    "src/gen/clients/redeemReward.ts": {
+      "source": "1d375d06e96f259b3328c8e85af71e7ceacc30a9701e92689d739202b4745650",
+      "output": "b18aa5f0073a9c9c2ee1debb145068cda8eb60a34eb63d030d377b75cd0463f8"
     },
     "src/gen/clients/refreshCalendarFeed.ts": {
       "source": "82c8ade3b77fdc2a1cf64d030c915cb592381c0a8065b5c2bbb85a65f868c346",
@@ -221,9 +257,13 @@
       "source": "bb2155fa377f8df6a9816b555ee14d0610736b044fe358a3acda1fc21ad62a96",
       "output": "f0c787ba30d6ceb6515ae502138ab4a02172515e8c56167441430a1f85807a5f"
     },
+    "src/gen/clients/updateReward.ts": {
+      "source": "29ac667d8475a83c66c8d74141102e8464f3e5997b4fd578642728ddc183ee37",
+      "output": "a21983431997b5cce1321977a5a4ff2d809f1c4d8c112522ef57ab6b0c79af04"
+    },
     "src/gen/hooks/index.ts": {
-      "source": "3c8a1722e698005dbf23fec3d9384d394968601ab488b5ac297e82e8ce020e8e",
-      "output": "0b8dc84cac100f71611c352fb74cc1e254c3511b65c2260df1ecdcb600d4858c"
+      "source": "860273038b58e22c96033ceb3bc0a0c285c87ca220b90a6a52c36260d59f19c9",
+      "output": "dfc4c20a7335f6b8ffc29c73fc253a3a7ae4840711f5d8c42184432195ccf2dc"
     },
     "src/gen/hooks/useAcceptPlan.ts": {
       "source": "9e95acc1aed7e319261aad66bc48f5aff6a6a413fc18f6a4d02e88fe2958e7b8",
@@ -253,6 +293,10 @@
       "source": "e247e4d21e951344a948f6e503c42354d8365db15fb87a21e907d6cfbd7c3f49",
       "output": "bdeda96ae98f3128f20dc558dbd79a9e514a315bc18d79de591c93602d5db581"
     },
+    "src/gen/hooks/useCreateReward.ts": {
+      "source": "c12dcff8af24ebc392e4a2c30d4057f3630e5221c7ce53cb43b0ea2c32b90c3d",
+      "output": "ea96e6963efaf52c550c1ed2328397297f1caa83414e2dba646dd0f655edfd7b"
+    },
     "src/gen/hooks/useCreateRule.ts": {
       "source": "b748a2abb5331544856da867b9ed7da1d971aab3d710945fa413c9845f527c24",
       "output": "50f684055c856897c12f6231a389e9bad0b9c1b3a9ace5e49deeda25c8160bd5"
@@ -280,6 +324,14 @@
     "src/gen/hooks/useDeletePushSubscription.ts": {
       "source": "1dc0164d2c6fd1be36c1436fa2b0c1eaea2ea2eb6c1d3ed6e52f617d403fab1c",
       "output": "75b5b209744225963ca07eb8e9e1f407c5777ff7d10e5888727ee230063d33fb"
+    },
+    "src/gen/hooks/useDeleteRedemption.ts": {
+      "source": "4c495ae716a9bf119ad6d95183ec152aaacbab05c22a0e7fe28caf499d5496f8",
+      "output": "5f119eaf2f9e22847adf22ca6ae3e2155aa4e0a1d665285c2c49418baca49d97"
+    },
+    "src/gen/hooks/useDeleteReward.ts": {
+      "source": "d916b91a90e9a3fbdfb2c9af0bd82ad47ce6b76a4d2a33c256a748e03f9f8b1f",
+      "output": "0a036049cbd17638ec69e64652faf402e9d62610399bed8b0396ca21b57cd53e"
     },
     "src/gen/hooks/useDeleteRule.ts": {
       "source": "f30a416c697c46d03e0dab1309d92640a85e3520859ecbc94d151d547dbe2df5",
@@ -309,6 +361,14 @@
       "source": "e8dadfd5868b6748df61445ed06f0a74f6019fe2a4c0aad6863ab273d0f40c02",
       "output": "36530515849c7b1593d53d34e1d33d4a498c4a3f18befb5f1a4cb6d8fe8cf96d"
     },
+    "src/gen/hooks/useGetKcalBalance.ts": {
+      "source": "24c1721444ec0f5818c281a5de1fccb8ba57655543776eff2180801984aa5ddf",
+      "output": "ea1694289fb8acc37cf19f21bf588777769c56a29cbaa2ab22563031d4289d70"
+    },
+    "src/gen/hooks/useGetKcalBalanceSuspense.ts": {
+      "source": "67883fdd8736cb72b0774a280dc14b0bf8e5aa33aa585925244d15ac18107a27",
+      "output": "588c222af63611699dd0d54d745977237e9163e9c71ed8c11f3b17a15c856300"
+    },
     "src/gen/hooks/useGetPushConfig.ts": {
       "source": "4dca6d1d7fa50d59e390a3ee40e67cfbff587933d7a657c33d7f859bc269643e",
       "output": "116b34f96374d44041324a833d622314a80ed64daa5286e642490d78909bf865"
@@ -316,6 +376,14 @@
     "src/gen/hooks/useGetPushConfigSuspense.ts": {
       "source": "43c6b342cad5153dc76b8a7c2fc164791f4862b169a28ce993a5001a5f00ff70",
       "output": "eed811353b0ce6ca44bc5e3f5b7290bc1aa516df791b02fcc493e2ddd3f4ac0f"
+    },
+    "src/gen/hooks/useGetRewardSettings.ts": {
+      "source": "285c7d88f7e2164c8fc7c6cfe0e20a4e692fbc7216cd08a801c23598a1b59294",
+      "output": "b73a36cf01312164f83f2be893edbd1e03fe2b4732e976aa94df7d0c83243e6e"
+    },
+    "src/gen/hooks/useGetRewardSettingsSuspense.ts": {
+      "source": "7d9aef88478d074e1d291c8e678af23c5a9d06016c0dff91aa429db8118b38d5",
+      "output": "8cbe4b3303073249adf3a9576154d2c1850424181d0ec90681892d6a2dfd879d"
     },
     "src/gen/hooks/useGetSettings.ts": {
       "source": "42520164552561363707a2c6777acf4844fecdde484783d5cee2348755484883",
@@ -381,6 +449,22 @@
       "source": "016a9e37b8f1bd1a4bd7cfb9c1c681a3742181e3bc895f6c1905a47502ef09c1",
       "output": "65f9f52131f33701db2f80177d7fe7d2e9f06286e293567cacfc3ab4000b41e2"
     },
+    "src/gen/hooks/useListRedemptions.ts": {
+      "source": "36c942224a26b7507b5307b0e6b8caad926c55dd1e0d3c3936839972b1b5cd59",
+      "output": "c88c7d701f2f4c5d1fef139b8ea2e5453facd91f15c1f69e50e02bdb1a23ab1a"
+    },
+    "src/gen/hooks/useListRedemptionsSuspense.ts": {
+      "source": "0b04ddb74e39d9a12e38750d45e276cb837258eb5c363ffa33d90bc04c622320",
+      "output": "01f432a3bdb2decb1199117a68c4c468da7fa568d0f0e5341cbf27695ca56bfe"
+    },
+    "src/gen/hooks/useListRewards.ts": {
+      "source": "e2ce88f5b6189611206ef6fddeda8cbb538b2e1e664b196005f78b416895dd7e",
+      "output": "f7ccb3329bdb3c25814d75fd9bd9196e6be66b8a924e29d59ca5ff94b3a60acd"
+    },
+    "src/gen/hooks/useListRewardsSuspense.ts": {
+      "source": "03b3993d0cbb5b78eed16e9db95bdc22e14d735d931e8e220591ee586f5f1ead",
+      "output": "3d6a1a1ad68d240869496ca4d32bc973297ef12f9345dbcbe7c199df46094165"
+    },
     "src/gen/hooks/useListRuleViolations.ts": {
       "source": "557ddd2b6547fd18c75e619b9378b3ed26e26a51245dfc13dd1486de903477bb",
       "output": "e4cdc4f55011d77115d211bb27bc6e36ef814d3093e546aa797ff40f18d9a119"
@@ -404,6 +488,14 @@
     "src/gen/hooks/usePreviewPlan.ts": {
       "source": "2a2af989b9356082662ecec936c17ccabe424657ddc35c30c3b3493f805fea66",
       "output": "dc66e8468fe840f67aa2893fcae285ed7eae1b4cd3b88832410b37099f48211e"
+    },
+    "src/gen/hooks/usePutRewardSettings.ts": {
+      "source": "c0b135f4e9598040145c7a4505996455ad9696e07516b86d6514794428f83fcd",
+      "output": "8703fc07b97786488a3fd7daba80f007fc09ddbc1fd360b0ea7a403f8f00a459"
+    },
+    "src/gen/hooks/useRedeemReward.ts": {
+      "source": "68d9d02ea879fa11be6f28e0ddfdf11b0e5e996e2a20f674e95d64f776cfd84f",
+      "output": "a42c9a600965068325968fef01eba97d420b3d4527dbfaee1ee72a1b3470d051"
     },
     "src/gen/hooks/useRefreshCalendarFeed.ts": {
       "source": "a36614fed3be9e4295e593f046aba4280d6f81f240f2c4829e902fd0251eee77",
@@ -440,6 +532,10 @@
     "src/gen/hooks/useUpdateEvent.ts": {
       "source": "d9fc2b23a67a2e838b37586aeb71e80a1e5540ab89ff1bd8a5b806bcae52a745",
       "output": "197a8aacaa81123d4c1bb27b959179263f02e9445081a3530fe98a13cc3f78e2"
+    },
+    "src/gen/hooks/useUpdateReward.ts": {
+      "source": "6f7d7ab0f03f91123d09e3b62b2e6c019fe13d445c2215b368f67648f1d827e3",
+      "output": "7931ed159f12b09b4913d17f313bcfaf496ba2ef442f75b572967dfd6600aced"
     },
     "src/gen/types/Block.ts": {
       "source": "d3967671523d1dd1e3c987029189361b12b750856b25fb7c8a1ee393fa138147",
@@ -557,6 +653,10 @@
       "source": "60eb258742c40a647cd54339808510ee9813205ad8cc3d499b4857b1272bae75",
       "output": "c9f2d28b6ee13b167e12cb8616a0b7f46b3438b53d67bee70d6645e22df870d4"
     },
+    "src/gen/types/KcalBalance.ts": {
+      "source": "1a105a13346f09e324f347747d7a58c64a8f71512e85c49d13a4ce86baf48d59",
+      "output": "b07a3ef3b8cd39cfa38d5068eb1a9a0dd42f58e900397120182fe0674a97cf26"
+    },
     "src/gen/types/OverlapAllowRule.ts": {
       "source": "3ac1b7a80ca3c5453e532fd29216a997738087156bcecbf98a6dee6abd391313",
       "output": "762797c7304ddda4e84ec1c3c067b32b233ae9c26d34e3cf431c09be4799684a"
@@ -605,9 +705,37 @@
       "source": "78ebad79e08febb5a497d56e4a56d76b32e0ea3b9a76a2152fc784d9ddd4f5aa",
       "output": "8fb18292dc45d48f28f9fd90766652601489669137a20338775ca74252e34b39"
     },
+    "src/gen/types/Redemption.ts": {
+      "source": "fcf91de5c0d7f4ffbe0a499a0e1ae42042758be391de418408288c16f6d4b356",
+      "output": "eda3930701d3c5d884f93a5e6a776e4131c7ba98af07a10da8f2e1381355cc44"
+    },
+    "src/gen/types/RedemptionList.ts": {
+      "source": "59b7699bb63eac0341329e849898d945c27b1772af540a29ce4e69bb040d139b",
+      "output": "44279b4bb3ae1ad406cd7fab9694ab46040be9e7b60e3269ff03b831eba19946"
+    },
     "src/gen/types/RepeatInsideRule.ts": {
       "source": "eaf3cccce032ebee72ec5e323ebf8d11aeef700eb02f747c2804728c40c6ee33",
       "output": "36a26ad714d88edb6716784fc3222182989f233deb18b0ba4e2b3e2dede8b287"
+    },
+    "src/gen/types/Reward.ts": {
+      "source": "66fe7976a374f9576d5353a1b6fba63ffd98a77f05a8d3117afd5afe5a3d07ad",
+      "output": "311ad869af03933db76cef4290dc4b48babc5602c47322140da4949094b5942e"
+    },
+    "src/gen/types/RewardInput.ts": {
+      "source": "548f6cfdbf531aec213df4c59232b91dcd8ceea26483a4a73712d650c76b34bc",
+      "output": "8c574f2b794dd242e6af0e678b703eaea573a021de8876a372515f55940c651c"
+    },
+    "src/gen/types/RewardList.ts": {
+      "source": "37a504ba8cb3d5a87033bfaafa44310861706be083a40b9a281056cacbf01d37",
+      "output": "879323cbc7d4d2a43ef54114313452be3c70b06bc080f9c23e0d7872e7031ff6"
+    },
+    "src/gen/types/RewardPatch.ts": {
+      "source": "07921de2b35608a125fbbe9162455b5acec400aece91c20cb596c3715917c7ee",
+      "output": "a09d45a19d3df63acd2703eeaf900f75faec4bc94ed1afb62d132cb09f30c816"
+    },
+    "src/gen/types/RewardSettings.ts": {
+      "source": "4653a2aa61a638ceed4e30e60368a6ff9485fefe7c64de907f3b9ab27db5f782",
+      "output": "6977607f1b033c7ef9d4f18e5caf4cfe5f1baf25e1ee984883d54593f20db66c"
     },
     "src/gen/types/Rule.ts": {
       "source": "326a7f92148628e4ba7f46e3ebe9c192e28a0e03a73b87ae14134c81ce7de16a",
@@ -638,8 +766,8 @@
       "output": "ffa54fc554f1a31532ce0e4e4cb84b4b5fcdeb6e1ef1373538474f44bb289877"
     },
     "src/gen/types/index.ts": {
-      "source": "b507edbd3142b4dffedf36e26675c2e3f1637a04fca78a2bd1e4bc382d2cce32",
-      "output": "0c0c43e20c8232156d67ed5a3e6aad7811223001119246151a599e76b4ecbbb2"
+      "source": "47014fa3684f5284a12cc26f7b7f0de7ac2b47909c09ab747bfd47f1fb7f5da7",
+      "output": "703126184ab8d2d67d9f1370325730b394ef416d1bfb7f0bfd7eb1e9a6045985"
     }
   }
 }
